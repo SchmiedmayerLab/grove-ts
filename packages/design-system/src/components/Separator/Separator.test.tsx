@@ -29,7 +29,7 @@ describe("Separator", () => {
 
     const element = screen.getByRole("separator");
     expect(element).toHaveAttribute("aria-orientation", "vertical");
-    expect(element).toHaveClass("h-full", "w-[1px]");
+    expect(element).toHaveClass("h-full", "w-px");
   });
 
   it("renders children", () => {
