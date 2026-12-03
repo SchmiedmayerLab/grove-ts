@@ -14,20 +14,23 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const executeFile = promisify(execFile)
 const repositoryRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
-const minimatchException = [
-  'GHSA-g3hv-75wg-m249',
-  'minimatch is used only by ESLint and TypeDoc tooling; the fix requires minimatch 11, which ESLint and Docusaurus do not support yet.',
+const minimatchReason =
+  'minimatch is used only by ESLint and TypeDoc tooling; the fix requires minimatch 11, which ESLint and Docusaurus do not support yet.'
+
+const minimatchExceptions = [
+  ['GHSA-c859-jr93-m5j4', minimatchReason],
+  ['GHSA-g3hv-75wg-m249', minimatchReason],
 ]
 
 /** Temporary, documented exceptions for each audited dependency tree. */
 export const auditTargets = {
   root: {
     arguments: [],
-    exceptions: new Map([minimatchException]),
+    exceptions: new Map(minimatchExceptions),
   },
   production: {
     arguments: ['--prod'],
-    exceptions: new Map([minimatchException]),
+    exceptions: new Map(minimatchExceptions),
   },
 }
 

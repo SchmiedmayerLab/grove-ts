@@ -130,7 +130,7 @@ jobs:
           fail-on-severity: moderate
           fail-on-scopes: runtime, development
           # Keep in sync with the exceptions in scripts/audit-dependencies.mjs.
-          allow-ghsas: GHSA-g3hv-75wg-m249
+          allow-ghsas: GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249
   ci:
     name: CI
     if: always()
