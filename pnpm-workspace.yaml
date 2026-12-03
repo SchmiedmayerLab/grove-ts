@@ -16,9 +16,9 @@ packages:
 
 # Only these dependencies may run install scripts.
 allowBuilds:
-  '@firebase/util': true
-  '@parcel/watcher': true
-  '@swc/core': true
+  "@firebase/util": true
+  "@parcel/watcher": true
+  "@swc/core": true
   esbuild: true
   fsevents: true
   lmdb: true
@@ -37,7 +37,7 @@ minimumReleaseAgeExclude:
   - websocket-driver
 
 overrides:
-  '@grpc/grpc-js': ^1.14.6
+  "@grpc/grpc-js": ^1.14.6
   cross-spawn@7: ^7.1.0
   glob: ^14.0.6
   http-proxy-middleware@2: ^2.0.12
