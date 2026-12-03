@@ -18,8 +18,8 @@ import { fileURLToPath } from "node:url";
 import {
   getEslintNodeConfig,
   getEslintReactConfig,
-  prettierConfig,
-} from "@schmiedmayerlab/grove-configurations";
+} from "@schmiedmayerlab/grove-configurations/eslint";
+import { prettierConfig } from "@schmiedmayerlab/grove-configurations/prettier";
 import { ESLint, type Linter } from "eslint";
 import { format } from "prettier";
 import { expect, test } from "vitest";
@@ -112,6 +112,8 @@ test("formats with the Prettier configuration", async () => {
   );
 });
 
+// The Prettier entry point stays free of ESLint, because typescript-eslint fails to load
+// when a project installs TypeScript 7 as `typescript`.
 test("loads the Prettier entry point without the ESLint dependencies", () => {
   // Fails the import of any module that only the ESLint configurations need.
   const script = `
@@ -136,14 +138,66 @@ test("loads the Prettier entry point without the ESLint dependencies", () => {
   expect(result.status, result.stderr).toBe(0);
 });
 
-test("loads the main entry point with require()", () => {
+// @eslint-react is an optional peer dependency that only React projects install.
+test("builds the Node ESLint configurations without @eslint-react", () => {
+  // Resolves @eslint-react as a package that is not installed.
+  const script = `
+    import { registerHooks } from "node:module";
+    registerHooks({
+      resolve(specifier, context, nextResolve) {
+        if (specifier.startsWith("@eslint-react/")) {
+          throw Object.assign(new Error("Cannot find package " + specifier), { code: "ERR_MODULE_NOT_FOUND" });
+        }
+        return nextResolve(specifier, context);
+      },
+    });
+    const options = { tsconfigRootDir: process.cwd() };
+    const eslint = await import("@schmiedmayerlab/grove-configurations/eslint");
+    const typeAware = await import("@schmiedmayerlab/grove-configurations/eslint-type-aware");
+    for (const config of [eslint.getEslintNodeConfig(options), typeAware.getEslintTypeAwareNodeConfig(options)]) {
+      if (config.some((entry) => entry.plugins?.["@eslint-react"])) throw new Error("registered @eslint-react");
+    }
+    for (const getConfig of [eslint.getEslintReactConfig, typeAware.getEslintTypeAwareReactConfig]) {
+      let message = "";
+      try {
+        getConfig(options);
+      } catch (error) {
+        message = error.message;
+      }
+      if (!message.includes("@eslint-react/eslint-plugin")) throw new Error("React configuration did not ask for @eslint-react: " + message);
+    }
+  `;
+  const result = spawnSync(
+    process.execPath,
+    ["--input-type=module", "--eval", script],
+    {
+      cwd: fixtureDir,
+      encoding: "utf8",
+    },
+  );
+  expect(result.status, result.stderr).toBe(0);
+});
+
+test("loads the ESLint and Prettier entry points with require()", () => {
   const require = createRequire(import.meta.url);
-  const configurations = require("@schmiedmayerlab/grove-configurations") as {
-    getEslintReactConfig: unknown;
-    getEslintNodeConfig: unknown;
-    prettierConfig: { plugins: unknown };
-  };
-  expect(configurations.getEslintReactConfig).toBeTypeOf("function");
-  expect(configurations.getEslintNodeConfig).toBeTypeOf("function");
-  expect(configurations.prettierConfig.plugins).toBeInstanceOf(Array);
+  const eslintConfigurations =
+    require("@schmiedmayerlab/grove-configurations/eslint") as {
+      getEslintReactConfig: unknown;
+      getEslintNodeConfig: unknown;
+    };
+  const prettierConfigurations =
+    require("@schmiedmayerlab/grove-configurations/prettier") as {
+      prettierConfig: { plugins: unknown };
+    };
+  expect(eslintConfigurations.getEslintReactConfig).toBeTypeOf("function");
+  expect(eslintConfigurations.getEslintNodeConfig).toBeTypeOf("function");
+  expect(prettierConfigurations.prettierConfig.plugins).toBeInstanceOf(Array);
+});
+
+test("has no main entry point", () => {
+  // Every configuration has its own entry point, so that each loads only its own tools.
+  const require = createRequire(import.meta.url);
+  expect(() =>
+    require.resolve("@schmiedmayerlab/grove-configurations"),
+  ).toThrow(expect.objectContaining({ code: "ERR_PACKAGE_PATH_NOT_EXPORTED" }));
 });
