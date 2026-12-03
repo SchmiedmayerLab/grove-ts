@@ -18,7 +18,7 @@ const tailwindCss = readFileSync(
 const customUtilities = tailwindCss
   .split("\n")
   .filter((line) => line.startsWith("@utility "))
-  .map((line) => line.slice("@utility ".length).replace("{", "").trim());
+  .map((line) => line.slice("@utility ".length).replaceAll("{", "").trim());
 
 describe("cn", () => {
   it("combines conditional class names", () => {
