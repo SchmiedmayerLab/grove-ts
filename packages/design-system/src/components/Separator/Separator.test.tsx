@@ -24,6 +24,14 @@ describe("Separator", () => {
     expect(element).not.toBeInTheDocument();
   });
 
+  it("fills the full height when vertical", () => {
+    render(<Separator orientation="vertical" />);
+
+    const element = screen.getByRole("separator");
+    expect(element).toHaveAttribute("aria-orientation", "vertical");
+    expect(element).toHaveClass("h-full", "w-[1px]");
+  });
+
   it("renders children", () => {
     render(
       <Separator>
