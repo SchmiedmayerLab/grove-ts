@@ -32,3 +32,15 @@ export const loadOptionalPackage = (
   }
   return { module: require(path) as unknown, path };
 };
+
+/**
+ * Loads an optional peer dependency if it is installed, and returns `undefined` otherwise.
+ */
+export const loadInstalledPackage = (name: string): unknown => {
+  try {
+    return loadOptionalPackage(name, name).module;
+  } catch (error) {
+    if ((error as Error).cause !== undefined) return undefined;
+    throw error;
+  }
+};

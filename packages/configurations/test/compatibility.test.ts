@@ -138,6 +138,46 @@ test("loads the Prettier entry point without the ESLint dependencies", () => {
   expect(result.status, result.stderr).toBe(0);
 });
 
+// @eslint-react is an optional peer dependency that only React projects install.
+test("builds the Node ESLint configurations without @eslint-react", () => {
+  // Resolves @eslint-react as a package that is not installed.
+  const script = `
+    import { registerHooks } from "node:module";
+    registerHooks({
+      resolve(specifier, context, nextResolve) {
+        if (specifier.startsWith("@eslint-react/")) {
+          throw Object.assign(new Error("Cannot find package " + specifier), { code: "ERR_MODULE_NOT_FOUND" });
+        }
+        return nextResolve(specifier, context);
+      },
+    });
+    const options = { tsconfigRootDir: process.cwd() };
+    const eslint = await import("@schmiedmayerlab/grove-configurations/eslint");
+    const typeAware = await import("@schmiedmayerlab/grove-configurations/eslint-type-aware");
+    for (const config of [eslint.getEslintNodeConfig(options), typeAware.getEslintTypeAwareNodeConfig(options)]) {
+      if (config.some((entry) => entry.plugins?.["@eslint-react"])) throw new Error("registered @eslint-react");
+    }
+    for (const getConfig of [eslint.getEslintReactConfig, typeAware.getEslintTypeAwareReactConfig]) {
+      let message = "";
+      try {
+        getConfig(options);
+      } catch (error) {
+        message = error.message;
+      }
+      if (!message.includes("@eslint-react/eslint-plugin")) throw new Error("React configuration did not ask for @eslint-react: " + message);
+    }
+  `;
+  const result = spawnSync(
+    process.execPath,
+    ["--input-type=module", "--eval", script],
+    {
+      cwd: fixtureDir,
+      encoding: "utf8",
+    },
+  );
+  expect(result.status, result.stderr).toBe(0);
+});
+
 test("loads the ESLint and Prettier entry points with require()", () => {
   const require = createRequire(import.meta.url);
   const eslintConfigurations =
