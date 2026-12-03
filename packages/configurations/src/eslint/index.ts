@@ -6,7 +6,6 @@
 // SPDX-License-Identifier: MIT
 //
 
-import reactPlugin from "@eslint-react/eslint-plugin";
 import eslint from "@eslint/js";
 import { type Processor } from "@typescript-eslint/utils/ts-eslint";
 import { createTypeScriptImportResolver } from "eslint-import-resolver-typescript";
@@ -16,6 +15,7 @@ import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended"
 import { configs as sonarConfigs } from "eslint-plugin-sonarjs";
 import globals from "globals";
 import { configs, type ConfigWithExtends } from "typescript-eslint";
+import { loadReactPlugin } from "./reactPlugin";
 import { defineTypedConfig, getIgnoredDirs } from "./shared";
 
 export { getIgnoredDirs };
@@ -278,7 +278,7 @@ export const getSonarRules = (): ConfigWithExtends => ({
  * */
 export const getReactPlugins = (): ConfigWithExtends[] => [
   {
-    ...(reactPlugin.configs["strict-type-checked"] as ConfigWithExtends),
+    ...(loadReactPlugin().configs["strict-type-checked"] as ConfigWithExtends),
     files: ["**/*.{ts,tsx}"],
   },
 ];

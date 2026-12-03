@@ -9,7 +9,6 @@
 // ESLint configurations for the oxc setup: only the rules that oxlint cannot run.
 // This entry point does not load Prettier or the TypeScript import resolver, which only the full ESLint configurations need.
 
-import reactPlugin from "@eslint-react/eslint-plugin";
 import importPlugin from "eslint-plugin-import-x";
 import * as preferArrow from "eslint-plugin-prefer-arrow-functions";
 import sonarjsPlugin from "eslint-plugin-sonarjs";
@@ -20,6 +19,7 @@ import {
 } from "typescript-eslint";
 import { getSonarRuleSet, type SonarjsPlugin } from "../sonarjsRules";
 import { typeAwareReactRules } from "../typeAwareRules";
+import { loadInstalledReactPlugin, loadReactPlugin } from "./reactPlugin";
 import { defineTypedConfig, getIgnoredDirs } from "./shared";
 
 interface EslintTypeAwareConfigParams {
@@ -41,9 +41,12 @@ const getTypeAwareConfig = (
   { tsconfigRootDir }: EslintTypeAwareConfigParams,
   react: boolean,
 ) => {
-  const reactStrictConfig = reactPlugin.configs[
-    "strict-type-checked"
-  ] as ConfigWithExtends;
+  // @eslint-react is an optional peer dependency that only React projects install.
+  // The Node configuration registers it only when present, so its disable directives stay valid.
+  const reactPlugin = react ? loadReactPlugin() : loadInstalledReactPlugin();
+  const reactStrictConfig = react
+    ? (reactPlugin?.configs["strict-type-checked"] as ConfigWithExtends)
+    : undefined;
   return defineTypedConfig(
     getIgnoredDirs(),
     // oxlint and oxfmt configuration files are usually outside the TypeScript program.
@@ -61,7 +64,7 @@ const getTypeAwareConfig = (
       plugins: {
         sonarjs: sonarjsPlugin,
         "@typescript-eslint": typescriptEslintPlugin,
-        "@eslint-react": reactPlugin,
+        ...(reactPlugin ? { "@eslint-react": reactPlugin } : {}),
         "import-x": importPlugin,
         "prefer-arrow-functions": preferArrow,
       },
@@ -77,7 +80,7 @@ const getTypeAwareConfig = (
         typeAware: true,
       }),
     },
-    ...(react
+    ...(reactStrictConfig
       ? [
           {
             files: ["**/*.{ts,tsx}"],
