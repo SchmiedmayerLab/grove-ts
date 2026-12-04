@@ -7,6 +7,7 @@
 //
 
 export * from "./components/Accordion";
+export * from "./components/Alert";
 export * from "./components/Async";
 export * from "./components/Avatar";
 export * from "./components/Badge";
