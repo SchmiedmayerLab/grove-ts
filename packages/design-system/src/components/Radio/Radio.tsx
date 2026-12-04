@@ -70,6 +70,8 @@ export const Radio = ({
         intents[intent],
         // An invalid RadioGroup or CheckboxGroup marks all of its options.
         "in-aria-invalid:border-danger-solid in-aria-invalid:focus-visible:ring-danger-text",
+        // The pseudo-element grows the hit area to 24 by 24 pixels around the 16 pixel box (WCAG 2.5.8).
+        "relative after:absolute after:-inset-1.25",
         className,
       )}
       {...props}

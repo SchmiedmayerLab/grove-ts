@@ -34,3 +34,12 @@ export const Invalid = () => (
     <Radio value="second" />
   </RadioRoot>
 );
+
+/**
+ * The control accepts clicks in a 24 pixel area around its visible box (WCAG 2.5.8), shaded here for illustration.
+ */
+export const HitArea = () => (
+  <RadioRoot aria-label="Radio" onValueChange={action("onValueChange")}>
+    <Radio value="standalone" className="after:bg-neutral-solid/20" />
+  </RadioRoot>
+);
