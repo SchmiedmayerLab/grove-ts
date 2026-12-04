@@ -124,3 +124,29 @@ export const TableCell = ({ className, ...props }: ComponentProps<"td">) => (
     {...props}
   />
 );
+
+/**
+ * Styled `caption` element.
+ * Names the {@link Table} for screen readers and shows the name below it.
+ * Render it as the first child of the {@link Table}.
+ * Pass `className="sr-only"` to hide it and keep it for screen readers.
+ *
+ * @example
+ * ```tsx
+ * <Table>
+ *   <TableCaption>Upcoming visits</TableCaption>
+ *   <TableHeader>…</TableHeader>
+ *   <TableBody>…</TableBody>
+ * </Table>
+ * ```
+ */
+export const TableCaption = ({
+  className,
+  ...props
+}: ComponentProps<"caption">) => (
+  <caption
+    data-slot="table-caption"
+    className={cn("text-foreground-muted mt-4 text-sm", className)}
+    {...props}
+  />
+);
