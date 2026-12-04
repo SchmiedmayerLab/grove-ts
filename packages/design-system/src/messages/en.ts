@@ -65,6 +65,7 @@ export const enMessages = {
   },
   datePicker: {
     placeholder: "Pick a date",
+    dates: "{count, plural, one {# date} other {# dates}}",
   },
   dialog: {
     close: "Close",
