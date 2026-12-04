@@ -63,3 +63,40 @@ export const peopleColumns = columnHelper.columns([
   peopleColumn.name,
   peopleColumn.age,
 ]);
+
+export const visitsData = [
+  {
+    participant: "P-0001",
+    site: "North Campus Clinic",
+    contact: "coordinator.north-campus@study-site.example.org",
+    notes:
+      "Completed the baseline questionnaire and the six-minute walk test. Reported mild shortness of breath on stairs and asked to move the next visit to a morning slot.",
+    steps: 8421,
+  },
+  {
+    participant: "P-0002",
+    site: "Riverside",
+    contact: "riverside@study-site.example.org",
+    notes: "No changes since the last visit.",
+    steps: 12034,
+  },
+  {
+    participant: "P-0003",
+    site: "Downtown Cardiology Research Center",
+    contact: "downtown.cardiology.research-center@study-site.example.org",
+    notes:
+      "Wearable was not synced for nine days. Device replaced, pairing verified, and the participant was shown how to check the sync status in the app.",
+    steps: 3310,
+  },
+  {
+    participant: "P-0004",
+    site: "Riverside",
+    contact: "riverside@study-site.example.org",
+    notes: "Rescheduled.",
+    steps: 9977,
+  },
+];
+
+export type Visit = (typeof visitsData)[number];
+
+export const visitColumnHelper = createDataTableColumnHelper<Visit>();

@@ -9,6 +9,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
+import { usePortalContainer } from "@/GroveProvider";
 import { cn } from "@/utils/className";
 
 export const TooltipProvider = TooltipPrimitive.Provider;
@@ -16,6 +17,20 @@ export const TooltipProvider = TooltipPrimitive.Provider;
 export const TooltipRoot = TooltipPrimitive.Root;
 
 export const TooltipTrigger = TooltipPrimitive.Trigger;
+
+/**
+ * Renders tooltip content in a portal, inside the `root` of the nearest `GroveProvider` or `document.body`.
+ * Tooltip renders its content in place; use the portal when a clipping ancestor would cut the tooltip off, or when the content cannot be a sibling of the trigger, like inside a table row.
+ */
+export const TooltipPortal = ({
+  container,
+  ...props
+}: ComponentProps<typeof TooltipPrimitive.Portal>) => (
+  <TooltipPrimitive.Portal
+    container={usePortalContainer(container)}
+    {...props}
+  />
+);
 
 export const tooltipVariants = {
   /**

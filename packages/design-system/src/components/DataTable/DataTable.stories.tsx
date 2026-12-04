@@ -17,6 +17,9 @@ import {
   type Person,
   peopleColumn,
   columnHelper,
+  visitColumnHelper,
+  visitsData,
+  type Visit,
 } from "./DataTable.mocks";
 import { RowDropdownMenu } from "./RowDropdownMenu";
 
@@ -214,6 +217,83 @@ export const CustomCellStyling: Story = {
           },
         },
       }),
+    ],
+  },
+};
+
+type VisitStory = StoryObj<typeof DataTable<Visit>>;
+
+/**
+ * Columns take their width from the `size`, `minSize`, and `maxSize` of their TanStack column definition, in pixels.
+ * `size` is the preferred width, and the column never gets narrower than `minSize` or wider than `maxSize`.
+ * Columns without sizes follow their content, like before.
+ */
+export const ColumnSizing: VisitStory = {
+  args: {
+    className: "m-5",
+    entityName: "visits",
+    data: visitsData,
+    columns: [
+      visitColumnHelper.accessor("participant", {
+        header: "Participant",
+        size: 120,
+      }),
+      visitColumnHelper.accessor("site", { header: "Site", minSize: 160 }),
+      visitColumnHelper.accessor("notes", {
+        header: "Notes",
+        minSize: 200,
+        maxSize: 320,
+      }),
+      visitColumnHelper.accessor("steps", { header: "Steps", size: 100 }),
+    ],
+  },
+};
+
+/**
+ * `cellOverflow` controls what happens to content that is wider than its column.
+ * `wrap` breaks long words, so the row grows instead of the column.
+ * `truncate` keeps one line and cuts it off with an ellipsis.
+ * Cut off cells show their whole text in a tooltip on hover and on keyboard focus.
+ * Set it for the whole table with `tableView.cellOverflow`, or per column with `meta.cellOverflow`.
+ */
+export const CellOverflow: VisitStory = {
+  args: {
+    className: "m-5",
+    entityName: "visits",
+    data: visitsData,
+    columns: [
+      visitColumnHelper.accessor("participant", { header: "Participant" }),
+      visitColumnHelper.accessor("contact", {
+        header: "Contact (wrap)",
+        maxSize: 200,
+        meta: { cellOverflow: "wrap" },
+      }),
+      visitColumnHelper.accessor("notes", {
+        header: "Notes (truncate)",
+        maxSize: 280,
+        meta: { cellOverflow: "truncate" },
+      }),
+      visitColumnHelper.accessor("steps", { header: "Steps" }),
+    ],
+  },
+};
+
+/**
+ * `density: "compact"` reduces the row height.
+ * Combined with `cellOverflow: "truncate"` for the whole table, every row stays one line high.
+ */
+export const Compact: VisitStory = {
+  args: {
+    className: "m-5",
+    entityName: "visits",
+    data: visitsData,
+    tableView: { density: "compact", cellOverflow: "truncate" },
+    columns: [
+      visitColumnHelper.accessor("participant", { header: "Participant" }),
+      visitColumnHelper.accessor("site", { header: "Site", maxSize: 160 }),
+      visitColumnHelper.accessor("contact", { header: "Contact", size: 220 }),
+      visitColumnHelper.accessor("notes", { header: "Notes", maxSize: 320 }),
+      visitColumnHelper.accessor("steps", { header: "Steps" }),
     ],
   },
 };
