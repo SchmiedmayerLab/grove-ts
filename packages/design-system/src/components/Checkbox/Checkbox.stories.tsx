@@ -54,3 +54,13 @@ export const Labeled = () => (
 export const Brand: Story = {
   args: { intent: "brand", checked: true, "aria-label": "Checkbox" },
 };
+
+/**
+ * With `aria-invalid`, which `Field` sets after a failed validation, the control has a danger border and focus ring.
+ */
+export const Invalid: Story = {
+  ...Default,
+  args: {
+    "aria-invalid": true,
+  },
+};

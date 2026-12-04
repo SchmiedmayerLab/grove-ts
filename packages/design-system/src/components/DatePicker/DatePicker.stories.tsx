@@ -110,3 +110,19 @@ export const InField = () => {
     </form>
   );
 };
+
+/**
+ * With `aria-invalid`, the trigger has a danger border and focus ring.
+ */
+export const Invalid = () => {
+  const [date, setDate] = useState<Date | undefined>();
+  return (
+    <DatePicker
+      aria-label="Visit date"
+      aria-invalid
+      mode="single"
+      selected={date}
+      onSelect={setDate}
+    />
+  );
+};

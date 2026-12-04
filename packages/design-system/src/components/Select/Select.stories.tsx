@@ -184,3 +184,21 @@ export const Disabled = () => (
     </SelectContent>
   </Select>
 );
+
+/**
+ * With `aria-invalid` on the trigger, the trigger has a danger border and focus ring.
+ */
+export const Invalid = () => (
+  <Select>
+    <SelectTrigger className="w-55" aria-invalid>
+      <SelectValue placeholder="Organizations" />
+    </SelectTrigger>
+    <SelectContent>
+      {["Lorem", "Ipsum", "Sir", "Dolor", "Amet"].map((organization) => (
+        <SelectItem value={organization} key={organization}>
+          {organization}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+);

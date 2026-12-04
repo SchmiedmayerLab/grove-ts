@@ -185,7 +185,7 @@ export const DatePicker = ({
           data-slot="date-picker"
           variant="outline"
           className={cn(
-            "border-neutral-border bg-raised w-full justify-start text-left text-sm",
+            "invalid-state border-neutral-border bg-raised w-full justify-start text-left text-sm",
             !displayValue && "text-foreground-muted",
             className,
           )}

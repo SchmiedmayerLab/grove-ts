@@ -11,6 +11,7 @@ import { isBoolean, isUndefined } from "es-toolkit";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { VisuallyHidden } from "radix-ui";
 import {
+  type AriaAttributes,
   createContext,
   use,
   useEffect,
@@ -25,6 +26,7 @@ import {
 } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { reactNodeToText } from "@/utils/react";
+import { splitAriaAttributes } from "@/utils/react/splitAriaAttributes";
 import { Button } from "../Button";
 import {
   Command,
@@ -53,7 +55,7 @@ export const useSelectContext = () => {
   return context;
 };
 
-interface SelectContextProps {
+interface SelectContextProps extends AriaAttributes {
   /**
    * Controlled selected value. If provided, the component acts in a controlled manner.
    */
@@ -95,8 +97,8 @@ interface SelectContextProps {
   formatValue?: (value: string) => ReactNode;
   disabled?: boolean;
   /**
-   * HTML id attribute forwarded to SelectTrigger.
-   * Useful for associating a label with the select trigger via `htmlFor`.
+   * HTML id attribute forwarded to SelectTrigger, like every `aria-*` attribute.
+   * Useful for associating a label with the select trigger via `htmlFor`, and for spreading the `field` of `Field`.
    */
   id?: string;
 }
@@ -164,6 +166,7 @@ export const useSelectProvider = ({
   disabled,
   formatValue,
   id,
+  ...props
 }: SelectContextProps) => {
   const t = useGroveTranslations();
   const [open, setOpen] = useState(false);
@@ -204,6 +207,7 @@ export const useSelectProvider = ({
     disabled,
     formatValue,
     id,
+    ariaAttributes: splitAriaAttributes(props)[0],
   };
 };
 
@@ -351,11 +355,12 @@ export const SelectTrigger = ({
   id: propsId,
   ...props
 }: SelectTriggerProps) => {
-  const { open, disabled, id: contextId } = useSelectContext();
+  const { open, disabled, id: contextId, ariaAttributes } = useSelectContext();
 
   return (
     <PopoverTrigger asChild>
       <Button
+        {...ariaAttributes}
         {...props}
         data-slot="select-trigger"
         id={propsId ?? contextId}
@@ -365,7 +370,7 @@ export const SelectTrigger = ({
         aria-expanded={propsAriaExpanded ?? open}
         disabled={disabled}
         className={cn(
-          "group border-neutral-border bg-raised ring-offset-page placeholder:text-foreground-muted focus-ring flex h-10 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm",
+          "group border-neutral-border bg-raised ring-offset-page placeholder:text-foreground-muted focus-ring invalid-state flex h-10 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm",
           "*:[span]:line-clamp-1 *:[span]:text-left",
           "disabled:cursor-not-allowed disabled:opacity-50",
           className,

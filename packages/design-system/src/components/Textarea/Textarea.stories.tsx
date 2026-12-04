@@ -25,3 +25,10 @@ export const Placeholder: Story = {
 export const Value: Story = {
   args: { value: "John Doe" },
 };
+
+/**
+ * With `aria-invalid`, which `Field` sets after a failed validation, the control has a danger border and focus ring.
+ */
+export const Invalid: Story = {
+  args: { "aria-invalid": true, value: "Too short" },
+};
