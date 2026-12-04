@@ -32,6 +32,12 @@ import {
   DatePicker,
   Dialog,
   DialogContent,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuDeleteItem,
+  DropdownMenuEditItem,
+  DropdownMenuOpenItem,
+  DropdownMenuRenameItem,
   EmptyState,
   enMessages,
   Field,
@@ -311,6 +317,25 @@ const testCases: TestCase[] = [
       </>
     ),
     keys: ["dataTable.openActions", "dataTable.openItemActions"],
+  },
+  {
+    name: "DropdownMenu action items",
+    node: (
+      <DropdownMenu open>
+        <DropdownMenuContent container={null}>
+          <DropdownMenuOpenItem />
+          <DropdownMenuEditItem />
+          <DropdownMenuRenameItem />
+          <DropdownMenuDeleteItem />
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ),
+    keys: [
+      "dropdownMenu.open",
+      "dropdownMenu.edit",
+      "dropdownMenu.rename",
+      "dropdownMenu.delete",
+    ],
   },
   {
     name: "ToggleSortButton",

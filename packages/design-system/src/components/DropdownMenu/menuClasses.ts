@@ -14,6 +14,7 @@ export const menuClasses = {
   content:
     "animate-entrance-fade-slide bg-overlay text-foreground z-50 min-w-32 overflow-x-hidden overflow-y-auto rounded-md border p-1",
   item: "focus:bg-overlay-highlight relative flex cursor-default items-center gap-2 rounded-xs px-2 py-1.5 text-sm outline-hidden transition select-none data-disabled:pointer-events-none data-disabled:opacity-50 **:[svg]:size-4",
+  dangerItem: "text-danger-text focus:bg-danger-subtle focus:text-danger-text",
   subTrigger:
     "focus:bg-overlay-highlight data-[state=open]:bg-overlay-highlight flex cursor-default items-center gap-2 rounded-xs px-2 py-1.5 text-sm outline-hidden select-none **:[svg]:size-4",
   indicatorItem:

@@ -10,6 +10,7 @@ import { Check, ChevronRight, Circle } from "lucide-react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import { usePortalContainer } from "@/GroveProvider";
+import type { MenuItemIntent } from "@/theme/intents";
 import { cn } from "@/utils/className";
 import { menuClasses } from "./menuClasses";
 
@@ -168,9 +169,29 @@ export const DropdownMenuContent = ({
   );
 };
 
+export interface DropdownMenuItemProps extends ComponentProps<
+  typeof DropdownMenuPrimitive.Item
+> {
+  /**
+   * Indents the item to align it with items that have a leading indicator.
+   */
+  inset?: boolean;
+  /**
+   * Controls the meaning of the item, and with it the color.
+   * - `neutral`: regular action.
+   * - `danger`: action that deletes or irreversibly changes data, rendered in the danger color.
+   *   Keep an icon or a clear label on the item, so the color is never the only cue.
+   *
+   * @default "neutral"
+   */
+  intent?: MenuItemIntent;
+}
+
 /**
  * Standard menu item for dropdown menus.
  * Renders a selectable option.
+ *
+ * For common actions with a default icon and label, see {@link DropdownMenuOpenItem}, {@link DropdownMenuEditItem}, {@link DropdownMenuRenameItem}, and {@link DropdownMenuDeleteItem}.
  *
  * @example
  * ```tsx
@@ -189,17 +210,31 @@ export const DropdownMenuContent = ({
  *   </Link>
  * </DropdownMenuItem>
  * ```
+ *
+ * @example
+ * ```tsx
+ * // destructive action
+ * <DropdownMenuItem intent="danger" onSelect={removeDialog.open}>
+ *   <UserMinus />
+ *   Remove member
+ * </DropdownMenuItem>
+ * ```
  */
 export const DropdownMenuItem = ({
   className,
   inset,
+  intent = "neutral",
   ...props
-}: ComponentProps<typeof DropdownMenuPrimitive.Item> & {
-  inset?: boolean;
-}) => (
+}: DropdownMenuItemProps) => (
   <DropdownMenuPrimitive.Item
     data-slot="dropdown-menu-item"
-    className={cn(menuClasses.item, inset && menuClasses.inset, className)}
+    data-intent={intent}
+    className={cn(
+      menuClasses.item,
+      intent === "danger" && menuClasses.dangerItem,
+      inset && menuClasses.inset,
+      className,
+    )}
     {...props}
   />
 );

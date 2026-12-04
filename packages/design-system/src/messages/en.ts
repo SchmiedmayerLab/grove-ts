@@ -68,6 +68,12 @@ export const enMessages = {
   dialog: {
     close: "Close",
   },
+  dropdownMenu: {
+    open: "Open",
+    edit: "Edit",
+    rename: "Rename",
+    delete: "Delete",
+  },
   emptyState: {
     entityName: "results",
     message: "No {entityName} found.",
