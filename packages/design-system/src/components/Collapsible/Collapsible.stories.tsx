@@ -8,6 +8,7 @@
 
 import type { Meta, StoryObj } from "@storybook/react";
 import { Button } from "../Button";
+import { Input } from "../Input";
 import {
   CollapsibleRoot,
   CollapsibleTrigger,
@@ -51,5 +52,35 @@ export const Styled: Story = {
         </div>
       </CollapsibleContent>
     </CollapsibleRoot>
+  ),
+};
+
+/**
+ * Closed content stays mounted, so the text typed below survives closing and reopening.
+ * While closed it is hidden from the keyboard and assistive technology:
+ * Tab moves from the trigger straight to the button after the collapsible.
+ * The page search of the browser still finds it: search for "How notes are used" to open it.
+ */
+export const FocusableContent: Story = {
+  render: () => (
+    <div className="flex w-72 flex-col gap-4">
+      <CollapsibleRoot className="flex flex-col gap-4">
+        <CollapsibleTrigger asChild>
+          <Button variant="outline">Add a note</Button>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="flex flex-col gap-2 p-1">
+            <Input aria-label="Note" placeholder="Note" />
+            <a
+              href="#notes"
+              className="focus-ring rounded-sm text-sm underline"
+            >
+              How notes are used
+            </a>
+          </div>
+        </CollapsibleContent>
+      </CollapsibleRoot>
+      <Button>Save</Button>
+    </div>
   ),
 };

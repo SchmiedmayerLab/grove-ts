@@ -7,7 +7,8 @@
 //
 
 import { Slot, Collapsible as CollapsiblePrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import { useComposedRefs } from "radix-ui/internal";
+import { type ComponentProps, useLayoutEffect, useRef } from "react";
 import { cn } from "@/utils/className";
 import type { AsChildProp } from "@/utils/misc";
 
@@ -56,7 +57,33 @@ export const CollapsibleTrigger = CollapsiblePrimitive.Trigger;
 
 export interface CollapsibleRootProps extends ComponentProps<"div"> {
   asChild?: AsChildProp;
+  "data-state"?: "open" | "closed";
 }
+
+/**
+ * Hides closed content, but lets the page search of the browser find it and open it through its trigger.
+ * React writes `hidden` as a boolean attribute, so the hook sets it on the element.
+ */
+const useHiddenUntilFound = (isClosed: boolean) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const content = ref.current?.firstElementChild;
+    if (!isClosed || !(content instanceof HTMLElement)) return undefined;
+    // Hidden content has no width, so a parent that fits its content would get narrower.
+    content.style.containIntrinsicWidth = `${content.scrollWidth}px`;
+    content.setAttribute("hidden", "until-found");
+    const open = () => {
+      const root = ref.current?.parentElement?.closest("[data-state]");
+      root?.querySelector<HTMLElement>("[aria-expanded=false]")?.click();
+    };
+    content.addEventListener("beforematch", open);
+    return () => {
+      content.removeAttribute("hidden");
+      content.removeEventListener("beforematch", open);
+    };
+  }, [isClosed]);
+  return ref;
+};
 
 /**
  * Primitive component providing collapsing animation.
@@ -65,6 +92,10 @@ export interface CollapsibleRootProps extends ComponentProps<"div"> {
  * Collapse relies on animating `grid-template-rows`.
  * `1fr` when visible, `0fr` when hidden.
  * This approach guarantees performant transition and animation from 0 to max height.
+ *
+ * Closed content stays mounted and gets `hidden="until-found"` at the end of the closing animation.
+ * This removes it from the tab order and from the accessibility tree,
+ * while the page search of the browser and links to a fragment still find it and open it.
  *
  * @example
  * ```tsx
@@ -78,14 +109,18 @@ export interface CollapsibleRootProps extends ComponentProps<"div"> {
 export const CollapsibleContentRoot = ({
   className,
   asChild = false,
+  ref,
   ...props
 }: CollapsibleRootProps) => {
+  const contentRef = useHiddenUntilFound(props["data-state"] === "closed");
+  const composedRef = useComposedRefs(contentRef, ref);
   const Comp = asChild ? Slot.Root : "div";
   return (
     <Comp
+      ref={composedRef}
       data-slot="collapsible-content-root"
       className={cn(
-        "grid !transition-all data-[state=closed]:grid-rows-[0fr] data-[state=open]:grid-rows-[1fr]",
+        "grid !transition-all data-[state=closed]:grid-cols-[minmax(0,1fr)] data-[state=closed]:grid-rows-[0fr] data-[state=open]:grid-rows-[1fr]",
         className,
       )}
       {...props}
@@ -124,7 +159,11 @@ export const CollapsibleContentInner = ({
   return (
     <Comp
       data-slot="collapsible-content-inner"
-      className={cn("overflow-hidden", className)}
+      className={cn(
+        // Closing content stays visible until the end of the transition.
+        "overflow-hidden transition-[content-visibility] transition-discrete",
+        className,
+      )}
       {...props}
     />
   );
