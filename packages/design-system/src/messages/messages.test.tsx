@@ -425,6 +425,20 @@ const testCases: TestCase[] = [
     interact: (user) => user.click(screen.getByRole("combobox")),
   },
   {
+    name: "MultiSelect with a creatable option",
+    node: (
+      <MultiSelect create>
+        <MultiSelectTrigger />
+        <MultiSelectContent>{null}</MultiSelectContent>
+      </MultiSelect>
+    ),
+    keys: ["multiSelect.create"],
+    interact: async (user) => {
+      await user.click(screen.getByRole("combobox"));
+      await user.keyboard("Mango");
+    },
+  },
+  {
     name: "NavigationBlocker",
     node: <NavigationBlocker status="blocked" />,
     keys: [
