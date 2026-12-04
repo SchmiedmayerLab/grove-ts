@@ -39,6 +39,8 @@ export type FieldProps<
       id: string;
       "aria-invalid": boolean;
       "aria-errormessage": string;
+      "aria-describedby": string | undefined;
+      "aria-labelledby": string | undefined;
     };
     fieldState: ControllerFieldState;
     formState: UseFormStateReturn<TFieldValues>;
@@ -47,6 +49,19 @@ export type FieldProps<
    * Label text for the field
    */
   label?: ReactNode;
+  /**
+   * Help text rendered under the label.
+   * The control is described by it through `aria-describedby`.
+   */
+  description?: ReactNode;
+  /**
+   * Id of the control.
+   * The label, description, and error derive their ids from it.
+   * Set it when two mounted forms share a field name, so their ids do not collide.
+   *
+   * @default name
+   */
+  id?: string;
   className?: string;
   /**
    * Controls handling of empty error messages.
@@ -72,9 +87,15 @@ export type FieldProps<
  * Features:
  * - Automatic error handling
  * - Label integration
- * - Tooltip support
+ * - Description and tooltip support
  * - Accessibility attributes
  * - Empty state checking
+ *
+ * The `field` object passed to `render` carries the accessibility attributes of the control:
+ * `id` for the label, `aria-labelledby` for group controls such as `RadioGroup` and `CheckboxGroup` that a label cannot name,
+ * `aria-describedby` for the description and the error, and `aria-invalid` and `aria-errormessage` for the error.
+ * Spread it on the control, or pass the attributes one by one to controls that do not accept every key.
+ * The error is announced by screen readers when it appears.
  *
  * @example
  * ```tsx
@@ -83,6 +104,7 @@ export type FieldProps<
  *   control={form.control}
  *   name="email"
  *   label="Email"
+ *   description="We send the study reminders to this address."
  *   render={({ field }) => (
  *     <Input {...field} type="email" />
  *   )}
@@ -95,6 +117,8 @@ export const Field = <
   TTransformedValues = TFieldValues,
 >({
   label,
+  description,
+  id: idProp,
   name,
   className,
   checkEmptyError,
@@ -103,29 +127,51 @@ export const Field = <
   tooltip,
   ...props
 }: FieldProps<TFieldValues, TName, TTransformedValues>) => {
-  const id = name;
+  const id = idProp ?? name;
+  const labelId = `${id}-label`;
+  const descriptionId = `${id}-description`;
+  const errorId = `${id}-error`;
   return (
     <Controller<TFieldValues, TName, TTransformedValues>
       {...props}
       name={name}
       render={(states) => {
-        const errorId = `${id}-error`;
         const error = errorProp ?? states.fieldState.error;
+        const describedBy = [
+          description ? descriptionId : null,
+          error?.message ? errorId : null,
+        ].filter(Boolean);
         const fieldProps = {
           ...states.field,
           id,
           "aria-errormessage": error ? errorId : "",
           "aria-invalid": !!error,
+          "aria-describedby":
+            describedBy.length > 0 ? describedBy.join(" ") : undefined,
+          "aria-labelledby": label ? labelId : undefined,
         };
         return (
           <div className={className}>
             {tooltip || label ? (
               <LabelContainer>
-                {label ? <Label htmlFor={id}>{label}</Label> : null}
+                {label ? (
+                  <Label id={labelId} htmlFor={id}>
+                    {label}
+                  </Label>
+                ) : null}
                 {tooltip ? (
                   <FieldTooltip tooltip={tooltip} label={label} id={id} />
                 ) : null}
               </LabelContainer>
+            ) : null}
+            {description ? (
+              <p
+                data-slot="field-description"
+                id={descriptionId}
+                className="text-muted-foreground mb-2 text-sm"
+              >
+                {description}
+              </p>
             ) : null}
             {render({
               ...states,

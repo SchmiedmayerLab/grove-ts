@@ -30,4 +30,16 @@ describe("Error", () => {
     const element = screen.queryByRole("paragraph");
     expect(element).not.toBeInTheDocument();
   });
+
+  it("announces a message", () => {
+    render(<Error>Lorem</Error>);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Lorem");
+  });
+
+  it("is not an alert while it is empty", () => {
+    render(<Error />);
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
 });
