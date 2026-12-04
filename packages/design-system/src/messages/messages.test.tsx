@@ -18,6 +18,7 @@ import {
   BreadcrumbsRoot,
   Breadcrumbs,
   Button,
+  Calendar,
   Command,
   CommandDialogContent,
   CommandEmpty,
@@ -207,6 +208,11 @@ const testCases: TestCase[] = [
     keys: ["breadcrumb.label", "breadcrumb.more", "breadcrumb.toggleMenu"],
   },
   { name: "Button", node: <Button isPending />, keys: ["button.loading"] },
+  {
+    name: "Calendar with a time picker",
+    node: <Calendar mode="single" showTimePicker />,
+    keys: ["calendar.time"],
+  },
   {
     name: "CommandDialogContent",
     node: (

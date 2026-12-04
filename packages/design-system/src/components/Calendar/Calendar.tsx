@@ -17,6 +17,7 @@ import {
   type PropsSingleRequired,
 } from "react-day-picker";
 import { buttonVariance } from "@/components/Button";
+import { useGroveTranslations } from "@/messages/messages";
 import { useSelectionIntent } from "@/theme/selectionIntent";
 import { cn } from "@/utils/className";
 
@@ -38,14 +39,18 @@ const CalendarChevron = ({ orientation, ...props }: ChevronProps) =>
 const TimePicker = ({
   selected,
   onSelect,
-}: Pick<PropsSingle | PropsSingleRequired, "selected" | "onSelect">) => {
+  label,
+}: Pick<PropsSingle | PropsSingleRequired, "selected" | "onSelect"> & {
+  label: string;
+}) => {
   const value = isDate(selected) ? selected : undefined;
   return (
     <div className="flex items-center justify-center pb-3">
       <input
         type="time"
+        aria-label={label}
         data-testid="dateInput"
-        value={value?.toTimeString().slice(0, 5)}
+        value={value?.toTimeString().slice(0, 5) ?? ""}
         onChange={(event) => {
           event.stopPropagation();
           event.preventDefault();
@@ -72,6 +77,12 @@ export type CalendarProps = DayPickerProps & {
    * @default false
    */
   showTimePicker?: boolean;
+  /**
+   * Accessible name of the time picker.
+   *
+   * @default The `calendar.time` message, "Time"
+   */
+  timeLabel?: string;
 };
 
 // The day keeps the neutral intent of its button until it is selected.
@@ -111,9 +122,11 @@ export const Calendar = (props: CalendarProps) => {
     classNames,
     showOutsideDays = true,
     showTimePicker,
+    timeLabel,
     mode,
     ...restProps
   } = props;
+  const t = useGroveTranslations();
 
   const intent = useSelectionIntent();
 
@@ -194,7 +207,11 @@ export const Calendar = (props: CalendarProps) => {
         {...restProps}
       />
       {showTimePicker && props.mode === "single" && (
-        <TimePicker onSelect={props.onSelect} selected={props.selected} />
+        <TimePicker
+          onSelect={props.onSelect}
+          selected={props.selected}
+          label={timeLabel ?? t("calendar.time")}
+        />
       )}
     </>
   );
