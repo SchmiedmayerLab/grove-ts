@@ -248,6 +248,7 @@ const testCases: TestCase[] = [
       "confirmDeleteDialog.description",
       "confirmDeleteDialog.items",
       "confirmDeleteDialog.confirm",
+      "confirmDeleteDialog.cancel",
     ],
   },
   {
