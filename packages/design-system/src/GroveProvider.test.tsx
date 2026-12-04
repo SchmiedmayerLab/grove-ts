@@ -31,6 +31,8 @@ import {
 } from "@/components/Popover";
 import { Sheet, SheetContent, SheetTitle } from "@/components/Sheet";
 import { Switch } from "@/components/Switch";
+import { Toggle } from "@/components/Toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ToggleGroup";
 import { darkTheme } from "@/theme/dark";
 import { lightTheme } from "@/theme/light";
 import { GroveProvider } from "./GroveProvider";
@@ -393,6 +395,10 @@ describe("GroveProvider server rendering", () => {
         <Button variant="outline">Cancel</Button>
         <Button intent="danger">Delete</Button>
         <Checkbox />
+        <Toggle>Pin</Toggle>
+        <ToggleGroup type="multiple">
+          <ToggleGroupItem value="active">Active</ToggleGroupItem>
+        </ToggleGroup>
         <GroveProvider router={router}>
           <Switch />
         </GroveProvider>
@@ -408,6 +414,8 @@ describe("GroveProvider server rendering", () => {
     expect(getButtonIntent("Cancel")).toBe("neutral");
     expect(getButtonIntent("Delete")).toBe("danger");
     expect(getButtonIntent("Embedded")).toBe("neutral");
+    expect(getButtonIntent("Pin")).toBe("brand");
+    expect(getButtonIntent("Active")).toBe("brand");
     expect(screen.getByRole("checkbox").dataset.intent).toBe("brand");
     expect(screen.getByRole("switch").dataset.intent).toBe("brand");
   });

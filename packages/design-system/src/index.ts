@@ -60,6 +60,8 @@ export * from "./components/Tabs";
 export * from "./components/Textarea";
 export * from "./components/TimeSelect";
 export * from "./components/Toaster";
+export * from "./components/Toggle";
+export * from "./components/ToggleGroup";
 export * from "./components/Tooltip";
 export * from "./forms/Field";
 export * from "./forms/FormError";
