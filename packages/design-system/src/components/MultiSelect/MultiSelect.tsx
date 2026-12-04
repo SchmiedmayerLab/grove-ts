@@ -319,10 +319,7 @@ export const MultiSelectValue = ({
           <Badge
             variant="subtle"
             data-selected-item
-            className={cn(
-              "group/badge flex items-center gap-1 transition",
-              "active:scale-95",
-            )}
+            className="group/badge flex items-center gap-1"
             key={value}
             onClick={
               clickToRemove

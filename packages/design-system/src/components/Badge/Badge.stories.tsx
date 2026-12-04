@@ -7,6 +7,7 @@
 //
 
 import type { Meta, StoryObj } from "@storybook/react";
+import { action } from "storybook/actions";
 import { StatusDot, type StatusDotProps } from "../StatusDot";
 import { Badge, type BadgeProps } from "./Badge";
 
@@ -60,6 +61,57 @@ export const StylesAndIntents: Story = {
 
 export const Sm: Story = { args: { size: "sm" } };
 export const Lg: Story = { args: { size: "lg" } };
+
+/**
+ * A badge is interactive when it is rendered as a link or a button with `asChild`, or when it has a click handler.
+ * Interactive badges show a pointer cursor, hover and pressed feedback, and the keyboard focus ring in every variant.
+ * Prefer a `button` or a link for actions, because a `div` with a click handler cannot be reached with the keyboard.
+ */
+export const Interactive: Story = {
+  render: (args) => (
+    <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 text-sm">
+      <span>Button</span>
+      <div className="flex flex-wrap gap-2">
+        {variants.map((variant) => (
+          <Badge key={variant} {...args} variant={variant} asChild>
+            <button type="button">{variant}</button>
+          </Badge>
+        ))}
+      </div>
+      <span>Link</span>
+      <div className="flex flex-wrap gap-2">
+        {variants.map((variant) => (
+          <Badge key={variant} {...args} variant={variant} asChild>
+            <a href="#interactive">{variant}</a>
+          </Badge>
+        ))}
+      </div>
+      <span>Click handler</span>
+      <div className="flex flex-wrap gap-2">
+        {variants.map((variant) => (
+          <Badge
+            key={variant}
+            {...args}
+            variant={variant}
+            onClick={action("onClick")}
+          >
+            {variant}
+          </Badge>
+        ))}
+      </div>
+      <span>Disabled button</span>
+      <div className="flex flex-wrap gap-2">
+        {variants.map((variant) => (
+          <Badge key={variant} {...args} variant={variant} asChild>
+            <button type="button" disabled>
+              {variant}
+            </button>
+          </Badge>
+        ))}
+      </div>
+    </div>
+  ),
+};
 
 type StoryWithStatusDot = StoryObj<
   BadgeProps & {

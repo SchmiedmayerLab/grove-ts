@@ -23,3 +23,9 @@ To show main actions and selections in the color of your brand everywhere, see [
 
 Your own components can work the same way.
 Put a class such as `intent-danger` on an element, and use the colors of the role with classes such as `bg-intent-solid text-intent-on-solid`.
+
+## Interactive Elements
+
+The `interactive` Tailwind variant matches links, enabled buttons and elements with `data-interactive="true"`.
+`Badge` uses it to show hover colors only where a click does something.
+Use it in your own components in the same way, for example `interactive:hover:bg-neutral-subtle`.
