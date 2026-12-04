@@ -13,6 +13,7 @@ import { usePortalContainer } from "@/GroveProvider";
 import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { type Size, sizeToMaxWidthRecord } from "@/utils/tailwind";
+import { dialogClasses } from "./dialogClasses";
 
 /**
  * Main wrapper for Dialog functionality.
@@ -127,10 +128,7 @@ export const DialogOverlay = ({
 }: ComponentProps<typeof DialogPrimitive.Overlay>) => (
   <DialogPrimitive.Overlay
     data-slot="dialog-overlay"
-    className={cn(
-      "animate-entrance-fade fixed inset-0 z-50 bg-black/20",
-      className,
-    )}
+    className={cn(dialogClasses.overlay, className)}
     data-testid="dialogOverlay"
     {...props}
   />
@@ -158,7 +156,7 @@ export const DialogContentElement = ({
   <DialogPrimitive.Content
     data-slot="dialog-content"
     className={cn(
-      "animate-entrance-fade-zoom bg-page fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 border p-6 shadow-lg sm:rounded-lg",
+      dialogClasses.content,
       size && sizeToMaxWidthRecord[size],
       className,
     )}
@@ -290,7 +288,7 @@ export const DialogTitle = ({
 }: ComponentProps<typeof DialogPrimitive.Title>) => (
   <DialogPrimitive.Title
     data-slot="dialog-title"
-    className={cn("text-lg font-semibold", className)}
+    className={cn(dialogClasses.title, className)}
     {...props}
   />
 );
@@ -315,7 +313,7 @@ export const DialogDescription = ({
 }: ComponentProps<typeof DialogPrimitive.Description>) => (
   <DialogPrimitive.Description
     data-slot="dialog-description"
-    className={cn("text-foreground-muted text-sm", className)}
+    className={cn(dialogClasses.description, className)}
     {...props}
   />
 );

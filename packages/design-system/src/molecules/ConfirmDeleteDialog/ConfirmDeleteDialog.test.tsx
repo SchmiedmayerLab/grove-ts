@@ -188,4 +188,29 @@ describe("ConfirmDeleteDialog", () => {
       screen.queryByRole("button", { name: "Cancel" }),
     ).not.toBeInTheDocument();
   });
+
+  it("stays open when the overlay is clicked and cancels on Escape", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vitest.fn();
+    render(
+      <ConfirmDeleteDialog
+        open
+        onOpenChange={onOpenChange}
+        onDelete={vitest.fn()}
+        entityName="user"
+      />,
+    );
+
+    expect(
+      screen.getByRole("alertdialog", { name: "Deleting user" }),
+    ).toBeInTheDocument();
+
+    const overlay = document.querySelector("[data-slot=alert-dialog-overlay]");
+    if (!overlay) throw new Error("The overlay is not rendered");
+    await user.click(overlay);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await user.keyboard("{Escape}");
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
 });

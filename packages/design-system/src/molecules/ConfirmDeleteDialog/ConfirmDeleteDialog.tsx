@@ -6,28 +6,23 @@
 // SPDX-License-Identifier: MIT
 //
 
-import {
-  type ComponentProps,
-  type MouseEventHandler,
-  type ReactNode,
-  useRef,
-} from "react";
+import type { ComponentProps, MouseEventHandler, ReactNode } from "react";
 import { nodeArgument, useGroveTranslations } from "@/messages/messages";
-import { Button } from "../../components/Button";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "../../components/Dialog";
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../../components/AlertDialog";
+import { Button } from "../../components/Button";
 
 const maxVisibleItems = 4;
 
 export interface ConfirmDeleteDialogProps extends ComponentProps<
-  typeof Dialog
+  typeof AlertDialog
 > {
   /**
    * Name of the entity type being deleted.
@@ -98,7 +93,7 @@ const ItemNames = ({ itemNames }: ItemNamesProps) => {
 
 /**
  * A dialog component for confirming destructive actions like deletion.
- * Built on top of the Dialog component, it provides a consistent interface
+ * Built on top of the {@link AlertDialog} component, it provides a consistent interface
  * for confirming irreversible actions.
  *
  * Supports both single and bulk deletion via the `itemName` prop.
@@ -106,6 +101,10 @@ const ItemNames = ({ itemNames }: ItemNamesProps) => {
  * The dialog opens with focus on the cancel button,
  * so pressing Enter right after opening closes it instead of deleting.
  * Deleting takes a deliberate Tab to the delete button or a click on it.
+ * Escape cancels, and a click outside does nothing.
+ *
+ * The delete button does not close the dialog.
+ * Close it through `open` when the deletion finishes.
  *
  * @example Single item
  * ```tsx
@@ -139,39 +138,29 @@ export const ConfirmDeleteDialog = ({
 }: ConfirmDeleteDialogProps) => {
   const t = useGroveTranslations();
   const entityNameArgument = nodeArgument(entityName);
-  const cancelButtonRef = useRef<HTMLButtonElement>(null);
 
   let itemNames: ReactNode[] | null = null;
   if (itemName) itemNames = Array.isArray(itemName) ? itemName : [itemName];
 
   return (
-    <Dialog {...props}>
-      <DialogContent
-        data-slot="confirm-delete-dialog"
-        onOpenAutoFocus={(event) => {
-          // Without this, focus lands on the first focusable element.
-          // The least destructive action is the safe place for it.
-          event.preventDefault();
-          cancelButtonRef.current?.focus();
-        }}
-      >
-        <DialogHeader>
-          <DialogTitle>
+    <AlertDialog {...props}>
+      <AlertDialogContent data-slot="confirm-delete-dialog">
+        <AlertDialogHeader>
+          <AlertDialogTitle>
             {t.rich("confirmDeleteDialog.title", {
               entityName: entityNameArgument,
             })}
-          </DialogTitle>
-          <DialogDescription>
+          </AlertDialogTitle>
+          <AlertDialogDescription>
             {t("confirmDeleteDialog.description")}
             {itemNames && <ItemNames itemNames={itemNames} />}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter className="max-sm:gap-2">
-          <DialogClose asChild>
-            <Button ref={cancelButtonRef} variant="outline">
-              {cancelLabel ?? t("confirmDeleteDialog.cancel")}
-            </Button>
-          </DialogClose>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>
+            {cancelLabel ?? t("confirmDeleteDialog.cancel")}
+          </AlertDialogCancel>
+          {/* Not an AlertDialogAction, because that closes the dialog before the deletion finishes. */}
           <Button
             onClick={onDelete}
             intent="danger"
@@ -182,8 +171,8 @@ export const ConfirmDeleteDialog = ({
               entityName: entityNameArgument,
             })}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 };

@@ -14,6 +14,9 @@ import { z } from "zod";
 import { ToggleSortButton } from "@/components/DataTable/ToggleSortButton";
 import { Slider } from "@/components/Slider";
 import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
   Async,
   BreadcrumbsRoot,
   Breadcrumbs,
@@ -184,6 +187,17 @@ const testCases: TestCase[] = [
       </>
     ),
     keys: ["slider.minimum", "slider.maximum", "slider.thumb"],
+  },
+  {
+    name: "AlertDialogCancel",
+    node: (
+      <AlertDialog open>
+        <AlertDialogContent>
+          <AlertDialogCancel />
+        </AlertDialogContent>
+      </AlertDialog>
+    ),
+    keys: ["alertDialog.cancel"],
   },
   {
     name: "Async",
@@ -714,7 +728,7 @@ describe("Grove messages", () => {
       </GroveProvider>,
     );
 
-    expect(screen.getByRole("dialog")).toHaveTextContent("a, b i 3 inne.");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("a, b i 3 inne.");
     expect(
       screen.getByText("użytkownik", { selector: "b" }).parentElement,
     ).toHaveTextContent("Nie znaleziono: użytkownik");

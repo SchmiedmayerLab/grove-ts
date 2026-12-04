@@ -13,6 +13,9 @@
  * Messages use the [ICU message syntax](https://next-intl.dev/docs/usage/translations#icu-messages).
  */
 export const enMessages = {
+  alertDialog: {
+    cancel: "Cancel",
+  },
   async: {
     entityName: "data",
   },

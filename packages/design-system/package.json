@@ -51,6 +51,10 @@
       "types": "./dist/components/Alert.d.ts",
       "default": "./dist/components/Alert.js"
     },
+    "./components/AlertDialog": {
+      "types": "./dist/components/AlertDialog.d.ts",
+      "default": "./dist/components/AlertDialog.js"
+    },
     "./components/Avatar": {
       "types": "./dist/components/Avatar.d.ts",
       "default": "./dist/components/Avatar.js"
