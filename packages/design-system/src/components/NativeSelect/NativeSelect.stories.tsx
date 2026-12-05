@@ -31,3 +31,6 @@ const options = (
 export const Default: Story = { args: { children: options } };
 export const Multiple: Story = { args: { children: options, multiple: true } };
 export const Disabled: Story = { args: { children: options, disabled: true } };
+export const Invalid: Story = {
+  args: { children: options, "aria-invalid": true },
+};
