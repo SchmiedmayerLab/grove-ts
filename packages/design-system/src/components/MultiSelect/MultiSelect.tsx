@@ -9,16 +9,19 @@
 import { defaultFilter } from "cmdk";
 import { isBoolean, isEqual, isUndefined } from "es-toolkit";
 import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react";
+import { useComposedRefs } from "radix-ui/internal";
 import {
   createContext,
   useCallback,
   use,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
   type ComponentProps,
+  type RefObject,
 } from "react";
 import {
   type GroveTranslator,
@@ -38,6 +41,11 @@ import {
   CommandList,
   CommandSeparator,
 } from "../Command";
+import {
+  CommandListbox,
+  focusListOnOpen,
+  useTriggerLabelling,
+} from "../Command/commandListbox";
 import { PopoverContent, PopoverRoot, PopoverTrigger } from "../Popover";
 
 interface MultiSelectCreateProp {
@@ -75,6 +83,8 @@ interface MultiSelectContextType {
   onItemAdded: (value: string, entry: MultiSelectItemEntry) => void;
   create: boolean | MultiSelectCreateProp | undefined;
   formatValue: ((value: string) => ReactNode) | undefined;
+  triggerRef: RefObject<HTMLButtonElement | null>;
+  generatedTriggerId: string;
 }
 
 const MultiSelectContext = createContext<MultiSelectContextType | null>(null);
@@ -205,6 +215,8 @@ export const MultiSelect = ({
   formatValue,
 }: MultiSelectProps) => {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const generatedTriggerId = useId();
   const [currentValues, setCurrentValues] = useFollowedState({
     value: values,
     defaultValue: defaultValues,
@@ -260,10 +272,13 @@ export const MultiSelect = ({
       onItemAdded,
       create,
       formatValue,
+      triggerRef,
+      generatedTriggerId,
     }),
     [
       create,
       formatValue,
+      generatedTriggerId,
       items,
       onItemAdded,
       open,
@@ -290,6 +305,7 @@ interface MultiSelectTriggerProps extends Omit<
  * Clickable trigger element that opens the selection popover.
  *
  * Renders like an input using the Button component. Place `MultiSelectValue` inside to show selected items.
+ * Give it a label, for example with `Field`: the list and the search input are named after it.
  *
  * @example
  * ```tsx
@@ -303,14 +319,20 @@ export const MultiSelectTrigger = ({
   "aria-expanded": propsAriaExpanded,
   className,
   children,
+  id,
+  ref,
   ...props
 }: MultiSelectTriggerProps) => {
-  const { open } = useMultiSelectContext();
+  const { open, triggerRef, generatedTriggerId } = useMultiSelectContext();
+  const mergedRef = useComposedRefs(triggerRef, ref);
 
   return (
     <PopoverTrigger asChild>
       <Button
         {...props}
+        ref={mergedRef}
+        // The list is labelled by the trigger, so the trigger always has an id.
+        id={id ?? generatedTriggerId}
         data-slot="multi-select-trigger"
         role={role}
         size={null}
@@ -587,6 +609,7 @@ const MultiSelectCreateItems = ({
         return (
           <CommandItem
             key={value}
+            aria-checked
             value={value}
             keywords={[reactNodeToText(label)]}
             className={createItemClassName}
@@ -619,24 +642,41 @@ const MultiSelectCreateItems = ({
 
 interface MultiSelectCommandProps extends ComponentProps<typeof Command> {
   search: ReturnType<typeof normalizeSearchProp>;
+  listRef: RefObject<HTMLDivElement | null>;
 }
 
 /**
  * The visible list.
  * It is unmounted with the popover, so the search term starts empty every time the popover opens.
+ * It opens on the first selected item and is named after the trigger.
  */
 const MultiSelectCommand = ({
   search,
+  listRef,
   children,
   filter,
   ...props
 }: MultiSelectCommandProps) => {
-  const { create: createProp, items } = useMultiSelectContext();
+  const {
+    create: createProp,
+    triggerRef,
+    items,
+    selectedValues,
+  } = useMultiSelectContext();
   const create = normalizeCreateProp(createProp);
   const [searchTerm, setSearchTerm] = useState("");
+  const trigger = useTriggerLabelling(triggerRef);
+  // Items register in the order of the list, and created options come after them.
+  const listedValues = [...items.keys(), ...(create ? selectedValues : [])];
+  const firstSelectedValue = listedValues.find((value) =>
+    selectedValues.has(value),
+  );
 
   return (
     <Command
+      // Names the search input; without a label on the trigger, the empty label would hide the placeholder.
+      label={trigger.label ?? search?.placeholder}
+      defaultValue={firstSelectedValue?.trim()}
       {...props}
       filter={(value, searchValue, keywords) => {
         // Keeps the create item in the list for every search term, after the matching options.
@@ -650,16 +690,14 @@ const MultiSelectCommand = ({
         );
       }}
     >
-      {search ? (
+      {search && (
         <CommandInput
           placeholder={search.placeholder}
           // The search term is only controlled to clear it after an option is created.
           {...(create && { value: searchTerm, onValueChange: setSearchTerm })}
         />
-      ) : (
-        <button type="button" autoFocus className="sr-only" />
       )}
-      <CommandList>
+      <CommandListbox listRef={listRef} trigger={trigger}>
         {search && <CommandEmpty>{search.emptyMessage}</CommandEmpty>}
         {children}
         {create && (
@@ -669,7 +707,7 @@ const MultiSelectCommand = ({
             onCreated={() => setSearchTerm("")}
           />
         )}
-      </CommandList>
+      </CommandListbox>
     </Command>
   );
 };
@@ -703,6 +741,7 @@ export const MultiSelectContent = ({
 }: MultiSelectContentProps) => {
   const t = useGroveTranslations();
   const searchObject = normalizeSearchProp(search, t);
+  const listRef = useRef<HTMLDivElement>(null);
   return (
     <>
       {/* Render a hidden list of children, so the effect on the MultiSelectItem fires */}
@@ -713,8 +752,14 @@ export const MultiSelectContent = ({
           </CommandList>
         </Command>
       </div>
-      <PopoverContent className="min-w-(--radix-popover-trigger-width) p-0">
-        <MultiSelectCommand {...props} search={searchObject}>
+      <PopoverContent
+        className="min-w-(--radix-popover-trigger-width) p-0"
+        onOpenAutoFocus={(event) => {
+          // Without a search input, the list takes focus and is operated with the arrow keys.
+          if (!searchObject) focusListOnOpen(event, listRef.current);
+        }}
+      >
+        <MultiSelectCommand {...props} search={searchObject} listRef={listRef}>
           {children}
         </MultiSelectCommand>
       </PopoverContent>
@@ -742,6 +787,7 @@ interface MultiSelectItemProps extends Omit<
 
 /**
  * Selectable item within the list. Toggles inclusion in the selection.
+ * Selected items have `aria-checked="true"`, while `aria-selected` marks the highlighted one.
  *
  * @example
  * ```tsx
@@ -780,6 +826,8 @@ export const MultiSelectItem = ({
 
   return (
     <CommandItem
+      // cmdk marks the highlighted item with aria-selected, so the chosen ones are marked as checked.
+      aria-checked={isSelected}
       {...props}
       // Identifies the item by its value, so items with the same text stay apart.
       value={value}

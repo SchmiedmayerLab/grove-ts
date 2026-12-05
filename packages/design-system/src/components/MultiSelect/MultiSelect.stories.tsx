@@ -212,3 +212,22 @@ export const Controlled = () => {
     </div>
   );
 };
+
+/**
+ * Without search, the list takes focus when it opens, named after the trigger, and starts on the first selected option.
+ * Move with the arrow keys, toggle with Enter, and close with Escape.
+ */
+export const KeyboardWithoutSearch = () => (
+  <MultiSelect defaultValues={["cherry", "fig"]}>
+    <MultiSelectTrigger aria-label="Fruits" className="w-full max-w-100">
+      <MultiSelectValue placeholder="Select fruit..." />
+    </MultiSelectTrigger>
+    <MultiSelectContent search={false}>
+      <MultiSelectItem value="apple">Apple</MultiSelectItem>
+      <MultiSelectItem value="banana">Banana</MultiSelectItem>
+      <MultiSelectItem value="cherry">Cherry</MultiSelectItem>
+      <MultiSelectItem value="date">Date</MultiSelectItem>
+      <MultiSelectItem value="fig">Fig</MultiSelectItem>
+    </MultiSelectContent>
+  </MultiSelect>
+);

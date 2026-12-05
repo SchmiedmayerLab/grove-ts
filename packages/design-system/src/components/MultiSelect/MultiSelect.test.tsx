@@ -444,6 +444,117 @@ describe("MultiSelect", () => {
     expect(screen.queryByRole("option")).not.toBeInTheDocument();
   });
 
+  describe("keyboard and assistive technology", () => {
+    const Letters = ({ search = false }: { search?: boolean }) => (
+      <MultiSelect defaultValues={["beta", "gamma"]}>
+        <MultiSelectTrigger aria-label="Letters">
+          <MultiSelectValue placeholder="Pick letters" />
+        </MultiSelectTrigger>
+        <MultiSelectContent search={search}>
+          <MultiSelectItem value="alpha">Alpha</MultiSelectItem>
+          <MultiSelectItem value="beta">Beta</MultiSelectItem>
+          <MultiSelectItem value="gamma">Gamma</MultiSelectItem>
+        </MultiSelectContent>
+      </MultiSelect>
+    );
+
+    it("focuses the list, named after the trigger, and opens on the first selected option", async () => {
+      const user = userEvent.setup();
+      render(<Letters />);
+
+      await user.tab();
+      await user.keyboard("{Enter}");
+
+      const listbox = screen.getByRole("listbox", { name: "Letters" });
+      expect(listbox).toHaveFocus();
+      expect(listbox).toHaveAttribute(
+        "aria-activedescendant",
+        screen.getByRole("option", { name: "Beta" }).id,
+      );
+      expect(
+        screen
+          .getAllByRole("option", { checked: true })
+          .map((option) => option.textContent),
+      ).toEqual(["Beta", "Gamma"]);
+    });
+
+    it("toggles options with the keyboard and keeps the focus in the list", async () => {
+      const user = userEvent.setup();
+      render(<Letters />);
+
+      await user.tab();
+      await user.keyboard("{Enter}");
+      await user.keyboard("{ArrowUp}{Enter}");
+
+      const listbox = screen.getByRole("listbox", { name: "Letters" });
+      expect(listbox).toHaveFocus();
+      expect(screen.getByRole("option", { name: "Alpha" })).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
+
+      await user.keyboard("{Escape}");
+      const [trigger] = screen.getAllByRole("combobox", { name: "Letters" });
+      expect(trigger).toHaveFocus();
+      expect(trigger).toHaveTextContent("Alpha");
+    });
+
+    it("opens on a created option when no other option is selected", async () => {
+      const user = userEvent.setup();
+      render(
+        <MultiSelect create defaultValues={["delta"]}>
+          <MultiSelectTrigger aria-label="Letters">
+            <MultiSelectValue />
+          </MultiSelectTrigger>
+          <MultiSelectContent>
+            <MultiSelectItem value="alpha">Alpha</MultiSelectItem>
+          </MultiSelectContent>
+        </MultiSelect>,
+      );
+
+      await user.click(screen.getByRole("combobox"));
+
+      expect(screen.getByPlaceholderText("Search...")).toHaveAttribute(
+        "aria-activedescendant",
+        screen.getByRole("option", { name: "delta" }).id,
+      );
+    });
+
+    it("opens on the selected one of two options with the same text", async () => {
+      const user = userEvent.setup();
+      render(
+        <MultiSelect defaultValues={["id-2"]}>
+          <MultiSelectTrigger aria-label="Participants">
+            <MultiSelectValue />
+          </MultiSelectTrigger>
+          <MultiSelectContent search={false}>
+            <MultiSelectItem value="id-1">Alex</MultiSelectItem>
+            <MultiSelectItem value="id-2">Alex</MultiSelectItem>
+          </MultiSelectContent>
+        </MultiSelect>,
+      );
+
+      await user.click(screen.getByRole("combobox"));
+
+      const [first, second] = screen.getAllByRole("option");
+      expect(first).toHaveAttribute("aria-selected", "false");
+      expect(second).toHaveAttribute("aria-selected", "true");
+      expect(second).toHaveAttribute("aria-checked", "true");
+    });
+
+    it("names the search input after the trigger", async () => {
+      const user = userEvent.setup();
+      render(<Letters search />);
+
+      await user.tab();
+      await user.keyboard("{Enter}");
+
+      const input = screen.getByPlaceholderText("Search...");
+      expect(input).toHaveFocus();
+      expect(input).toHaveAccessibleName("Letters");
+    });
+  });
+
   describe("create", () => {
     const fruits = [
       { value: "apple", label: "Apple" },
@@ -467,7 +578,13 @@ describe("MultiSelect", () => {
       </MultiSelect>
     );
 
-    const getTrigger = () => screen.getByRole("combobox", { name: "Fruits" });
+    // While the list is open, the search input is a combobox named after the trigger too.
+    // The trigger comes first, because the list is rendered in a portal at the end of the document.
+    const getTrigger = () => {
+      const [trigger] = screen.getAllByRole("combobox", { name: "Fruits" });
+      if (!trigger) throw new Error("Expected the trigger to exist");
+      return trigger;
+    };
 
     const openAndGetSearch = async (
       user: ReturnType<typeof userEvent.setup>,

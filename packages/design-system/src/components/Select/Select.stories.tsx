@@ -40,6 +40,35 @@ export const Default = () => (
   </Select>
 );
 
+const studySites = Array.from(
+  { length: 24 },
+  (_, index) => `Study site ${String(index + 1).padStart(2, "0")}`,
+);
+
+/**
+ * Without search, the list takes focus when it opens, named after the trigger, and starts on the selected option.
+ * Open it with Enter or Space, move with the arrow keys, select with Enter, and close with Escape.
+ */
+export const KeyboardWithoutSearch = () => (
+  <div className="flex flex-col gap-2">
+    <label htmlFor="study-site" className="text-sm font-medium">
+      Study site
+    </label>
+    <Select id="study-site" defaultValue="Study site 18">
+      <SelectTrigger className="w-55">
+        <SelectValue placeholder="Select a site" />
+      </SelectTrigger>
+      <SelectContent>
+        {studySites.map((site) => (
+          <SelectItem value={site} key={site}>
+            {site}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  </div>
+);
+
 export const GroupedOptions = () => (
   <Select>
     <SelectTrigger className="w-55">

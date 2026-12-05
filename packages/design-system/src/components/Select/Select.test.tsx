@@ -8,7 +8,7 @@
 
 import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { vitest } from "vitest";
 import {
   Select,
@@ -390,6 +390,234 @@ describe("Select", () => {
       expect(
         screen.queryByRole("option", { name: "Mango" }),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("keyboard and assistive technology", () => {
+    const FruitSelect = (props: Partial<ComponentProps<typeof Select>>) => (
+      <Select {...props}>
+        <SelectTrigger aria-label="Fruit">
+          <SelectValue placeholder="Pick a fruit" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+          <SelectItem value="banana">Banana</SelectItem>
+          <SelectItem value="cherry">Cherry</SelectItem>
+        </SelectContent>
+      </Select>
+    );
+
+    const getTrigger = () => {
+      // While the list is open with search, the search input is a combobox named after the trigger too.
+      const [trigger] = screen.getAllByRole("combobox", { name: "Fruit" });
+      if (!trigger) throw new Error("Expected the trigger to exist");
+      return trigger;
+    };
+
+    const openWithKeyboard = async (
+      user: ReturnType<typeof userEvent.setup>,
+    ) => {
+      await user.tab();
+      expect(getTrigger()).toHaveFocus();
+      await user.keyboard("{Enter}");
+    };
+
+    it("focuses the list, named after the trigger, when opened without search", async () => {
+      const user = userEvent.setup();
+      render(<FruitSelect />);
+
+      await openWithKeyboard(user);
+
+      const listbox = screen.getByRole("listbox", { name: "Fruit" });
+      expect(listbox).toHaveFocus();
+      expect(
+        within(screen.getByRole("dialog")).queryByRole("button"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("names the list after the label of the trigger", async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <label htmlFor="fruit">Favorite fruit</label>
+          <Select id="fruit">
+            <SelectTrigger>
+              <SelectValue placeholder="Pick a fruit" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="apple">Apple</SelectItem>
+            </SelectContent>
+          </Select>
+        </>,
+      );
+
+      await user.click(
+        screen.getByRole("combobox", { name: "Favorite fruit" }),
+      );
+
+      expect(
+        screen.getByRole("listbox", { name: "Favorite fruit" }),
+      ).toHaveFocus();
+    });
+
+    it("names the list after the elements that label the trigger", async () => {
+      const user = userEvent.setup();
+      render(
+        <>
+          <span id="fruit-label">Fruit of the week</span>
+          <Select>
+            <SelectTrigger aria-labelledby="fruit-label" aria-label="Fruit">
+              <SelectValue placeholder="Pick a fruit" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="apple">Apple</SelectItem>
+            </SelectContent>
+          </Select>
+        </>,
+      );
+
+      await user.click(screen.getByRole("combobox"));
+
+      expect(
+        screen.getByRole("listbox", { name: "Fruit of the week" }),
+      ).toHaveFocus();
+    });
+
+    it("references a trigger without a label and forwards its ref", async () => {
+      const user = userEvent.setup();
+      const ref = vitest.fn();
+      render(
+        <Select>
+          <SelectTrigger ref={ref}>
+            <SelectValue placeholder="Pick a fruit" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="apple">Apple</SelectItem>
+          </SelectContent>
+        </Select>,
+      );
+
+      const trigger = screen.getByRole("combobox");
+      expect(ref).toHaveBeenCalledWith(trigger);
+      await user.click(trigger);
+
+      expect(screen.getByRole("listbox")).toHaveAttribute(
+        "aria-labelledby",
+        trigger.id,
+      );
+    });
+
+    it("opens on the selected option and marks it as checked", async () => {
+      const user = userEvent.setup();
+      render(<FruitSelect defaultValue="banana" />);
+
+      await openWithKeyboard(user);
+
+      const listbox = screen.getByRole("listbox", { name: "Fruit" });
+      const banana = screen.getByRole("option", { name: "Banana" });
+      expect(listbox).toHaveAttribute("aria-activedescendant", banana.id);
+      expect(banana).toHaveAttribute("aria-selected", "true");
+      expect(
+        screen
+          .getAllByRole("option", { checked: true })
+          .map((option) => option.textContent),
+      ).toEqual(["Banana"]);
+      expect(screen.getByRole("option", { name: "Apple" })).toHaveAttribute(
+        "aria-checked",
+        "false",
+      );
+    });
+
+    it("moves the active option with the arrow keys and selects it with Enter", async () => {
+      const user = userEvent.setup();
+      const onValueChange = vitest.fn();
+      render(
+        <FruitSelect defaultValue="banana" onValueChange={onValueChange} />,
+      );
+
+      await openWithKeyboard(user);
+      const listbox = screen.getByRole("listbox", { name: "Fruit" });
+      await user.keyboard("{ArrowDown}");
+      expect(listbox).toHaveAttribute(
+        "aria-activedescendant",
+        screen.getByRole("option", { name: "Cherry" }).id,
+      );
+      await user.keyboard("{ArrowUp}{ArrowUp}");
+      expect(listbox).toHaveAttribute(
+        "aria-activedescendant",
+        screen.getByRole("option", { name: "Apple" }).id,
+      );
+      await user.keyboard("{Enter}");
+
+      expect(onValueChange).toHaveBeenCalledWith("apple");
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      expect(getTrigger()).toHaveFocus();
+      expect(getTrigger()).toHaveTextContent("Apple");
+    });
+
+    it("closes with Escape and returns focus to the trigger", async () => {
+      const user = userEvent.setup();
+      render(<FruitSelect />);
+
+      await openWithKeyboard(user);
+      await user.keyboard("{Escape}");
+
+      expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+      expect(getTrigger()).toHaveFocus();
+    });
+
+    it("keeps the focus in the list when Tab is pressed", async () => {
+      const user = userEvent.setup();
+      render(<FruitSelect />);
+
+      await openWithKeyboard(user);
+      await user.tab();
+
+      expect(screen.getByRole("listbox", { name: "Fruit" })).toHaveFocus();
+    });
+
+    it("follows the highlighted option when the search moves it", async () => {
+      const user = userEvent.setup();
+      render(<FruitSelect search defaultValue="banana" />);
+
+      await openWithKeyboard(user);
+      // Matches Apple and Banana, and highlights the first one.
+      await user.keyboard("a");
+
+      const highlighted = screen.getByRole("option", { selected: true });
+      expect(highlighted).not.toHaveTextContent("Banana");
+      expect(screen.getByPlaceholderText("Search...")).toHaveAttribute(
+        "aria-activedescendant",
+        highlighted.id,
+      );
+    });
+
+    it("has no active option when the search hides the one it opened on", async () => {
+      const user = userEvent.setup();
+      render(<FruitSelect search defaultValue="cherry" />);
+
+      await openWithKeyboard(user);
+      await user.keyboard("zzz");
+
+      expect(screen.queryByRole("option")).not.toBeInTheDocument();
+      expect(screen.getByPlaceholderText("Search...")).not.toHaveAttribute(
+        "aria-activedescendant",
+      );
+    });
+
+    it("names the search input after the trigger and opens on the selected option", async () => {
+      const user = userEvent.setup();
+      render(<FruitSelect search defaultValue="cherry" />);
+
+      await openWithKeyboard(user);
+
+      const input = screen.getByPlaceholderText("Search...");
+      expect(input).toHaveFocus();
+      expect(input).toHaveAccessibleName("Fruit");
+      expect(input).toHaveAttribute(
+        "aria-activedescendant",
+        screen.getByRole("option", { name: "Cherry" }).id,
+      );
     });
   });
 
