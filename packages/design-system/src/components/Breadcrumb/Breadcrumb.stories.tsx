@@ -35,6 +35,7 @@ export const Breadcrumbs: Story = {
     <>
       {times(mockBreadcrumbs.length, (index) => (
         <BreadcrumbsComponent
+          key={index}
           {...args}
           breadcrumbs={mockBreadcrumbs.slice(0, index + 1)}
         />

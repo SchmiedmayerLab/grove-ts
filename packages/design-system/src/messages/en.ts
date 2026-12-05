@@ -22,7 +22,7 @@ export const enMessages = {
   breadcrumb: {
     label: "breadcrumb",
     more: "More",
-    toggleMenu: "Toggle menu",
+    toggleMenu: "Show hidden breadcrumbs",
   },
   button: {
     loading: "Loading",
