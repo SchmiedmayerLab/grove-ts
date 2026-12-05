@@ -190,7 +190,11 @@ export const Calendar = (props: CalendarProps) => {
             "data-selected:bg-intent-solid data-selected:text-intent-on-solid data-selected:hover:bg-intent-solid-hover",
             selectedDayIntents[intent],
           ),
-          day_button: "size-full",
+          day_button: cn(
+            "focus-ring focus-visible:ring-intent-focus size-full rounded-md focus-visible:relative focus-visible:z-10",
+            // Inside a DatePicker, the ring offset matches the popover instead of the page.
+            "in-data-[slot=popover-content]:focus-visible:ring-offset-overlay",
+          ),
           today:
             "relative after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-current",
           outside: "text-foreground-muted opacity-50",
