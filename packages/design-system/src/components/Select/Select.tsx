@@ -27,6 +27,7 @@ import {
 import { cn } from "@/utils/className";
 import { reactNodeToText } from "@/utils/react";
 import { splitAriaAttributes } from "@/utils/react/splitAriaAttributes";
+import { useFollowedState } from "@/utils/react/useFollowedState";
 import { Button } from "../Button";
 import {
   Command,
@@ -58,8 +59,11 @@ export const useSelectContext = () => {
 interface SelectContextProps extends AriaAttributes {
   /**
    * Controlled selected value. If provided, the component acts in a controlled manner.
+   *
+   * `null` means that no value is selected.
+   * Changing the value to `undefined` clears the selection too, so resetting a form field clears the select.
    */
-  value?: string;
+  value?: string | null;
   /**
    * Default selected value for uncontrolled usage.
    */
@@ -170,9 +174,10 @@ export const useSelectProvider = ({
 }: SelectContextProps) => {
   const t = useGroveTranslations();
   const [open, setOpen] = useState(false);
-  const [selectedValue, setSelectedValue] = useState<string | undefined>(
-    value ?? defaultValue,
-  );
+  const [selectedValue, setSelectedValue] = useFollowedState({
+    value,
+    defaultValue,
+  });
   const [items, setItems] = useState(() => new Map<string, ItemsMapValue>());
 
   const selectValue = (newValue: string) => {
@@ -198,7 +203,7 @@ export const useSelectProvider = ({
   return {
     open,
     setOpen,
-    selectedValue: value ?? selectedValue,
+    selectedValue: selectedValue ?? undefined,
     selectValue,
     items,
     onItemAdded,

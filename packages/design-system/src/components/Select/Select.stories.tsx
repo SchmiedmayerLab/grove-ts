@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from ".";
+import { Button } from "../Button";
 
 const meta: Meta = {
   title: "Components/Select",
@@ -150,8 +151,11 @@ export const WithCreate = () => {
   );
 };
 
+/**
+ * The select follows its controlled value, also when the parent clears it with `undefined` or `null`, like a form reset.
+ */
 export const Controlled = () => {
-  const [value, setValue] = useState("apple");
+  const [value, setValue] = useState<string | undefined>("apple");
 
   return (
     <div className="space-y-4">
@@ -165,7 +169,17 @@ export const Controlled = () => {
           <SelectItem value="orange">Orange</SelectItem>
         </SelectContent>
       </Select>
-      <p className="text-foreground-muted text-sm">Selected: {value}</p>
+      <div className="flex items-center gap-2">
+        <Button variant="outline" size="sm" onClick={() => setValue("banana")}>
+          Set Banana
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => setValue(undefined)}>
+          Reset
+        </Button>
+      </div>
+      <p className="text-foreground-muted text-sm">
+        Selected: {value ?? "None"}
+      </p>
     </div>
   );
 };

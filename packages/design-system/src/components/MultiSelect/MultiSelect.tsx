@@ -7,7 +7,7 @@
 //
 
 import { defaultFilter } from "cmdk";
-import { isBoolean, isUndefined } from "es-toolkit";
+import { isBoolean, isEqual, isUndefined } from "es-toolkit";
 import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react";
 import {
   createContext,
@@ -26,6 +26,7 @@ import {
 } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { reactNodeToText } from "@/utils/react";
+import { useFollowedState } from "@/utils/react/useFollowedState";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import {
@@ -92,6 +93,8 @@ interface MultiSelectProps {
   children: ReactNode;
   /**
    * Controlled selected values. If provided, the component acts in a controlled manner.
+   *
+   * Changing the values to `undefined` clears the selection, so resetting a form field clears the select.
    */
   values?: string[];
   /**
@@ -202,17 +205,17 @@ export const MultiSelect = ({
   formatValue,
 }: MultiSelectProps) => {
   const [open, setOpen] = useState(false);
-  const [uncontrolledValues, setUncontrolledValues] = useState(
-    () => new Set(values ?? defaultValues),
-  );
+  const [currentValues, setCurrentValues] = useFollowedState({
+    value: values,
+    defaultValue: defaultValues,
+    // Parents often pass a new array with the same values on every render.
+    isEqual,
+  });
   const [items, setItems] = useState(
     () => new Map<string, MultiSelectItemEntry>(),
   );
 
-  const selectedValues = useMemo(
-    () => (values ? new Set(values) : uncontrolledValues),
-    [values, uncontrolledValues],
-  );
+  const selectedValues = useMemo(() => new Set(currentValues), [currentValues]);
 
   const toggleValue = useCallback(
     (value: string) => {
@@ -223,10 +226,11 @@ export const MultiSelect = ({
       } else {
         newSet.add(value);
       }
-      setUncontrolledValues(newSet);
-      onValuesChange?.(Array.from(newSet));
+      const newValues = Array.from(newSet);
+      setCurrentValues(newValues);
+      onValuesChange?.(newValues);
     },
-    [onValuesChange, selectedValues],
+    [onValuesChange, selectedValues, setCurrentValues],
   );
 
   const onItemAdded = useCallback(
@@ -627,22 +631,24 @@ const MultiSelectCommand = ({
   filter,
   ...props
 }: MultiSelectCommandProps) => {
-  const create = normalizeCreateProp(useMultiSelectContext().create);
+  const { create: createProp, items } = useMultiSelectContext();
+  const create = normalizeCreateProp(createProp);
   const [searchTerm, setSearchTerm] = useState("");
 
   return (
     <Command
       {...props}
-      filter={
-        create
-          ? (value, searchValue, keywords) =>
-              // Keeps the create item in the list for every search term, after the matching options.
-              value === multiSelectCreateKey
-                ? 0.0001
-                : // Surrounding whitespace is ignored like for the created value, so an existing option is found instead.
-                  (filter ?? defaultFilter)(value, searchValue.trim(), keywords)
-          : filter
-      }
+      filter={(value, searchValue, keywords) => {
+        // Keeps the create item in the list for every search term, after the matching options.
+        if (value === multiSelectCreateKey) return 0.0001;
+        return (filter ?? defaultFilter)(
+          // Users search for the text they see, not for the value, which can be an identifier.
+          items.get(value)?.text ?? value,
+          // Surrounding whitespace is ignored like for the created value, so an existing option is found instead.
+          create ? searchValue.trim() : searchValue,
+          keywords,
+        );
+      }}
     >
       {search ? (
         <CommandInput
@@ -758,24 +764,32 @@ export const MultiSelectItem = ({
 }: MultiSelectItemProps) => {
   const { toggleValue, selectedValues, onItemAdded } = useMultiSelectContext();
   const isSelected = selectedValues.has(value);
+  const checkIconRef = useRef<SVGSVGElement>(null);
 
   // Registers before paint, so the trigger never shows a selected value without its label.
   useLayoutEffect(() => {
+    // Reads the rendered text, which also covers children that are components.
+    const item = checkIconRef.current?.closest("[cmdk-item]");
+    // An item hidden by the search renders nothing, its copy in the hidden list registers it.
+    if (!item) return;
     onItemAdded(value, {
       label: badgeLabel ?? children,
-      text: reactNodeToText(children),
+      text: item.textContent,
     });
   }, [value, children, onItemAdded, badgeLabel]);
 
   return (
     <CommandItem
       {...props}
+      // Identifies the item by its value, so items with the same text stay apart.
+      value={value}
       onSelect={() => {
         toggleValue(value);
         onSelect?.(value);
       }}
     >
       <CheckIcon
+        ref={checkIconRef}
         className={cn("size-4", isSelected ? "opacity-100" : "opacity-0")}
       />
       {children}
