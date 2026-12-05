@@ -186,6 +186,32 @@ describe("DataTable", () => {
     expectNamesInGivenOrder(peopleData);
   });
 
+  it("exposes the sort direction on the sorted column header", async () => {
+    const user = userEvent.setup();
+    render(<DataTable columns={peopleColumns} data={peopleData} />);
+
+    const nameHeader = screen.getByRole("columnheader", { name: /Name/ });
+    const ageHeader = screen.getByRole("columnheader", { name: /Age/ });
+    expect(nameHeader).not.toHaveAttribute("aria-sort");
+    expect(ageHeader).not.toHaveAttribute("aria-sort");
+
+    await user.click(
+      screen.getByRole("button", { name: "Sort descending by Age column" }),
+    );
+    expect(ageHeader).toHaveAttribute("aria-sort", "descending");
+    expect(nameHeader).not.toHaveAttribute("aria-sort");
+
+    await user.click(
+      screen.getByRole("button", { name: "Sort ascending by Age column" }),
+    );
+    expect(ageHeader).toHaveAttribute("aria-sort", "ascending");
+
+    await user.click(
+      screen.getByRole("button", { name: "Disable sorting by Age column" }),
+    );
+    expect(ageHeader).not.toHaveAttribute("aria-sort");
+  });
+
   it("shows sort buttons only for sortable columns", () => {
     const columns = [
       columnHelper.accessor("name", {
@@ -543,6 +569,68 @@ describe("DataTable", () => {
 
       expect(isRowClicked).toHaveBeenCalled();
       expect(onRowClick).toHaveBeenCalledWith(peopleData[0], expect.anything());
+    });
+  });
+
+  describe("row keyboard activation", () => {
+    const actionColumns = [
+      peopleColumn.name,
+      columnHelper.display({
+        id: "actions",
+        cell: (props) => (
+          <button type="button">Open {props.row.original.name}</button>
+        ),
+      }),
+    ];
+
+    it("calls onRowClick once when Enter is pressed on a focused row", async () => {
+      const user = userEvent.setup();
+      const onRowClick = vitest.fn();
+      render(
+        <DataTable
+          columns={peopleColumns}
+          data={peopleData}
+          tableView={{ onRowClick }}
+        />,
+      );
+
+      const [firstRow] = getRows();
+      firstRow?.focus();
+      await user.keyboard("{Enter}");
+
+      expect(onRowClick).toHaveBeenCalledTimes(1);
+      expect(onRowClick).toHaveBeenCalledWith(peopleData[0], expect.anything());
+    });
+
+    it("does not call onRowClick for keys pressed on a button in a cell", async () => {
+      const user = userEvent.setup();
+      const onRowClick = vitest.fn();
+      const onActionClick = vitest.fn();
+      render(
+        <div onClickCapture={onActionClick}>
+          <DataTable
+            columns={actionColumns}
+            data={peopleData}
+            tableView={{ onRowClick }}
+          />
+        </div>,
+      );
+
+      const button = screen.getByRole("button", { name: "Open John" });
+      button.focus();
+      await user.keyboard("{Enter}");
+      await user.keyboard(" ");
+
+      expect(onActionClick).toHaveBeenCalledTimes(2);
+      expect(onRowClick).not.toHaveBeenCalled();
+    });
+
+    it("leaves rows without onRowClick out of the tab order", () => {
+      render(<DataTable columns={peopleColumns} data={peopleData} />);
+
+      getRows().forEach((row) => {
+        expect(row).not.toHaveAttribute("tabindex");
+      });
     });
   });
 

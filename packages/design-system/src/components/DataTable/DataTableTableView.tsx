@@ -55,7 +55,8 @@ export interface DataTableTableViewSpecificProps<Data extends RowData> {
    * This function helps filter click events when table rows contain interactive elements
    * by allowing you to exclude clicks that have bubbled up from child elements.
    *
-   * By default, it checks if the event's target is a "TD" HTML element.
+   * By default, it checks if the event's target is a "TD" HTML element or the row itself.
+   * The row is the target when a focused row is activated with Enter or Space, so a custom function has to accept it too.
    */
   isRowClicked?: (event: MouseEvent) => boolean;
   /**
@@ -77,13 +78,20 @@ export interface DataTableTableViewSpecificProps<Data extends RowData> {
 
 /**
  * Default function to determine if a mouse event represents a valid row click.
- * Returns true if the clicked element is a table cell (TD).
+ * Returns true if the clicked element is a table cell (TD),
+ * or the row itself, which is the target when the row is activated with the keyboard.
  *
  * @param event - The mouse event to evaluate
  * @returns Whether the event should be treated as a row click
  */
 const isRowClickedDefault = (event: MouseEvent) =>
+  event.target === event.currentTarget ||
   (event.target as HTMLElement).tagName === "TD";
+
+const ariaSortBySortDirection = {
+  asc: "ascending",
+  desc: "descending",
+} as const;
 
 interface ColumnSizes {
   size?: number;
@@ -214,9 +222,15 @@ export const DataTableTableView = <Data extends RowData>({
             const columnContent = header.isPlaceholder
               ? null
               : flexRender(columnDef.header, header.getContext());
+            const sortDirection = header.column.getIsSorted();
             return (
               <TableHead
                 key={header.id}
+                aria-sort={
+                  sortDirection
+                    ? ariaSortBySortDirection[sortDirection]
+                    : undefined
+                }
                 className={cn(density === "compact" && "h-9")}
                 style={
                   // The width of a column group follows from its columns.
