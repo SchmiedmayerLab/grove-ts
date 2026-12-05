@@ -8,6 +8,7 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import colors from "tailwindcss/colors";
 
 const sourceDirectory = path.resolve(import.meta.dirname, "..");
 // Another test keeps the theme tokens in tailwind.css equal to the light theme.
@@ -35,7 +36,7 @@ const families = [
   foreignFamilies,
 ];
 const utilities =
-  "bg|text|border(?:-[xytrbles])?|ring|ring-offset|outline|fill|stroke|from|via|to|divide|decoration|caret";
+  "bg|text|border(?:-[xytrbles])?|ring|ring-offset|outline|fill|stroke|from|via|to|divide|decoration|caret|shadow|accent|placeholder";
 
 const references = new RegExp(
   [
@@ -44,6 +45,17 @@ const references = new RegExp(
   ].join("|"),
   "g",
 );
+
+// `inherit`, `current` and `transparent` follow the theme, unlike the rest of the palette.
+const palette = Object.keys(colors)
+  .filter((color) => !["inherit", "current", "transparent"].includes(color))
+  .join("|");
+const paletteReferences = new RegExp(
+  String.raw`(?:--color|(?<![\w-])(?:${utilities}))-(?:${palette})(?:-\d+)?(?:/\d+)?(?![\w-])`,
+  "g",
+);
+// The overlay behind dialogs and sheets dims the page in both themes.
+const allowedPaletteReferences = new Set(["bg-black/20"]);
 
 /**
  * Tailwind emits nothing for a color that it does not know, and the browser ignores an unknown variable.
@@ -60,5 +72,21 @@ describe("color tokens in the source", () => {
     });
 
     expect(unknown).toEqual([]);
+  });
+
+  it("are used instead of the Tailwind palette, which ignores the theme", () => {
+    const paletteColors = files
+      .filter((file) => !file.includes(".stories."))
+      .flatMap((file) => {
+        const source = readFileSync(path.join(sourceDirectory, file), "utf8");
+        // Examples in comments may show the colors of an application.
+        const code = source.replaceAll(/^ *(?:\*|\/\/).*$/gm, "");
+        return [...code.matchAll(paletteReferences)]
+          .map(([reference]) => reference)
+          .filter((reference) => !allowedPaletteReferences.has(reference))
+          .map((reference) => `${file}: ${reference}`);
+      });
+
+    expect(paletteColors).toEqual([]);
   });
 });
