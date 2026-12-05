@@ -135,6 +135,10 @@
       "types": "./dist/components/Input.d.ts",
       "default": "./dist/components/Input.js"
     },
+    "./components/InputGroup": {
+      "types": "./dist/components/InputGroup.d.ts",
+      "default": "./dist/components/InputGroup.js"
+    },
     "./components/InputOTP": {
       "types": "./dist/components/InputOTP.d.ts",
       "default": "./dist/components/InputOTP.js"

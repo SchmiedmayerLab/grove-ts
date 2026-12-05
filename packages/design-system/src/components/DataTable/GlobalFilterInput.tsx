@@ -10,40 +10,44 @@ import { Search } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
-import { Input, type InputProps } from "../Input";
+import type { InputProps } from "../Input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../InputGroup";
 
+/**
+ * The {@link InputGroup} around the global search input.
+ */
 export const GlobalFilterInputContainer = ({
   className,
   ...props
 }: ComponentProps<"div">) => (
-  <div
+  <InputGroup
     data-slot="global-filter-input"
-    className={cn("relative max-w-72 grow", className)}
+    className={cn("w-auto max-w-72 grow", className)}
     {...props}
   />
 );
 
+/**
+ * The search icon at the start of the global search input.
+ */
 export const GlobalFilterInputIcon = ({
   className,
   ...props
 }: ComponentProps<typeof Search>) => (
-  <Search
-    className={cn(
-      "text-foreground-muted absolute top-2.5 left-3 size-5",
-      className,
-    )}
-    aria-hidden="true"
-    {...props}
-  />
+  <InputGroupAddon>
+    <Search className={cn("size-5", className)} aria-hidden="true" {...props} />
+  </InputGroupAddon>
 );
 
 interface GlobalFilterInputInputProps extends InputProps {
   entityName?: string;
 }
 
+/**
+ * The input of the global search, labelled with the entity name.
+ */
 export const GlobalFilterInputInput = ({
   entityName,
-  className,
   ...props
 }: GlobalFilterInputInputProps) => {
   const t = useGroveTranslations();
@@ -51,11 +55,10 @@ export const GlobalFilterInputInput = ({
     ? t("dataTable.searchEntity", { entityName })
     : t("dataTable.search");
   return (
-    <Input
+    <InputGroupInput
       placeholder={placeholder}
       aria-label={placeholder}
       defaultValue=""
-      className={cn("pl-10", className)}
       {...props}
     />
   );

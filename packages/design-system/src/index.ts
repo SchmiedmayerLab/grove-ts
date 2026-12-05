@@ -33,6 +33,7 @@ export * from "./components/IconGrid";
 export * from "./components/IconPicker";
 export * from "./components/InfoButton";
 export * from "./components/Input";
+export * from "./components/InputGroup";
 export * from "./components/InputOTP";
 export * from "./components/Label";
 export * from "./components/MultiSelect";
