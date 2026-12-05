@@ -68,7 +68,6 @@ import { dialogClasses } from "../Dialog/dialogClasses";
  *       <AlertDialogAction
  *         intent="danger"
  *         isPending={isPending}
- *         disabled={isPending}
  *         onClick={(event) => {
  *           event.preventDefault();
  *           void deleteField().then(() => setIsOpen(false));

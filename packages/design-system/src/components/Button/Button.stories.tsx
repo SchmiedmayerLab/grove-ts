@@ -8,6 +8,7 @@
 
 import type { Meta, StoryObj } from "@storybook/react";
 import { X } from "lucide-react";
+import { type SubmitEvent, useState } from "react";
 import { fn } from "storybook/test";
 import { Button, buttonVariants } from "./Button";
 
@@ -89,6 +90,38 @@ export const AsChild: Story = {
 };
 
 export const IsPending: Story = { args: { isPending: true } };
+
+/**
+ * A pending button keeps its name and its focus, reports `aria-busy`, and ignores activation.
+ * Submit the form with the button or with Enter in the input, then try again while it is pending.
+ */
+export const PendingSubmit = () => {
+  const [isPending, setIsPending] = useState(false);
+  const [submitCount, setSubmitCount] = useState(0);
+
+  const onSubmit = (event: SubmitEvent) => {
+    event.preventDefault();
+    setSubmitCount((count) => count + 1);
+    setIsPending(true);
+    setTimeout(() => setIsPending(false), 3000);
+  };
+
+  return (
+    <form onSubmit={onSubmit} className="flex flex-col items-start gap-3">
+      <input
+        aria-label="Study name"
+        defaultValue="Pilot study"
+        className="border-neutral-border bg-raised focus-ring rounded-md border px-3 py-2 text-sm"
+      />
+      <Button type="submit" isPending={isPending}>
+        Create study
+      </Button>
+      <p className="text-foreground-muted text-sm" role="status">
+        Submitted {submitCount} {submitCount === 1 ? "time" : "times"}
+      </p>
+    </form>
+  );
+};
 
 export const IconOnly: Story = { args: { children: <X /> } };
 export const IconRight: Story = {
