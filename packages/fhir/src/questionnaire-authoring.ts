@@ -90,6 +90,7 @@ const authoringData = z
     profiles: z
       .object({ questionnaire: uriSchema, questionnaireResponse: uriSchema })
       .readonly(),
+    questionnaireSubjectType: codeSchema,
     extensions: z.array(extension).readonly(),
     coverage: z.array(coverage).readonly(),
     measurements: z.array(measurement).readonly(),

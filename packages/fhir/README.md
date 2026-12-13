@@ -249,6 +249,7 @@ For blood pressure, the Questionnaire Coding display is `mm[Hg]` and the Observa
 Other units without a matching example leave `authoringDisplay` absent.
 
 Use `revision` and the package digests to associate authoring choices and annotations with the active guide artifacts.
+Use `questionnaireSubjectType` as the sole entry in the Questionnaire's `subjectType` array.
 Use the guide validator for instance conformance and Grove Swift for QuestionnaireResponse extraction.
 See the [Grove FHIR notices](GROVE-FHIR-NOTICE.md) for source attribution.
 
