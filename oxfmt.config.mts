@@ -25,5 +25,7 @@ export default defineConfig({
     ".claude",
     // Written by Vitest.
     "packages/configurations/test/snapshots",
+    // Written by the questionnaire authoring preparation script.
+    "packages/fhir/src/questionnaire-authoring-data.json",
   ],
 });
