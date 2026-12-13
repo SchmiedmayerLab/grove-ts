@@ -31,6 +31,7 @@ test("matches the Grove Home Vitals questionnaire and extracted weight and blood
     questionnaireResponse:
       "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire-response",
   });
+  expect(data.questionnaireSubjectType).toBe("Patient");
   expect(weight).toMatchObject({
     profile: `${mobileProfileRoot}/grove-mobile-body-weight`,
     code: { system: loinc, code: "29463-7" },

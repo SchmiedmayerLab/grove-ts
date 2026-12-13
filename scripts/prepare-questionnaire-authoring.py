@@ -111,6 +111,50 @@ def structure_definition(archive, id_, resource_type):
     return profile
 
 
+def questionnaire_subject_type(profile):
+    path = "Questionnaire.subjectType"
+    codes = []
+    for section in ("snapshot", "differential"):
+        definition = profile.get(section)
+        elements = definition.get("element") if isinstance(definition, dict) else None
+        error = f"{section}: expected one {path} element with cardinality 1..1 and a fixedCode"
+        if not isinstance(elements, list) or any(not isinstance(element, dict) for element in elements):
+            raise ValueError(error)
+        matches = [
+            element for element in elements if element.get("id") == path or element.get("path") == path
+        ]
+        if len(matches) != 1:
+            raise ValueError(error)
+        [element] = matches
+        code = element.get("fixedCode")
+        if (
+            element.get("id") != path
+            or element.get("path") != path
+            or type(element.get("min")) is not int
+            or element["min"] != 1
+            or element.get("max") != "1"
+            or not isinstance(code, str)
+            or not re.fullmatch(r"\S+", code)
+            or any(key.startswith("fixed") and key != "fixedCode" for key in element)
+        ):
+            raise ValueError(error)
+        if any(key.startswith("pattern") for key in element):
+            raise ValueError(f"{section}: {path} must not also declare a pattern")
+        if section == "snapshot" or "type" in element:
+            types = element.get("type")
+            if (
+                not isinstance(types, list)
+                or len(types) != 1
+                or not isinstance(types[0], dict)
+                or types[0].get("code") != "code"
+            ):
+                raise ValueError(f"{section}: {path} must have exactly one code datatype")
+        codes.append(code)
+    if codes[0] != codes[1]:
+        raise ValueError(f"Snapshot and differential disagree on {path}.fixedCode")
+    return codes[0]
+
+
 def coding(source):
     return {key: source[key] for key in ("system", "code", "display") if key in source}
 
@@ -247,6 +291,7 @@ def prepare(repo, validator, release_packages):
             "catalog": {"path": CATALOG, "sha256": hashlib.sha256(source).hexdigest()},
             "packages": {"questionnaire": questionnaire_package, "mobile": mobile_package},
             "profiles": {"questionnaire": profile["url"], "questionnaireResponse": response["url"]},
+            "questionnaireSubjectType": questionnaire_subject_type(profile),
             "extensions": extensions,
             "coverage": [{"id": row["id"], "status": row["coverage"]["questionnaire"]} for row in rows],
             "measurements": [

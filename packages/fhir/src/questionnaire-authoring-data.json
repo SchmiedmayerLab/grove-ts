@@ -21,6 +21,7 @@
     "questionnaire": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire",
     "questionnaireResponse": "https://grovealliance.org/fhir/questionnaire/StructureDefinition/grove-questionnaire-response"
   },
+  "questionnaireSubjectType": "Patient",
   "extensions": [
     {
       "path": "Questionnaire.extension",
