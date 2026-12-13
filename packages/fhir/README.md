@@ -223,6 +223,54 @@ const patient = FhirPatient.parse(data);
 const name: string | undefined = patient.value.name?.[0]?.family;
 ```
 
+## Questionnaire Authoring Data
+
+The `@schmiedmayerlab/grove-fhir/questionnaire-authoring` entry point provides a readonly projection of a pinned Grove FHIR R4 guide revision.
+
+```typescript
+import { questionnaireAuthoringData } from "@schmiedmayerlab/grove-fhir/questionnaire-authoring";
+
+const { revision, profiles, extensions, measurements, coverage } =
+  questionnaireAuthoringData;
+```
+
+Use `measurements` for authoring choices and previews.
+Each entry describes its Mobile Observation profile, primary coding, category when specified, and coded units or results.
+Components include their own codes, value facts, and slice cardinalities.
+The `coverage` array reports the catalog's questionnaire status for every measurement ID.
+The profile URLs and extension slice references come from the generated guide profiles.
+Each extension slice changed or introduced by the Grove profile carries its resolved `min` and `max` from the snapshot.
+Extension references keep a separate `version` field when the profile specifies one and can include a `fixedValueCoding` for a constrained value.
+
+Use `quantity.unit` for the normalized Observation Quantity unit label.
+For Questionnaire `unitOption`, use the system and code from `quantity` and include `quantity.authoringDisplay` when present.
+The authoring display is projected from the Home Vitals Questionnaire example by exact system and code.
+For blood pressure, the Questionnaire Coding display is `mm[Hg]` and the Observation Quantity unit is `mmHg`.
+Other units without a matching example leave `authoringDisplay` absent.
+
+Use `revision` and the package digests to associate authoring choices and annotations with the active guide artifacts.
+Use the guide validator for instance conformance and Grove Swift for QuestionnaireResponse extraction.
+See the [Grove FHIR notices](GROVE-FHIR-NOTICE.md) for source attribution.
+
+### Data Preparation
+
+From the grove-ts root, run the command with a grove-fhir checkout containing the signed commit and the Trove validator directory containing the matching `manifest.json` and `snapshot/<revision>/` archives.
+
+```bash
+python3 scripts/prepare-questionnaire-authoring.py /path/to/grove-fhir /path/to/TroveInfrastructure/validator --check
+```
+
+The Trove validator manifest supplies the exact source revision and both package digests.
+For a snapshot, the script verifies the commit signature and reads the archives from the manifest's snapshot directory.
+For a release, pass `--release-packages /path/to/fetched/packages` with the archives fetched by the validator.
+The release must have a signed tag that resolves to the exact source commit named in the validator manifest.
+Both paths verify the source archive hash, package hashes and declared FHIR package identities.
+The catalog is read from the verified source tree.
+
+The `--check` flag compares the projection byte for byte.
+Omit it to write the projection from the approved guide input.
+Compare the new facts with the guide's fixtures before adopting a new revision.
+
 ## License
 
 This project is licensed under the MIT License. See [Licenses](https://github.com/SchmiedmayerLab/grove-ts/tree/main/LICENSES) for more information.
