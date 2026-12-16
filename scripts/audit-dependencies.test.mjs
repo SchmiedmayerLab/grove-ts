@@ -36,9 +36,12 @@ describe("dependency audit exceptions", () => {
     ]);
   });
 
-  it("accepts a report without findings when no exceptions remain", () => {
+  it("accepts a clean production audit", () => {
     assert.deepEqual(
-      validateAuditReport({ advisories: {}, metadata: {} }, new Map()),
+      validateAuditReport(
+        { advisories: {}, metadata: {} },
+        auditTargets.production.exceptions,
+      ),
       [],
     );
   });
