@@ -1,5 +1,5 @@
 {
-  "revision": "9979c5e1d9f2a67a05c8dcc78cf33e133f89171e",
+  "revision": "9c640937afaae15933bd40e08262b739cd663ceb",
   "fhirVersion": "4.0.1",
   "catalog": {
     "path": "catalog/measurement-catalog.json",
@@ -9,12 +9,12 @@
     "questionnaire": {
       "id": "org.grovealliance.fhir.questionnaire",
       "version": "0.10.0",
-      "sha256": "3bc83a92adbde7323910491ee200d40363f1eef1c7dc6fbb97f9b3eecdf1c186"
+      "sha256": "f1967e2a19041f3943f3aa7c0dfa55e931e5adf14914d8c00db03de06cb06dc4"
     },
     "mobile": {
       "id": "org.grovealliance.fhir.mobile",
       "version": "0.10.0",
-      "sha256": "de43dcd9b91134401e254b03b1b3a63f144e4b45e4efd5b94fe5174dbd4608bf"
+      "sha256": "7fe41b6cabb711196749bad18bed23199d4cfdd00601f71a1a9162f1de39a336"
     }
   },
   "profiles": {
