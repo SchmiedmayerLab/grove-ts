@@ -37,12 +37,6 @@ const entries: Array<readonly [string, string]> = [
       `src/molecules/${name}/index.tsx`,
     ]),
   ...fs
-    .readdirSync(path.resolve(import.meta.dirname, `src/modules`))
-    .map((name): readonly [string, string] => [
-      `modules/${name}`,
-      `src/modules/${name}/index.tsx`,
-    ]),
-  ...fs
     .readdirSync(path.resolve(import.meta.dirname, `src/utils`))
     .map((name): readonly [string, string] => [
       `utils/${name}`,
