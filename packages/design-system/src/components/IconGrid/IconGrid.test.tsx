@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/tests/helpers";
 import { IconGrid, type IconData } from "./IconGrid";
@@ -133,7 +133,7 @@ describe("IconGrid", () => {
     expect(skeletons).toBeInTheDocument();
   });
 
-  it("loads icon data from query when no custom icons provided", async () => {
+  it("loads the bundled icon data when no custom icons are provided", async () => {
     vi.doMock("../IconPicker/iconsData", () => ({
       iconsData: mockIcons,
     }));
@@ -171,5 +171,23 @@ describe("IconGrid", () => {
       screen.queryByTestId(`icon-tooltip-trigger-bird`),
     ).not.toBeInTheDocument();
     expect(screen.queryByTestId("icon-tooltip")).not.toBeInTheDocument();
+  });
+
+  it("stops showing the loading state when the icon data fails to load", async () => {
+    vi.resetModules();
+    vi.doMock("../IconPicker/iconsData", () => {
+      throw new Error("Unavailable");
+    });
+    const { IconGrid: IsolatedIconGrid } = await import("./IconGrid");
+
+    renderWithProviders(<IsolatedIconGrid />);
+
+    expect(screen.getByTestId("icon-grid-skeleton")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.queryByTestId("icon-grid-skeleton"),
+      ).not.toBeInTheDocument();
+    });
+    vi.doUnmock("../IconPicker/iconsData");
   });
 });

@@ -56,6 +56,9 @@ Grove Design System is part of a larger ecosystem of tools and packages:
 
 ## Getting Started
 
+The package needs React 19 and React DOM 19 as peer dependencies, and Tailwind CSS 4 in the host application for its styles.
+It works with any React framework and router.
+
 For detailed setup instructions, configuration, and usage examples, see the **[Getting Started guide](https://schmiedmayerlab.github.io/grove-ts/docs/docs/getting-started)**.
 
 ## Why Grove?
