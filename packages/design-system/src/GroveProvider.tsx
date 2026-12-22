@@ -5,7 +5,6 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { NextIntlClientProvider } from "next-intl";
 import {
   type CSSProperties,
   type ComponentProps,
@@ -164,8 +163,6 @@ export const GroveProvider = ({
     );
 
   return (
-    <NextIntlClientProvider locale="en">
-      <GroveContext value={groveContextValue}>{themedChildren}</GroveContext>
-    </NextIntlClientProvider>
+    <GroveContext value={groveContextValue}>{themedChildren}</GroveContext>
   );
 };
