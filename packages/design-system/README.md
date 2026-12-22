@@ -56,6 +56,8 @@ Grove Design System is part of a larger ecosystem of tools and packages:
 
 ## Getting Started
 
+The package requires Firebase 13.5.0 or later in the 13.x series.
+
 For detailed setup instructions, configuration, and usage examples, see the **[Getting Started guide](https://schmiedmayerlab.github.io/grove-ts/docs/docs/getting-started)**.
 
 ## Why Grove?
