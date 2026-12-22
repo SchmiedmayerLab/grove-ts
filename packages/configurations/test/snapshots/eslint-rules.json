@@ -499,6 +499,7 @@
     "sonarjs/jsx-no-leaked-render": "error",
     "sonarjs/label-position": "error",
     "sonarjs/link-with-target-blank": "error",
+    "sonarjs/links-identical-texts-different-targets": "error",
     "sonarjs/max-switch-cases": [
       "error",
       30
@@ -538,7 +539,6 @@
     "sonarjs/no-empty-collection": "error",
     "sonarjs/no-empty-group": "error",
     "sonarjs/no-empty-parameterized-test-dataset": "error",
-    "sonarjs/no-empty-test-file": "error",
     "sonarjs/no-empty-test-title": "error",
     "sonarjs/no-equals-in-for-termination": "error",
     "sonarjs/no-exclusive-tests": "error",
@@ -1044,6 +1044,7 @@
     "sonarjs/jsx-no-leaked-render": "error",
     "sonarjs/label-position": "error",
     "sonarjs/link-with-target-blank": "error",
+    "sonarjs/links-identical-texts-different-targets": "error",
     "sonarjs/max-switch-cases": [
       "error",
       30
@@ -1083,7 +1084,6 @@
     "sonarjs/no-empty-collection": "error",
     "sonarjs/no-empty-group": "error",
     "sonarjs/no-empty-parameterized-test-dataset": "error",
-    "sonarjs/no-empty-test-file": "error",
     "sonarjs/no-empty-test-title": "error",
     "sonarjs/no-equals-in-for-termination": "error",
     "sonarjs/no-exclusive-tests": "error",
@@ -1947,6 +1947,7 @@
     "sonarjs/jsx-no-leaked-render": "error",
     "sonarjs/label-position": "error",
     "sonarjs/link-with-target-blank": "error",
+    "sonarjs/links-identical-texts-different-targets": "error",
     "sonarjs/max-switch-cases": [
       "error",
       30
@@ -1986,7 +1987,6 @@
     "sonarjs/no-empty-collection": "error",
     "sonarjs/no-empty-group": "error",
     "sonarjs/no-empty-parameterized-test-dataset": "error",
-    "sonarjs/no-empty-test-file": "error",
     "sonarjs/no-empty-test-title": "error",
     "sonarjs/no-equals-in-for-termination": "error",
     "sonarjs/no-exclusive-tests": "error",
@@ -2743,6 +2743,7 @@
     "sonarjs/jsx-no-leaked-render": "error",
     "sonarjs/label-position": "error",
     "sonarjs/link-with-target-blank": "error",
+    "sonarjs/links-identical-texts-different-targets": "error",
     "sonarjs/max-switch-cases": [
       "error",
       30
@@ -2782,7 +2783,6 @@
     "sonarjs/no-empty-collection": "error",
     "sonarjs/no-empty-group": "error",
     "sonarjs/no-empty-parameterized-test-dataset": "error",
-    "sonarjs/no-empty-test-file": "error",
     "sonarjs/no-empty-test-title": "error",
     "sonarjs/no-equals-in-for-termination": "error",
     "sonarjs/no-exclusive-tests": "error",
@@ -3538,6 +3538,7 @@
     "sonarjs/jsx-no-leaked-render": "error",
     "sonarjs/label-position": "error",
     "sonarjs/link-with-target-blank": "error",
+    "sonarjs/links-identical-texts-different-targets": "error",
     "sonarjs/max-switch-cases": [
       "error",
       30
@@ -3577,7 +3578,6 @@
     "sonarjs/no-empty-collection": "error",
     "sonarjs/no-empty-group": "error",
     "sonarjs/no-empty-parameterized-test-dataset": "error",
-    "sonarjs/no-empty-test-file": "error",
     "sonarjs/no-empty-test-title": "error",
     "sonarjs/no-equals-in-for-termination": "error",
     "sonarjs/no-exclusive-tests": "error",
