@@ -26,6 +26,20 @@ describe("RadioGroup component", () => {
     expect(screen.getAllByRole("radio")).toHaveLength(3);
   });
 
+  it("disables single options", () => {
+    render(
+      <RadioGroup
+        options={[
+          { label: "Open", value: "open" },
+          { label: "Closed", value: "closed", disabled: true },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("radio", { name: "Open" })).toBeEnabled();
+    expect(screen.getByRole("radio", { name: "Closed" })).toBeDisabled();
+  });
+
   it("respects the defaultValue prop", () => {
     render(<RadioGroup options={options} defaultValue="option2" />);
 

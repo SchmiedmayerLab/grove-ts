@@ -8,10 +8,11 @@
 
 import { ChevronRight } from "lucide-react";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
-import type { ComponentProps } from "react";
+import type { ComponentProps, MouseEvent } from "react";
 import { usePortalContainer } from "@/GroveProvider";
 import { cn } from "@/utils/className";
 
+// The same surface and row styles as DropdownMenu; the content also scrolls within the available height.
 const menuSurface =
   "animate-entrance-fade-slide bg-popover text-popover-foreground z-50 max-h-(--radix-context-menu-content-available-height) min-w-32 overflow-x-hidden overflow-y-auto rounded-md border p-1 shadow-md";
 
@@ -76,16 +77,30 @@ export const ContextMenuPortal = ({
 };
 
 /**
+ * Keeps a right-click inside an open menu from reaching the trigger, which React would
+ * otherwise receive through the portal and reopen the menu for.
+ */
+const containContextMenu =
+  (handler?: (event: MouseEvent<HTMLDivElement>) => void) =>
+  (event: MouseEvent<HTMLDivElement>) => {
+    handler?.(event);
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
+/**
  * The menu itself, rendered in a portal.
  */
 export const ContextMenuContent = ({
   className,
+  onContextMenu,
   ...props
 }: ComponentProps<typeof ContextMenuPrimitive.Content>) => (
   <ContextMenuPortal>
     <ContextMenuPrimitive.Content
       data-slot="context-menu-content"
       className={cn(menuSurface, className)}
+      onContextMenu={containContextMenu(onContextMenu)}
       {...props}
     />
   </ContextMenuPortal>
@@ -146,12 +161,14 @@ export const ContextMenuSubTrigger = ({
  */
 export const ContextMenuSubContent = ({
   className,
+  onContextMenu,
   ...props
 }: ComponentProps<typeof ContextMenuPrimitive.SubContent>) => (
   <ContextMenuPortal>
     <ContextMenuPrimitive.SubContent
       data-slot="context-menu-sub-content"
       className={cn(menuSurface, className)}
+      onContextMenu={containContextMenu(onContextMenu)}
       {...props}
     />
   </ContextMenuPortal>

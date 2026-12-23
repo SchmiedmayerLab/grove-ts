@@ -75,13 +75,13 @@
       "types": "./dist/components/Card.d.ts",
       "default": "./dist/components/Card.js"
     },
-    "./components/ContextMenu": {
-      "types": "./dist/components/ContextMenu.d.ts",
-      "default": "./dist/components/ContextMenu.js"
-    },
     "./components/Command": {
       "types": "./dist/components/Command.d.ts",
       "default": "./dist/components/Command.js"
+    },
+    "./components/ContextMenu": {
+      "types": "./dist/components/ContextMenu.d.ts",
+      "default": "./dist/components/ContextMenu.js"
     },
     "./components/CopyText": {
       "types": "./dist/components/CopyText.d.ts",

@@ -65,6 +65,28 @@ describe("ContextMenu", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
+  it("keeps a right-click inside the menu from reaching the trigger", () => {
+    const onTrigger = vitest.fn();
+    render(
+      <ContextMenu>
+        <ContextMenuTrigger onContextMenu={onTrigger}>Area</ContextMenuTrigger>
+        <ContextMenuContent aria-label="Actions">
+          <ContextMenuItem>Duplicate</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>,
+    );
+    fireEvent.contextMenu(screen.getByText("Area"));
+    expect(onTrigger).toHaveBeenCalledOnce();
+
+    const opened = fireEvent.contextMenu(
+      screen.getByRole("menuitem", { name: "Duplicate" }),
+    );
+
+    expect(opened).toBe(false);
+    expect(onTrigger).toHaveBeenCalledOnce();
+    expect(screen.getByRole("menu", { name: "Actions" })).toBeInTheDocument();
+  });
+
   it("opens a submenu from the keyboard", () => {
     render(<Menu onDelete={vitest.fn()} />);
     fireEvent.contextMenu(screen.getByText("Area"));

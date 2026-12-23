@@ -12,6 +12,7 @@ describe("downloadFile", () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("clicks a download link in the document and releases the URL afterwards", () => {
@@ -36,7 +37,6 @@ describe("downloadFile", () => {
     expect(revokeObjectURL).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1000);
     expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith("blob:file");
-    vi.unstubAllGlobals();
   });
 });
 

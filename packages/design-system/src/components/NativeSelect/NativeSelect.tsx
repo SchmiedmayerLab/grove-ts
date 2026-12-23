@@ -15,7 +15,7 @@ export interface NativeSelectProps extends ComponentProps<"select"> {}
  * A native `<select>` with the style of {@link Input}.
  *
  * Use it where the platform picker fits better than the searchable {@link Select}:
- * long option lists that render often, `multiple` selection, `<optgroup>` groups,
+ * long option lists that render often, `multiple` selection or a list box `size`, `<optgroup>` groups,
  * an empty choice, and the system picker on touch devices.
  *
  * @example
@@ -33,7 +33,7 @@ export const NativeSelect = ({ className, ...props }: NativeSelectProps) => (
     data-slot="native-select"
     className={cn(
       "focus-ring border-input bg-surface-primary w-full min-w-0 rounded-md border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50",
-      props.multiple ? "h-auto" : "h-10",
+      props.multiple || (props.size ?? 0) > 1 ? "h-auto" : "h-10",
       className,
     )}
     {...props}
