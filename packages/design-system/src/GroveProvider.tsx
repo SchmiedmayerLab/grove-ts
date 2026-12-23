@@ -11,7 +11,9 @@ import {
   createContext,
   type ReactNode,
   use,
+  useLayoutEffect,
   useMemo,
+  useState,
 } from "react";
 import {
   createGroveTranslator,
@@ -50,6 +52,17 @@ export interface GroveContextType {
 }
 
 export const GroveContext = createContext<GroveContextType | null>(null);
+
+const PortalContainerContext = createContext<HTMLElement | undefined>(
+  undefined,
+);
+
+/**
+ * Returns the element that portaled content, such as dialogs and menus, renders into.
+ * Inside a `GroveProvider` with a `colorScheme` or `themes`, it is an element on `document.body` that carries that provider's theme.
+ * Otherwise it is `undefined`, and portals use `document.body`.
+ */
+export const usePortalContainer = () => use(PortalContainerContext);
 
 /**
  * Returns GroveContextType from context and validates its presence.
@@ -106,7 +119,7 @@ const resolveColorScheme = (
  * Injected elements:
  * - router configuration (Link component used by your application)
  * - CSS variables for theme
- * - messages displayed by Grove components
+ * - a themed container on `document.body` for portaled content, such as dialogs and menus
  *
  * @example
  * // Follow the browser or operating-system color scheme
@@ -170,6 +183,20 @@ export const GroveProvider = ({
     themes?.[resolvedColorScheme] ??
     (resolvedColorScheme === "dark" ? darkTheme : lightTheme);
 
+  const isThemed = colorScheme !== undefined || themes !== undefined;
+  const parentPortalContainer = usePortalContainer();
+  // Created once and attached only while themed; there is no document during server rendering.
+  const [portalContainer] = useState(() =>
+    typeof document === "undefined" ? undefined : document.createElement("div"),
+  );
+  // A layout effect themes the container before the first paint of portaled content.
+  useLayoutEffect(() => {
+    if (!isThemed || !portalContainer) return;
+    portalContainer.dataset.grovePortalContainer = "";
+    document.body.append(portalContainer);
+    return () => portalContainer.remove();
+  }, [isThemed, portalContainer]);
+
   const groveContextValue = useMemo(() => ({ router }), [router]);
   const translator = useMemo(
     () => createGroveTranslator(locale, messages),
@@ -185,24 +212,37 @@ export const GroveProvider = ({
     [resolvedColorScheme, selectedTheme],
   );
 
-  const themedChildren =
-    colorScheme !== undefined || themes !== undefined ? (
-      <div
-        data-grove-color-scheme={resolvedColorScheme}
-        data-grove-color-scheme-preference={colorSchemePreference}
-        style={themeStyle}
-      >
-        {children}
-      </div>
-    ) : (
-      children
-    );
+  useLayoutEffect(() => {
+    if (!isThemed || !portalContainer) return;
+    portalContainer.dataset.groveColorScheme = resolvedColorScheme;
+    const { style } = portalContainer;
+    for (const [name, value] of Object.entries(themeStyle)) {
+      if (name.startsWith("--")) style.setProperty(name, String(value));
+    }
+    style.color = "var(--color-foreground)";
+    style.colorScheme = resolvedColorScheme;
+    style.display = "contents";
+  }, [isThemed, portalContainer, resolvedColorScheme, themeStyle]);
+
+  const themedChildren = isThemed ? (
+    <div
+      data-grove-color-scheme={resolvedColorScheme}
+      data-grove-color-scheme-preference={colorSchemePreference}
+      style={themeStyle}
+    >
+      {children}
+    </div>
+  ) : (
+    children
+  );
 
   return (
     <GroveContext value={groveContextValue}>
-      <GroveTranslatorContext value={translator}>
+      <PortalContainerContext
+        value={isThemed ? portalContainer : parentPortalContainer}
+      >
         {themedChildren}
-      </GroveTranslatorContext>
+      </PortalContainerContext>
     </GroveContext>
   );
 };
