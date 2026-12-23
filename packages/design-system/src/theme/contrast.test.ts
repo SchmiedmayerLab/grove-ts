@@ -62,9 +62,9 @@ const contrast = (
 
 const text = 4.5;
 const boundary = 3;
-const surfaces = ["surface", "surface-primary"] as const;
+const surfaces = ["surface", "surface-primary", "muted", "accent"] as const;
 
-// [foreground, fill, minimum]; fills with an opacity are composited over each surface.
+// [foreground, fill, minimum]; fills with an opacity are composited over each surface they appear on.
 // Text needs 4.5:1 (WCAG 1.4.3); control boundaries and focus rings need 3:1 (WCAG 1.4.11).
 const pairs: Array<readonly [string, string, number]> = [
   ["foreground", "surface", text],
@@ -84,6 +84,7 @@ const pairs: Array<readonly [string, string, number]> = [
   ["primary", "accent", text],
   ["primary", "primary/10", text],
   ["primary", "primary/15", text],
+  ["primary", "accent/50", text],
   ["success", "surface-primary", text],
   ["success", "success/10", text],
   ["destructive", "surface-primary", text],

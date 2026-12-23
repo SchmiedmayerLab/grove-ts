@@ -41,8 +41,10 @@ const stanfordThemes = {
   light: {
     ...lightTheme,
     "color-primary": "rgb(177 4 14)",
+    "color-primary-hover": "rgb(140 3 11)",
     "color-primary-foreground": "rgb(255 255 255)",
     "color-success": "rgb(0 133 102)",
+    "color-success-hover": "rgb(0 105 80)",
     "color-success-foreground": "rgb(255 255 255)",
     "color-warning": "rgb(254 221 92)",
     "color-warning-dark": "rgb(209 102 15)",
@@ -51,8 +53,10 @@ const stanfordThemes = {
   dark: {
     ...darkTheme,
     "color-primary": "rgb(229 8 8)",
+    "color-primary-hover": "rgb(190 6 6)",
     "color-primary-foreground": "rgb(255 255 255)",
     "color-success": "rgb(26 236 186)",
+    "color-success-hover": "rgb(20 200 158)",
     "color-success-foreground": "rgb(1 66 64)",
     "color-warning": "rgb(254 221 92)",
     "color-warning-dark": "rgb(255 231 129)",

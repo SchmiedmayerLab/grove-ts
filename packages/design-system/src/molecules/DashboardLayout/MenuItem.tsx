@@ -80,7 +80,7 @@ export const MenuItem = ({
       className={cn(
         "focus-ring relative flex items-center gap-3 rounded-lg p-2 font-medium no-underline transition",
         isActive
-          ? "bg-accent/50 text-primary hover:opacity-60"
+          ? "bg-accent/50 text-primary hover:bg-accent"
           : "text-foreground/60 hover:bg-accent hover:text-foreground",
         shrinkable ? "xl:w-full xl:self-start" : "lg:w-full lg:self-start",
       )}
