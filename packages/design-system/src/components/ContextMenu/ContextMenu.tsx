@@ -222,13 +222,21 @@ export const ContextMenuSubTrigger = ({
 
 /**
  * Content of a submenu, rendered in a portal so the parent menu does not clip it.
+ * Pass the same `container` as to {@link ContextMenuContent}.
  */
 export const ContextMenuSubContent = ({
   className,
+  container,
   onContextMenu,
   ...props
-}: ComponentProps<typeof ContextMenuPrimitive.SubContent>) => (
-  <ContextMenuPortal>
+}: ComponentProps<typeof ContextMenuPrimitive.SubContent> & {
+  /**
+   * Controls the portal's container, `document.body` by default.
+   * Pass `null` to render the submenu in place.
+   */
+  container?: HTMLElement | null;
+}) => {
+  const content = (
     <ContextMenuPrimitive.SubContent
       data-slot="context-menu-sub-content"
       className={cn(
@@ -239,8 +247,13 @@ export const ContextMenuSubContent = ({
       onContextMenu={containContextMenu(onContextMenu)}
       {...props}
     />
-  </ContextMenuPortal>
-);
+  );
+  return container === null ? (
+    content
+  ) : (
+    <ContextMenuPortal container={container}>{content}</ContextMenuPortal>
+  );
+};
 
 /**
  * Non-interactive heading for a group of items.

@@ -200,4 +200,32 @@ describe("ContextMenu", () => {
       "pl-8",
     );
   });
+
+  it("portals the menu and its submenu into a given container", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    render(
+      <ContextMenu>
+        <ContextMenuTrigger>Area</ContextMenuTrigger>
+        <ContextMenuContent container={host} aria-label="Actions">
+          <ContextMenuSub>
+            <ContextMenuSubTrigger>Add</ContextMenuSubTrigger>
+            <ContextMenuSubContent container={host} aria-label="Add">
+              <ContextMenuItem>Text</ContextMenuItem>
+            </ContextMenuSubContent>
+          </ContextMenuSub>
+        </ContextMenuContent>
+      </ContextMenu>,
+    );
+    fireEvent.contextMenu(screen.getByText("Area"));
+    const add = screen.getByRole("menuitem", { name: "Add" });
+    add.focus();
+    fireEvent.keyDown(add, { key: "ArrowRight" });
+
+    expect(host).toContainElement(
+      screen.getByRole("menu", { name: "Actions" }),
+    );
+    expect(host).toContainElement(screen.getByRole("menu", { name: "Add" }));
+    host.remove();
+  });
 });
