@@ -162,6 +162,8 @@ const customDarkTheme = {
 
 Every token is also a CSS variable named after its key, such as `--color-primary`.
 `tailwind.css` defines the light values on `:root`, and `GroveProvider` overrides them for its children when `colorScheme` or `themes` is set, so `var(--color-primary)` works in custom CSS and arbitrary values.
+Dialogs, menus, popovers and sheets render in a portal outside the provider's children, so such a provider also adds a themed container element to `document.body` and renders them into it.
+Use `usePortalContainer()` to render your own portaled content with the same theme, for example `<Portal container={usePortalContainer()}>`.
 
 ## Basic Usage
 

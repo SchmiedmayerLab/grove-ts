@@ -11,6 +11,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { Tooltip } from "radix-ui";
 import { memo, useEffect, useMemo, useState } from "react";
+import { usePortalContainer } from "@/GroveProvider";
 import { times, upperFirst } from "@/utils/misc";
 import { EmptyState } from "../EmptyState";
 import type { iconsData } from "../IconPicker/iconsData";
@@ -116,6 +117,7 @@ interface IconRendererProps {
 
 const IconRenderer = memo(({ name, showTooltip }: IconRendererProps) => {
   const [isHovered, setIsHovered] = useState(false);
+  const portalContainer = usePortalContainer();
   return (
     <div
       data-testid={`icon-renderer-${name}`}
@@ -134,7 +136,7 @@ const IconRenderer = memo(({ name, showTooltip }: IconRendererProps) => {
               onMouseLeave={() => setIsHovered(false)}
             />
           </TooltipTrigger>
-          <Tooltip.Portal>
+          <Tooltip.Portal container={portalContainer}>
             <TooltipContent
               data-testid="icon-tooltip"
               sideOffset={2}
