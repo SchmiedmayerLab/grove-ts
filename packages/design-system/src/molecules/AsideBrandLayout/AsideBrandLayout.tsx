@@ -24,7 +24,7 @@ export interface AsideBrandLayoutRootProps extends ComponentProps<"div"> {}
  *     <BrandLogo />
  *   </AsideBrandLayoutAside>
  *   <AsideBrandLayoutMain>
- *     <SignInForm />
+ *     <YourSignInForm />
  *   </AsideBrandLayoutMain>
  * </AsideBrandLayoutRoot>
  * ```
@@ -42,7 +42,7 @@ export interface AsideBrandLayoutRootProps extends ComponentProps<"div"> {}
  *     />
  *   </AsideBrandLayoutAside>
  *   <AsideBrandLayoutMain>
- *     <SignInForm />
+ *     <YourSignInForm />
  *   </AsideBrandLayoutMain>
  * </AsideBrandLayoutRoot>
  * ```
