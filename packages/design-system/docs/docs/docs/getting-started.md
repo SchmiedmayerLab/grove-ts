@@ -70,7 +70,6 @@ It allows configuring:
 
 - router objects
 - theme
-- localization messages
 
 Wrap your entire application with the `GroveProvider`.
 

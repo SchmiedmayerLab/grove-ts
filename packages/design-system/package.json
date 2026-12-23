@@ -279,10 +279,6 @@
       "types": "./dist/forms.d.ts",
       "default": "./dist/forms.js"
     },
-    "./modules/auth": {
-      "types": "./dist/modules/auth.d.ts",
-      "default": "./dist/modules/auth.js"
-    },
     "./utils/className": {
       "types": "./dist/utils/className.d.ts",
       "default": "./dist/utils/className.js"
@@ -410,7 +406,6 @@
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "eslint-plugin-jsdoc": "^65.8.3",
-    "firebase": "^13.5.1",
     "jsdom": "^31.3.0",
     "next": "^16.5.2",
     "oxlint": "^1.98.0",
@@ -427,7 +422,6 @@
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5",
-    "firebase": "^13.5.0",
     "next-intl": "^4",
     "react": "^19",
     "react-dom": "^19"

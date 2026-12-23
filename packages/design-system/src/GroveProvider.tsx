@@ -14,7 +14,6 @@ import {
   use,
   useMemo,
 } from "react";
-import { messages as defaultMessages, type AllMessages } from "@/messages";
 import { darkTheme } from "@/theme/dark";
 import { lightTheme } from "@/theme/light";
 import {
@@ -65,10 +64,6 @@ export const useGroveContext = () => {
 export interface GroveProviderProps extends GroveContextType {
   children?: ReactNode;
   /**
-   * Allows overriding default localization messages.
-   */
-  messages?: Partial<AllMessages>;
-  /**
    * Selects the active color scheme. `system` follows browser and operating-system settings.
    * Existing applications remain light unless this property is provided.
    *
@@ -95,7 +90,6 @@ const resolveColorScheme = (
  * Injected elements:
  * - router configuration (Link component used by your application)
  * - CSS variables for theme
- * - localization messages
  *
  * @example
  * // Follow the browser or operating-system color scheme
@@ -132,7 +126,6 @@ const resolveColorScheme = (
 export const GroveProvider = ({
   children,
   colorScheme,
-  messages,
   router,
   themes,
 }: GroveProviderProps) => {
@@ -145,11 +138,6 @@ export const GroveProvider = ({
   const selectedTheme =
     themes?.[resolvedColorScheme] ??
     (resolvedColorScheme === "dark" ? darkTheme : lightTheme);
-
-  const resolvedMessages = useMemo(
-    () => ({ ...defaultMessages, ...messages }),
-    [messages],
-  );
 
   const groveContextValue = useMemo(() => ({ router }), [router]);
   const themeStyle = useMemo<CSSProperties>(
@@ -176,7 +164,7 @@ export const GroveProvider = ({
     );
 
   return (
-    <NextIntlClientProvider messages={resolvedMessages} locale="en">
+    <NextIntlClientProvider locale="en">
       <GroveContext value={groveContextValue}>{themedChildren}</GroveContext>
     </NextIntlClientProvider>
   );

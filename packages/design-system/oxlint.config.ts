@@ -34,15 +34,6 @@ export default defineConfig({
       },
     },
     {
-      files: [
-        "src/modules/auth/SignInForm/EmailPasswordForm/EmailPasswordForm.test.tsx",
-      ],
-      rules: {
-        // This credential is synthetic test data.
-        "sonarjs/no-hardcoded-passwords": "off",
-      },
-    },
-    {
       files: ["src/components/Toaster/Toaster.stories.tsx"],
       rules: {
         // Storybook interaction callbacks naturally follow the story's nested API shape.

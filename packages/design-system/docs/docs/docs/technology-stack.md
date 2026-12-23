@@ -23,7 +23,6 @@ Our choices prioritize simplicity, performance, accessibility, and developer exp
 - **[React Hook Form](https://react-hook-form.com/)** - Performant form handling with validation
 - **[Zod](https://zod.dev/)** - TypeScript-first schema validation
 - **[TanStack Table](https://tanstack.com/table)** - Headless table utilities for DataTable component
-- **[Firebase](https://firebase.google.com/)** - Authentication utilities and patterns
 - **[date-fns](https://date-fns.org/)** - Date manipulation and formatting
 - **[ES-Toolkit](https://es-toolkit.slash.page/)** - Modern utility library for efficient JavaScript operations
 

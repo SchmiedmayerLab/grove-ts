@@ -30,7 +30,7 @@ As part of the broader Grove ecosystem, this library provides a foundation for b
 - **Modern Tech Stack** - Built on Radix UI, Tailwind CSS, TypeScript, and React 19
 - **Adaptive Theming** - Built-in light and dark themes, automatic system preference support, and customizable design tokens
 - **Well-Tested** - High test coverage with Vitest and Testing Library
-- **Feature-Rich** - Integrated form with validation, data fetching patterns, authentication, application shell, error handling, and more
+- **Feature-Rich** - Integrated form with validation, data fetching patterns, application shell, error handling, and more
 - **Comprehensive Documentation** - Interactive Storybook with live examples
 - **Type-Safe** - Full TypeScript coverage with strict typing for enhanced developer experience
 - **Accessibility First** - WCAG-compliant components with built-in keyboard navigation and screen reader support
@@ -55,8 +55,6 @@ Grove Design System is part of a larger ecosystem of tools and packages:
 - **[Grove Firebase packages](../firebase-utils)** - Firebase, messaging, and FHIR utilities
 
 ## Getting Started
-
-The package requires Firebase 13.5.0 or later in the 13.x series.
 
 For detailed setup instructions, configuration, and usage examples, see the **[Getting Started guide](https://schmiedmayerlab.github.io/grove-ts/docs/docs/getting-started)**.
 
