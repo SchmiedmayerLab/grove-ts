@@ -9,6 +9,7 @@
 import { X } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
+import { usePortalContainer } from "@/GroveProvider";
 import { cn } from "@/utils/className";
 
 /**
@@ -161,7 +162,7 @@ export const PopoverContent = ({
   arrow,
   ...props
 }: PopoverContentProps) => (
-  <PopoverPrimitive.Portal>
+  <PopoverPrimitive.Portal container={usePortalContainer()}>
     <PopoverPrimitive.Content
       data-slot="popover-content"
       align={align}

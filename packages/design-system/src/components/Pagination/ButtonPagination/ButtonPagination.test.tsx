@@ -69,4 +69,16 @@ describe("ButtonPagination", () => {
       expect(pageButton).toBeInTheDocument();
     });
   });
+
+  it("mirrors the previous and next chevrons in right-to-left text", () => {
+    render(
+      <ButtonPagination total={20} page={10} onPageChange={vitest.fn()} />,
+    );
+
+    for (const name of [/prev/i, /next/i]) {
+      expect(
+        screen.getByRole("button", { name }).querySelector("svg"),
+      ).toHaveClass("rtl:rotate-180");
+    }
+  });
 });
