@@ -95,8 +95,10 @@ Workspace packages are listed in `pnpm-workspace.yaml`, which also holds the dep
 Internal dependencies use the `workspace:*` protocol, which pnpm replaces with the release version when packing.
 
 Packages compile and type-check with TypeScript 7.
-The fhir and Firebase packages install it as `typescript`.
-TypeScript 7 has no stable compiler API yet, so configurations and the design system install it as `typescript7`, which provides the `tsc` command, and point the `typescript` package name to `@typescript/typescript6` for the tools that use that API: typescript-eslint, vite-plugin-dts, react-docgen-typescript and the declaration bundling of tsdown.
+Every package except configurations installs it as `typescript`.
+typescript-eslint, vite-plugin-dts and TypeDoc do not support the compiler API of TypeScript 7 yet.
+The design system therefore also installs `@typescript/typescript6`, which vite-plugin-dts finds by itself.
+Configurations needs TypeScript 6 as `typescript` for typescript-eslint, so it points that name to `@typescript/typescript6` and installs TypeScript 7 as `typescript7`, which provides the `tsc` command.
 ESLint in every package loads typescript-eslint through configurations, so it uses TypeScript 6 there.
 The documentation site keeps TypeScript 6 because TypeDoc supports up to TypeScript 6.0.
 

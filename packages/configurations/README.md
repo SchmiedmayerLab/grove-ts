@@ -29,7 +29,7 @@ The [ESLint and Prettier configurations](#eslint-and-prettier) remain for existi
 Install the tools and the plugins:
 
 ```bash
-npm install --save-dev oxlint oxlint-tsgolint oxfmt eslint @schmiedmayerlab/grove-configurations eslint-plugin-sonarjs@4.2.2 typescript-eslint eslint-plugin-import-x
+npm install --save-dev oxlint oxlint-tsgolint oxfmt eslint @schmiedmayerlab/grove-configurations eslint-plugin-sonarjs@4.2.3 typescript-eslint eslint-plugin-import-x
 ```
 
 React projects also install `@eslint-react/eslint-plugin`.
@@ -52,7 +52,8 @@ export default defineConfig({
 For a Node project, use `oxlintNodeConfig` instead.
 
 oxlint also lints the script blocks of Astro, Vue and Svelte components with the TypeScript rules.
-It does not lint their templates, and oxfmt does not format them.
+It does not lint their templates.
+oxfmt formats whole `.astro` files since version 0.83; with older versions, it skips them.
 
 oxlint and oxfmt skip the files that `.gitignore` ignores, such as build output.
 Add `ignorePatterns` to your own configuration only for committed files that should not be linted, such as generated code.
@@ -83,7 +84,6 @@ The full configurations of `/oxlint` load their plugins when oxlint reads them, 
 ### ESLint for Type-aware Plugin Rules
 
 A few sonarjs and @eslint-react rules need type information that oxlint cannot pass to ESLint plugins yet, so they run in ESLint.
-The same goes for typescript-eslint rules that oxlint-tsgolint does not implement yet, such as `no-unsafe-class-instance-assignment`.
 Create an `eslint.config.mjs` file:
 
 ```javascript
@@ -258,7 +258,8 @@ createOxlintConfig({
 
 oxlint's type-aware rules already run on TypeScript 7, so they read your `tsconfig.json` with TypeScript 7.
 Options that TypeScript 7 removed, such as `baseUrl`, stop all type-aware rules, even when the project still compiles with TypeScript 6.
-typescript-eslint, sonarjs and @eslint-react need the compiler API that TypeScript 7 does not ship yet.
+typescript-eslint, sonarjs and @eslint-react need the TypeScript 6 compiler API.
+TypeScript 7.1 ships a different API, which typescript-eslint supports only experimentally and still next to TypeScript 6.
 The `/eslint` and `/eslint-type-aware` entry points and the full configurations of `/oxlint` load them, while `/oxlint-core`, `/prettier` and `/oxfmt` do not.
 With the [core configurations](#core-configurations), install TypeScript 7 as `typescript`.
 Otherwise, install TypeScript 6 under the `typescript` name for these plugins and TypeScript 7 under another name:
@@ -267,7 +268,7 @@ Otherwise, install TypeScript 6 under the `typescript` name for these plugins an
 {
   "devDependencies": {
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "typescript7": "npm:typescript@^7.0.2"
+    "typescript7": "npm:typescript@^7.1.2"
   }
 }
 ```
@@ -281,7 +282,7 @@ Use these configurations only when a project cannot run oxlint.
 They lint and format through ESLint, with Prettier as an ESLint rule.
 
 ```bash
-npm install --save-dev prettier eslint eslint-import-resolver-typescript @schmiedmayerlab/grove-configurations typescript-eslint eslint-plugin-import-x eslint-plugin-sonarjs@4.2.2 @eslint-react/eslint-plugin
+npm install --save-dev prettier eslint eslint-import-resolver-typescript @schmiedmayerlab/grove-configurations typescript-eslint eslint-plugin-import-x eslint-plugin-sonarjs@4.2.3 @eslint-react/eslint-plugin
 ```
 
 Create an `eslint.config.mjs` file:

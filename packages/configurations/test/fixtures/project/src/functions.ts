@@ -28,3 +28,9 @@ export const trimmed = (name: string) => {
   name.trim();
   return name;
 };
+
+class Point {
+  constructor(public x: number) {}
+}
+
+export const point: Point = { x: 1 };

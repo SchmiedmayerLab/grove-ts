@@ -20,7 +20,7 @@ import {
   getEslintReactConfig,
 } from "@schmiedmayerlab/grove-configurations/eslint";
 import { prettierConfig } from "@schmiedmayerlab/grove-configurations/prettier";
-import { ESLint, type Linter } from "eslint";
+import { ESLint } from "eslint";
 import { format } from "prettier";
 import { expect, test } from "vitest";
 
@@ -50,9 +50,9 @@ const resolveRules = async (factory: ConfigFactory, file: string) => {
     overrideConfigFile: true,
     overrideConfig: factory({ tsconfigRootDir: fixtureDir }),
   });
-  const config = (await eslint.calculateConfigForFile(file)) as Linter.Config;
+  const config = await eslint.calculateConfigForFile(file);
   return Object.fromEntries(
-    Object.entries(config.rules ?? {})
+    Object.entries(config?.rules ?? {})
       .map(([name, entry]): [string, unknown] => {
         const [level, ...options]: unknown[] = Array.isArray(entry)
           ? entry

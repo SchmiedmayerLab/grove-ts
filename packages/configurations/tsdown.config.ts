@@ -7,17 +7,9 @@
 //
 
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { defineConfig } from "tsdown";
 
-// The `typescript` package is TypeScript 6 for typescript-eslint, so the declaration plugin
-// would use it. Point it at the TypeScript 7 compiler, installed as `typescript7`, instead.
 const require = createRequire(import.meta.url);
-const typeScript7 = dirname(require.resolve("typescript7/package.json"));
-const { default: getTypeScript7Path } = (await import(
-  pathToFileURL(join(typeScript7, "lib/getExePath.js")).href
-)) as { default: () => string };
 
 // The oxlint configurations take their TypeScript rules from typescript-eslint's presets.
 // The build writes the preset rules into the package, so that the oxlint entry points
@@ -60,9 +52,5 @@ export default defineConfig({
           : undefined,
     },
   ],
-  dts: {
-    generator: "tsgo",
-    tsconfig: "tsconfig.json",
-    tsgo: { path: getTypeScript7Path() },
-  },
+  dts: { tsconfig: "tsconfig.json" },
 });
