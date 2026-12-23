@@ -32,8 +32,8 @@ export const resources = <Type extends R4.FhirResource["resourceType"]>(
 
 /**
  * The entry resource a reference names. An absolute reference, including `urn:uuid:`, names
- * the entry whose `fullUrl` equals it; a relative `Type/id` reference names the entry resource
- * with that type and id.
+ * the entry whose `fullUrl` equals it without a trailing `/_history/<version>`; a relative
+ * `Type/id` reference names the entry resource with that type and id.
  */
 export const resolve = (
   bundle: BundleJson,
@@ -43,7 +43,9 @@ export const resolve = (
   if (literal === undefined || reference === undefined) return undefined;
   const entries = bundle.entry ?? [];
   if (isAbsolute(literal)) {
-    return entries.find((entry) => entry.fullUrl === literal)?.resource;
+    // A versioned reference names a version of the resource whose fullUrl it extends.
+    const unversioned = literal.replace(/\/_history\/[^/]+$/u, "");
+    return entries.find((entry) => entry.fullUrl === unversioned)?.resource;
   }
   const match = entries.find(
     (entry) =>

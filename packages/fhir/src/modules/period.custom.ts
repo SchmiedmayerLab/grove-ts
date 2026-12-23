@@ -21,7 +21,7 @@ export const end = (period: PeriodJson | undefined): Date | undefined =>
   period === undefined ? undefined : (periodBounds(period)?.end ?? undefined);
 
 /** The period as milliseconds, open sides unbounded, or `undefined` when a side is malformed. */
-const span = (
+const millis = (
   period: PeriodJson | undefined,
 ): { readonly from: number; readonly to: number } | undefined => {
   if (period === undefined) {
@@ -43,7 +43,7 @@ export const isActive = (
   period: PeriodJson | undefined,
   at: Date = new Date(),
 ): boolean => {
-  const bounds = span(period);
+  const bounds = millis(period);
   return (
     bounds !== undefined &&
     bounds.from <= at.getTime() &&
@@ -51,13 +51,17 @@ export const isActive = (
   );
 };
 
-/** Whether two periods share an instant; absent periods and sides are unbounded. */
+/**
+ * Whether two periods share an instant. An absent side is unbounded, but an absent period
+ * overlaps nothing, as in 0.1, and neither does one with a malformed side.
+ */
 export const overlaps = (
   left: PeriodJson | undefined,
   right: PeriodJson | undefined,
 ): boolean => {
-  const first = span(left);
-  const second = span(right);
+  if (left === undefined || right === undefined) return false;
+  const first = millis(left);
+  const second = millis(right);
   return (
     first !== undefined &&
     second !== undefined &&

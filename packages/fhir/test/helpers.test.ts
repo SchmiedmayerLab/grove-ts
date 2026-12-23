@@ -242,7 +242,9 @@ describe("DateTime and Period", () => {
     expect(Period.overlaps(period, { end: "2024-05-17T09:00:00Z" })).toBe(
       false,
     );
-    expect(Period.overlaps(period, undefined)).toBe(true);
+    // An absent period overlaps nothing, as in 0.1; an empty one is unbounded.
+    expect(Period.overlaps(period, undefined)).toBe(false);
+    expect(Period.overlaps(undefined, period)).toBe(false);
     expect(Period.overlaps(period, {})).toBe(true);
     expect(Period.overlaps(period, { end: "garbage" })).toBe(false);
     expect(Period.duration(period)).toBe(3_600_000);
@@ -339,6 +341,7 @@ describe("resource functions", () => {
     } as const;
     expect(Patient.ageInYears(patient, new Date(2024, 4, 16))).toBe(23);
     expect(Patient.ageInYears(patient, new Date(2024, 4, 17))).toBe(24);
+    expect(Patient.ageInYears(patient, new Date(2000, 4, 17, 10))).toBe(0);
     expect(Patient.ageInYears({ resourceType: "Patient" })).toBeUndefined();
     expect(Patient.ageInYears(patient, new Date(1990, 0, 1))).toBeUndefined();
     expect(
@@ -487,6 +490,22 @@ describe("review findings", () => {
       }),
     ).toBeUndefined();
     expect(Bundle.resolve(bundle, { reference: "Patient/p1" })?.id).toBe("p1");
+    const absolute = {
+      resourceType: "Bundle",
+      type: "collection",
+      entry: [
+        {
+          fullUrl: "https://example.org/fhir/Patient/p1",
+          resource: { resourceType: "Patient", id: "p1" },
+        },
+      ],
+    } as const;
+    expect(
+      Bundle.resolve(absolute, {
+        reference: "https://example.org/fhir/Patient/p1/_history/3",
+      })?.id,
+    ).toBe("p1");
+    expect(DateTime.span("2024-05")?.end.getDate()).toBe(31);
     expect(
       Reference.isAbsolute("urn:uuid:7b9c9f8e-0d3c-4c1a-9e4f-2d6a1b3c5e7f"),
     ).toBe(true);
