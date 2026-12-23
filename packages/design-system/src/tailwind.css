@@ -53,13 +53,12 @@ SPDX-License-Identifier: MIT
 }
 
 /*
-  Darkens a filled control on hover with a translucent black overlay below its content,
+  Darkens a filled control on hover with a translucent black background image over its fill,
   so the hover follows the fill color of any theme, including themes that inline their colors.
+  The image also covers a transparent border, and `hover:` applies only on devices that hover.
 */
 @utility hover-darken {
-  &:hover {
-    @apply inset-shadow-[0_0_0_100vmax_rgb(0_0_0/0.12)];
-  }
+  @apply hover:bg-[linear-gradient(rgb(0_0_0/0.12),rgb(0_0_0/0.12))];
 }
 
 @utility no-scrollbar {
