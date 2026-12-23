@@ -12,6 +12,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { Tooltip } from "radix-ui";
 import { memo, useMemo, useState } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { times, upperFirst } from "@/utils/misc";
 import { EmptyState } from "../EmptyState";
 import type { iconsData } from "../IconPicker/iconsData";
@@ -37,6 +38,7 @@ const IconGridSkeleton = ({
   visibleRows,
   rowHeight,
 }: IconGridSkeletonProps) => {
+  const t = useGroveTranslations();
   return (
     <div
       data-slot="icon-grid-skeleton"
@@ -45,7 +47,7 @@ const IconGridSkeleton = ({
       style={{
         gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
       }}
-      aria-label="Loading icons..."
+      aria-label={t("iconGrid.loading")}
       aria-live="polite"
       role="status"
     >
@@ -261,6 +263,7 @@ export const IconGrid = ({
   rowHeight = 32,
   showTooltip = true,
 }: IconGridProps) => {
+  const t = useGroveTranslations();
   const [scrollViewRef, setScrollViewRef] = useState<HTMLDivElement | null>(
     null,
   );
@@ -315,7 +318,7 @@ export const IconGrid = ({
   if (filteredIcons.length === 0) {
     return (
       <EmptyState
-        entityName="icon"
+        entityName={t("iconGrid.entityName")}
         className="flex items-center justify-center"
         style={{ height: rowHeight * visibleRows }}
       />

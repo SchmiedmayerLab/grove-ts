@@ -9,6 +9,7 @@
 import { CircleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, type BadgeProps } from "@/components/Badge";
+import { nodeArgument, useGroveTranslations } from "@/messages/messages";
 
 export interface ErrorStateProps extends BadgeProps {
   /**
@@ -27,17 +28,23 @@ export const ErrorState = ({
   children,
   entityName,
   ...props
-}: ErrorStateProps) => (
-  <Badge
-    data-slot="error-state"
-    size="lg"
-    variant="destructiveLight"
-    role="alert"
-    {...props}
-  >
-    <CircleAlert />
-    <span>
-      {children ?? <>Fetching {entityName} failed. Please try again later.</>}
-    </span>
-  </Badge>
-);
+}: ErrorStateProps) => {
+  const t = useGroveTranslations();
+  return (
+    <Badge
+      data-slot="error-state"
+      size="lg"
+      variant="destructiveLight"
+      role="alert"
+      {...props}
+    >
+      <CircleAlert />
+      <span>
+        {children ??
+          t.rich("errorState.message", {
+            entityName: nodeArgument(entityName),
+          })}
+      </span>
+    </Badge>
+  );
+};

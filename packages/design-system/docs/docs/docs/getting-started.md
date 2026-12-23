@@ -70,7 +70,7 @@ It allows configuring:
 
 - router objects
 - theme
-- localization messages
+- messages displayed by Grove components
 
 Wrap your entire application with the `GroveProvider`.
 
@@ -163,6 +163,37 @@ const customDarkTheme = {
 
 Every token is also a CSS variable named after its key, such as `--color-primary`.
 `tailwind.css` defines the light values on `:root`, and `GroveProvider` overrides them for its children when `colorScheme` or `themes` is set, so `var(--color-primary)` works in custom CSS and arbitrary values.
+
+### Translations
+
+Grove components display English texts by default, such as the accessible name of a dialog's close button.
+Pass `locale` and `messages` to `GroveProvider` to translate or reword them:
+
+```tsx
+import {
+  GroveProvider,
+  type PartialGroveMessages,
+} from "@schmiedmayerlab/grove-design-system";
+
+const messages: PartialGroveMessages = {
+  dialog: { close: "Schließen" },
+  dataTable: { searchEntity: "{entityName} suchen..." },
+};
+
+<GroveProvider router={routerProps} locale="de" messages={messages}>
+  {children}
+</GroveProvider>;
+```
+
+- Messages that are not provided are displayed in English.
+- `enMessages` contains every message with its arguments, and typing a translation as `GroveMessages` reports missing messages.
+- Messages use the [ICU message syntax](https://next-intl.dev/docs/usage/translations#icu-messages), so translations can use plural forms.
+- Props such as `placeholder` or `title` take precedence over messages.
+- Grove messages are independent of the application's own translations, so any localization library can be used next to them.
+
+`Calendar` and `DatePicker` take month names, date formats, and navigation labels from their `locale` prop, which accepts the locales of `react-day-picker/locale`.
+
+Functions that are not components, such as `copyToClipboard`, `notImplementedToast`, `parseUnknownError`, and `formatDateRange`, accept their texts as arguments.
 
 ## Basic Usage
 

@@ -18,6 +18,7 @@ import {
 } from "@/components/Dialog";
 import { SideLabel, type SideLabelProps } from "@/components/SideLabel";
 import { Tooltip, type TooltipProps } from "@/components/Tooltip";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { ConsentDialogContext, useConsentDialog } from "./ConsentDialogContext";
 
@@ -143,15 +144,21 @@ interface ConsentDialogSubmitProps
  * ```
  */
 export const ConsentDialogSubmit = ({
-  tooltip = "Please check the consent to proceed",
+  tooltip,
   className,
   ...props
 }: ConsentDialogSubmitProps) => {
+  const t = useGroveTranslations();
   const { isChecked } = useConsentDialog();
 
   return (
     <DialogFooter>
-      <Tooltip tooltip={tooltip} open={isChecked ? false : undefined}>
+      <Tooltip
+        tooltip={
+          tooltip === undefined ? t("consentDialog.submitTooltip") : tooltip
+        }
+        open={isChecked ? false : undefined}
+      >
         <Button
           disabled={!isChecked}
           className={cn("disabled:pointer-events-auto", className)}

@@ -8,6 +8,7 @@
 
 import { ListX, SearchX } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { nodeArgument, useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 
 export interface EmptyStateProps extends Omit<
@@ -97,16 +98,24 @@ export const EmptyState = ({
   actions,
   ...props
 }: EmptyStateProps) => {
-  let filterDescription: ReactNode = null;
-  if (textFilter) {
-    filterDescription = (
-      <>
-        &nbsp;for <i>&quot;{textFilter}&quot;</i> search
-      </>
+  const t = useGroveTranslations();
+
+  const getMessage = () => {
+    const entityNameArgument = nodeArgument(
+      entityName ?? t("emptyState.entityName"),
     );
-  } else if (hasFilters) {
-    filterDescription = <>&nbsp;for your selected filters</>;
-  }
+    if (textFilter)
+      return t.rich("emptyState.messageWithTextFilter", {
+        entityName: entityNameArgument,
+        textFilter,
+        filter: (chunks) => <i>{chunks}</i>,
+      });
+    if (hasFilters)
+      return t.rich("emptyState.messageWithFilters", {
+        entityName: entityNameArgument,
+      });
+    return t.rich("emptyState.message", { entityName: entityNameArgument });
+  };
 
   return (
     <div
@@ -118,11 +127,7 @@ export const EmptyState = ({
     >
       {textFilter ? <SearchX /> : <ListX />}
       <span className="flex flex-col gap-3">
-        {children ?? (
-          <span>
-            No {entityName ?? "results"} found{filterDescription}.
-          </span>
-        )}
+        {children ?? <span>{getMessage()}</span>}
         {actions ? <div className="flex gap-2">{actions}</div> : null}
       </span>
     </div>

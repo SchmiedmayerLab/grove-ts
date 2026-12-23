@@ -8,6 +8,7 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 
 export const statusDotVariance = cva("rounded-full", {
@@ -146,20 +147,11 @@ export const StatusDot = ({
   "aria-hidden": ariaHidden = false,
   ...props
 }: StatusDotProps) => {
+  const t = useGroveTranslations();
   const getEffectiveAriaLabel = () => {
     if (ariaHidden) return undefined;
     if (ariaLabel) return ariaLabel;
-    if (!status) return "Status indicator";
-
-    const statusLabels = {
-      default: "Neutral status",
-      primary: "Active status",
-      success: "Success status",
-      warning: "Warning status",
-      destructive: "Error status",
-    } as const;
-
-    return statusLabels[status];
+    return t(`statusDot.${status ?? "none"}`);
   };
 
   return (

@@ -9,6 +9,7 @@
 import { toast } from "@/components/Toaster";
 
 interface NotImplementedToastOptions {
+  title?: string;
   description?: string;
   duration?: number;
 }
@@ -29,11 +30,15 @@ interface NotImplementedToastOptions {
  */
 export const notImplementedToast = (
   feature: string,
-  { description, duration = 4000 }: NotImplementedToastOptions = {},
+  {
+    title = "Coming soon",
+    description,
+    duration = 4000,
+  }: NotImplementedToastOptions = {},
 ) => {
   const toastDescription = description ?? `${feature} isn't available yet.`;
 
-  toast.info("Coming soon", {
+  toast.info(title, {
     description: toastDescription,
     duration,
   });

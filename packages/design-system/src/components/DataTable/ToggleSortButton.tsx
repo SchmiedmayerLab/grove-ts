@@ -9,6 +9,7 @@
 import type { Header, RowData } from "@tanstack/react-table";
 import { ArrowDownAZ, ArrowUpZA } from "lucide-react";
 import type { ReactNode } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { Button } from "../Button";
 import type { DataTableFeatures } from "./DataTable.utils";
 
@@ -25,21 +26,19 @@ export const ToggleSortButton = <Data extends RowData>({
   children,
   header,
 }: ToggleSortButtonProps<Data>) => {
+  const t = useGroveTranslations();
   const isSorted = header.column.getIsSorted();
 
   const nextSorting = header.column.getNextSortingOrder();
-  let sortingAction = "Disable sorting";
-  if (nextSorting === "asc") sortingAction = "Sort ascending";
-  else if (nextSorting === "desc") sortingAction = "Sort descending";
+  let sortingAction: "disableSorting" | "sortAscending" | "sortDescending" =
+    "disableSorting";
+  if (nextSorting === "asc") sortingAction = "sortAscending";
+  else if (nextSorting === "desc") sortingAction = "sortDescending";
 
-  const label = [
-    sortingAction,
-    "by",
-    typeof children === "string" ? children : null,
-    "column",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const label =
+    typeof children === "string" && children
+      ? t(`dataTable.${sortingAction}By`, { column: children })
+      : t(`dataTable.${sortingAction}`);
 
   let sortingIcon = <span aria-hidden className="size-4" />;
   if (isSorted === "asc") sortingIcon = <ArrowDownAZ className="size-4" />;

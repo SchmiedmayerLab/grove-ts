@@ -10,6 +10,7 @@ import { RouteOff } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/components/Button";
 import { useGroveContext } from "@/GroveProvider";
+import { nodeArgument, useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 
 /**
@@ -128,18 +129,24 @@ export const NotFound = ({
   entityName,
   className,
 }: NotFoundProps) => {
+  const t = useGroveTranslations();
+  const pageName = nodeArgument(backPage.name);
   const {
     router: { Link },
   } = useGroveContext();
   return (
     <NotFoundContainer className={className}>
       <NotFoundIcon />
-      <NotFoundTitle>This {entityName} doesn&apos;t exist</NotFoundTitle>
+      <NotFoundTitle>
+        {t.rich("notFound.title", { entityName: nodeArgument(entityName) })}
+      </NotFoundTitle>
       <NotFoundParagraph>
-        Please check your URL or return to {backPage.name}
+        {t.rich("notFound.description", { pageName })}
       </NotFoundParagraph>
       <NotFoundAction>
-        <Link href={backPage.href}>Go to {backPage.name}</Link>
+        <Link href={backPage.href}>
+          {t.rich("notFound.action", { pageName })}
+        </Link>
       </NotFoundAction>
     </NotFoundContainer>
   );

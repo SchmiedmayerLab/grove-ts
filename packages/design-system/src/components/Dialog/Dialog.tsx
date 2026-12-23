@@ -9,6 +9,7 @@
 import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { type Size, sizeToMaxWidthRecord } from "@/utils/tailwind";
 
@@ -88,19 +89,22 @@ export const DialogClose = DialogPrimitive.Close;
 export const DialogCloseX = ({
   className,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Close>) => (
-  <DialogPrimitive.Close
-    data-slot="dialog-close"
-    className={cn(
-      "focus-ring absolute top-4 right-4 opacity-70 transition hover:opacity-100 disabled:pointer-events-none",
-      className,
-    )}
-    {...props}
-  >
-    <X className="size-4" />
-    <span className="sr-only">Close</span>
-  </DialogPrimitive.Close>
-);
+}: ComponentProps<typeof DialogPrimitive.Close>) => {
+  const t = useGroveTranslations();
+  return (
+    <DialogPrimitive.Close
+      data-slot="dialog-close"
+      className={cn(
+        "focus-ring absolute top-4 right-4 opacity-70 transition hover:opacity-100 disabled:pointer-events-none",
+        className,
+      )}
+      {...props}
+    >
+      <X className="size-4" />
+      <span className="sr-only">{t("dialog.close")}</span>
+    </DialogPrimitive.Close>
+  );
+};
 
 /**
  * Displays overlay behind the main dialog content. Necessary to achieve dialog's modality.

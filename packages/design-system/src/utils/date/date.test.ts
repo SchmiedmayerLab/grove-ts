@@ -119,6 +119,21 @@ describe("formatDateRange", () => {
     expect(formatDateRange({ end }, formatter)).toBe(expected);
   });
 
+  it("formats partial ranges with custom labels", () => {
+    const labels = {
+      start: (date: string) => `od ${date}`,
+      end: (date: string) => `do ${date}`,
+    };
+    const date = "2025-01-01";
+    const formattedDate = formatter.format(new Date(date));
+    expect(formatDateRange({ start: date }, formatter, labels)).toBe(
+      `od ${formattedDate}`,
+    );
+    expect(formatDateRange({ end: date }, formatter, labels)).toBe(
+      `do ${formattedDate}`,
+    );
+  });
+
   it("returns null if no dates are provided", () => {
     expect(formatDateRange({}, formatter)).toBeNull();
   });

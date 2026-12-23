@@ -13,26 +13,13 @@ import type {
   signInWithPopup,
   signInWithEmailAndPassword,
 } from "firebase/auth";
-import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { Button, type ButtonProps } from "@/components/Button";
 import { Separator, SeparatorText } from "@/components/Separator";
 import { FormError } from "@/forms";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { EmailPasswordForm } from "./EmailPasswordForm";
-
-export const messages = {
-  signIn_title: "Sign In",
-  signIn_provider: "Sign in with {provider}",
-  signIn_separator: "or",
-  signIn_field_email: "Email",
-  signIn_field_password: "Password",
-  signIn_submit: "Sign In",
-  signIn_formError_firebase: "Sign in error: {code}. Please try again.",
-  signIn_formError_unknown: "Unknown error. Please try again.",
-  signIn_formError_invalidCredentials:
-    "Provided credentials are wrong. Please try again.",
-};
 
 export interface SignInFormProps {
   /**
@@ -82,11 +69,11 @@ export const SignInForm = ({
   buttonSize = "default",
 }: SignInFormProps) => {
   const [ssoFormError, setSsoFormError] = useState<string>();
-  const t = useTranslations();
+  const t = useGroveTranslations();
   return (
     <div className={cn("grid gap-4", className)}>
       <h1 className="mb-4 text-center text-2xl font-bold">
-        {t("signIn_title")}
+        {t("signInForm.title")}
       </h1>
       <FormError formError={ssoFormError} />
       {providers.map((provider) => (
@@ -104,10 +91,10 @@ export const SignInForm = ({
                 error.code !== "auth/popup-closed-by-user"
               ) {
                 setSsoFormError(
-                  t("signIn_formError_firebase", { code: error.code }),
+                  t("signInForm.firebaseError", { code: error.code }),
                 );
               } else {
-                setSsoFormError(t("signIn_formError_unknown"));
+                setSsoFormError(t("signInForm.unknownError"));
               }
             }
           }}
@@ -117,14 +104,14 @@ export const SignInForm = ({
               {provider.icon}
             </span>
           ) : null}
-          {t("signIn_provider", { provider: provider.name })}
+          {t("signInForm.provider", { provider: provider.name })}
         </Button>
       ))}
       {enableEmailPassword && (
         <>
           {providers.length > 0 && (
             <Separator className="my-5">
-              <SeparatorText>{t("signIn_separator")}</SeparatorText>
+              <SeparatorText>{t("signInForm.separator")}</SeparatorText>
             </Separator>
           )}
           <EmailPasswordForm

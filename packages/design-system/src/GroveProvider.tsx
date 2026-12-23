@@ -5,7 +5,6 @@
 //
 // SPDX-License-Identifier: MIT
 
-import { NextIntlClientProvider } from "next-intl";
 import {
   type CSSProperties,
   type ComponentProps,
@@ -14,7 +13,11 @@ import {
   use,
   useMemo,
 } from "react";
-import { messages as defaultMessages, type AllMessages } from "@/messages";
+import {
+  createGroveTranslator,
+  GroveTranslatorContext,
+  type PartialGroveMessages,
+} from "@/messages/messages";
 import { darkTheme } from "@/theme/dark";
 import { lightTheme } from "@/theme/light";
 import {
@@ -65,10 +68,6 @@ export const useGroveContext = () => {
 export interface GroveProviderProps extends GroveContextType {
   children?: ReactNode;
   /**
-   * Allows overriding default localization messages.
-   */
-  messages?: Partial<AllMessages>;
-  /**
    * Selects the active color scheme. `system` follows browser and operating-system settings.
    * Existing applications remain light unless this property is provided.
    *
@@ -79,6 +78,18 @@ export interface GroveProviderProps extends GroveContextType {
    * Overrides either of Grove's default theme token sets.
    */
   themes?: Partial<GroveThemes>;
+  /**
+   * Locale of the provided {@link GroveProviderProps#messages|messages}, used to format their arguments and select plural forms.
+   *
+   * @default "en"
+   */
+  locale?: string;
+  /**
+   * Overrides or translates the texts built into Grove components.
+   * Messages that are not provided are displayed in English.
+   * Define the object outside of the component or memoize it, because every change rerenders Grove components.
+   */
+  messages?: PartialGroveMessages;
 }
 
 const resolveColorScheme = (
@@ -95,12 +106,24 @@ const resolveColorScheme = (
  * Injected elements:
  * - router configuration (Link component used by your application)
  * - CSS variables for theme
- * - localization messages
+ * - messages displayed by Grove components
  *
  * @example
  * // Follow the browser or operating-system color scheme
  * ```tsx
  * <GroveProvider router={routerProps} colorScheme="system">
+ *   <App />
+ * </GroveProvider>
+ * ```
+ *
+ * @example
+ * // Translate Grove components
+ * ```tsx
+ * <GroveProvider
+ *   router={routerProps}
+ *   locale="de"
+ *   messages={{ dialog: { close: "Schließen" } }}
+ * >
  *   <App />
  * </GroveProvider>
  * ```
@@ -132,6 +155,7 @@ const resolveColorScheme = (
 export const GroveProvider = ({
   children,
   colorScheme,
+  locale,
   messages,
   router,
   themes,
@@ -146,12 +170,11 @@ export const GroveProvider = ({
     themes?.[resolvedColorScheme] ??
     (resolvedColorScheme === "dark" ? darkTheme : lightTheme);
 
-  const resolvedMessages = useMemo(
-    () => ({ ...defaultMessages, ...messages }),
-    [messages],
-  );
-
   const groveContextValue = useMemo(() => ({ router }), [router]);
+  const translator = useMemo(
+    () => createGroveTranslator(locale, messages),
+    [locale, messages],
+  );
   const themeStyle = useMemo<CSSProperties>(
     () => ({
       ...themeToCSSProperties(selectedTheme),
@@ -176,8 +199,10 @@ export const GroveProvider = ({
     );
 
   return (
-    <NextIntlClientProvider messages={resolvedMessages} locale="en">
-      <GroveContext value={groveContextValue}>{themedChildren}</GroveContext>
-    </NextIntlClientProvider>
+    <GroveContext value={groveContextValue}>
+      <GroveTranslatorContext value={translator}>
+        {themedChildren}
+      </GroveTranslatorContext>
+    </GroveContext>
   );
 };

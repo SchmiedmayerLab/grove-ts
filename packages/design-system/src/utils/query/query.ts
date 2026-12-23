@@ -51,11 +51,15 @@ export const combineQueries = (queries: Query[]) => ({
  * parseUnknownError("Custom error message"); // "Custom error message"
  * parseUnknownError({ message: "Object error" }); // "Object error"
  * parseUnknownError({}); // "Unknown error happened"
+ * parseUnknownError({}, "Something went wrong"); // "Something went wrong"
  * ```
  */
-export const parseUnknownError = (error: unknown) => {
+export const parseUnknownError = (
+  error: unknown,
+  fallbackMessage = "Unknown error happened",
+) => {
   if (isObject(error) && "message" in error && isString(error.message))
     return error.message;
   if (isString(error)) return error;
-  return "Unknown error happened";
+  return fallbackMessage;
 };
