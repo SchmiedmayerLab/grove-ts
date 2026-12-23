@@ -106,9 +106,11 @@ export const PaginationItem = ({
 );
 
 /**
- * Icon component for the previous page navigation button. Displays a left-pointing chevron icon.
+ * Icon component for the previous page navigation button. Displays a chevron that points to the start of the line, mirrored in right-to-left text.
  */
-export const PaginationPreviousIcon = () => <ChevronLeft className="size-4" />;
+export const PaginationPreviousIcon = () => (
+  <ChevronLeft className="size-4 rtl:rotate-180" />
+);
 
 /**
  * Navigation component for moving to the previous page.
@@ -136,9 +138,11 @@ export const PaginationPrevious = ({
 );
 
 /**
- * Icon component for the next page navigation button. Displays a right-pointing chevron icon.
+ * Icon component for the next page navigation button. Displays a chevron that points to the end of the line, mirrored in right-to-left text.
  */
-export const PaginationNextIcon = () => <ChevronRight className="size-4" />;
+export const PaginationNextIcon = () => (
+  <ChevronRight className="size-4 rtl:rotate-180" />
+);
 
 /**
  * Navigation component for moving to the next page.
