@@ -1,0 +1,19 @@
+//
+// This source file is part of the Grove open-source project
+//
+// SPDX-FileCopyrightText: 2026 Stanford University and the project authors (see CONTRIBUTORS.md)
+//
+// SPDX-License-Identifier: MIT
+//
+
+import type * as R4 from "fhir/r4.js";
+import type { ReadonlyFhirJson } from "../zod/json.js";
+
+/** The amount of the first total whose category has a coding with `code`. */
+export const totalByCategory = (
+  explanation: ReadonlyFhirJson<R4.ExplanationOfBenefit>,
+  code: string,
+): number | undefined =>
+  explanation.total?.find((total) =>
+    (total.category.coding ?? []).some((coding) => coding.code === code),
+  )?.amount.value;

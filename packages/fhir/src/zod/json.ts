@@ -69,3 +69,18 @@ export type FhirJson<Value> = Value extends JsonPrimitive | null | undefined
   : Value extends object
     ? FhirJsonObject<Value>
     : Value;
+
+type ReadonlyDeep<Value> = Value extends JsonPrimitive | null | undefined
+  ? Value
+  : Value extends ReadonlyArray<infer Element>
+    ? ReadonlyArray<ReadonlyDeep<Element>>
+    : Value extends object
+      ? { readonly [Key in keyof Value]: ReadonlyDeep<Value[Key]> }
+      : Value;
+
+/**
+ * `FhirJson<Value>` with every property and array readonly at every level: the input of the
+ * helper functions, which accepts parsed schema output, a plain `@types/fhir` value and frozen
+ * data alike.
+ */
+export type ReadonlyFhirJson<Value> = ReadonlyDeep<FhirJson<Value>>;

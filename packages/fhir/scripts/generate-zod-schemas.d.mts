@@ -27,3 +27,15 @@ export declare const EXAMPLE_PACKAGES: Readonly<
 export declare function fhirPackage(
   reference: FhirPackageReference,
 ): Promise<string>;
+
+/** The core packages the schemas are generated from, by release. */
+export declare const RELEASES: Readonly<
+  Record<"r4", FhirPackageReference & { readonly fhirVersion: string }>
+>;
+
+/** The StructureDefinitions, ValueSets and CodeSystems of an unpacked package, by name or URL. */
+export declare function loadDefinitions(packageDir: string): Promise<{
+  readonly structures: ReadonlyMap<string, Record<string, unknown>>;
+  readonly valueSets: ReadonlyMap<string, Record<string, unknown>>;
+  readonly codeSystems: ReadonlyMap<string, Record<string, unknown>>;
+}>;
