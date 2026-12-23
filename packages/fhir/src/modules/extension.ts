@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A Extension, as the functions of this module take it. */
+/** An Extension, as the functions of this module take it. */
 export type Extension = ReadonlyFhirJson<R4.Extension>;
 
 /** The value of `Extension.value[x]`, one of its alternatives. */

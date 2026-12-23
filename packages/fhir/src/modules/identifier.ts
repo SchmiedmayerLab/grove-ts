@@ -11,7 +11,7 @@
 import type * as R4 from "fhir/r4.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A Identifier, as the functions of this module take it. */
+/** An Identifier, as the functions of this module take it. */
 export type Identifier = ReadonlyFhirJson<R4.Identifier>;
 
 export * from "./identifier.custom.js";

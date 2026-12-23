@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A Observation, as the functions of this module take it. */
+/** An Observation, as the functions of this module take it. */
 export type Observation = ReadonlyFhirJson<R4.Observation>;
 
 /** The value of `Observation.effective[x]`, one of its alternatives. */

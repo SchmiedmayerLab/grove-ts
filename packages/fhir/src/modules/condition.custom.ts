@@ -7,8 +7,8 @@
 //
 
 import type * as R4 from "fhir/r4.js";
+import { hasStatus } from "../support/status.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
-import { contains } from "./codeable-concept.custom.js";
 
 type ConditionJson = ReadonlyFhirJson<R4.Condition>;
 
@@ -18,18 +18,18 @@ const VERIFICATION =
 
 /**
  * Whether the condition's `clinicalStatus` is `active`, `recurrence` or `relapse`, or
- * `undefined` without a clinical status.
+ * `undefined` when it has no clinical status from the condition-clinical code system.
  */
-export const isActive = (condition: ConditionJson): boolean | undefined => {
-  if (condition.clinicalStatus === undefined) return undefined;
-  return ["active", "recurrence", "relapse"].some((code) =>
-    contains(condition.clinicalStatus, { system: CLINICAL, code }),
-  );
-};
+export const isActive = (condition: ConditionJson): boolean | undefined =>
+  hasStatus(condition.clinicalStatus, CLINICAL, [
+    "active",
+    "recurrence",
+    "relapse",
+  ]);
 
-/** Whether the condition's `verificationStatus` is `confirmed`. */
-export const isConfirmed = (condition: ConditionJson): boolean =>
-  contains(condition.verificationStatus, {
-    system: VERIFICATION,
-    code: "confirmed",
-  });
+/**
+ * Whether the condition's `verificationStatus` is `confirmed`, or `undefined` when it has no
+ * verification status from the condition-ver-status code system.
+ */
+export const isConfirmed = (condition: ConditionJson): boolean | undefined =>
+  hasStatus(condition.verificationStatus, VERIFICATION, ["confirmed"]);

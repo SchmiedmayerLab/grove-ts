@@ -8,16 +8,19 @@
 
 import type * as R4 from "fhir/r4.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
-import { toDate } from "./date-time.custom.js";
+import { range } from "./date-time.custom.js";
 
 type PatientJson = ReadonlyFhirJson<R4.Patient>;
 
-/** The patient's age in whole years at `at`, from `birthDate`. */
+/**
+ * The patient's age in whole years at `at`, from `birthDate`. A partial birth date such as
+ * `1980` or `1980-05` counts from its last day, so the age is never overstated.
+ */
 export const ageInYears = (
   patient: PatientJson,
   at: Date = new Date(),
 ): number | undefined => {
-  const birth = toDate(patient.birthDate);
+  const birth = range(patient.birthDate)?.end;
   if (birth === undefined || birth.getTime() > at.getTime()) return undefined;
   let age = at.getFullYear() - birth.getFullYear();
   const birthdayPassed =
@@ -27,6 +30,11 @@ export const ageInYears = (
   return age;
 };
 
-/** Whether the patient is deceased: `deceasedBoolean` true or any `deceasedDateTime`. */
+/**
+ * Whether the patient is deceased: `deceasedBoolean` true, or a `deceasedDateTime`, also one
+ * carried only by its `_deceasedDateTime` element.
+ */
 export const isDeceased = (patient: PatientJson): boolean =>
-  patient.deceasedBoolean === true || patient.deceasedDateTime !== undefined;
+  patient.deceasedBoolean === true ||
+  patient.deceasedDateTime !== undefined ||
+  patient._deceasedDateTime !== undefined;

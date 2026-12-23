@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A EvidenceVariable, as the functions of this module take it. */
+/** An EvidenceVariable, as the functions of this module take it. */
 export type EvidenceVariable = ReadonlyFhirJson<R4.EvidenceVariable>;
 
 /** The value of `EvidenceVariable.characteristic.definition[x]`, one of its alternatives. */

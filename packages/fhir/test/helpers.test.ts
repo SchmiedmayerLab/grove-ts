@@ -9,6 +9,7 @@
 import { expectTypeOf } from "expect-type";
 import type * as R4 from "fhir/r4.js";
 import {
+  AllergyIntolerance,
   Annotation,
   Appointment,
   Attachment,
@@ -28,6 +29,7 @@ import {
   Period,
   QuestionnaireResponse,
   Reference,
+  Slot,
   observationSchema,
 } from "../src/index.js";
 
@@ -230,15 +232,19 @@ describe("DateTime and Period", () => {
         new Date("2030-01-01T00:00:00Z"),
       ),
     ).toBe(true);
-    expect(Period.isActive(undefined)).toBe(false);
-    expect(Period.isActive({})).toBe(false);
+    // No period, or no side, is unbounded, as in 0.1.
+    expect(Period.isActive(undefined)).toBe(true);
+    expect(Period.isActive({})).toBe(true);
+    expect(Period.isActive({ start: "not a date" })).toBe(false);
     expect(Period.overlaps(period, { start: "2024-05-17T10:59:00Z" })).toBe(
       true,
     );
     expect(Period.overlaps(period, { end: "2024-05-17T09:00:00Z" })).toBe(
       false,
     );
-    expect(Period.overlaps(period, undefined)).toBe(false);
+    expect(Period.overlaps(period, undefined)).toBe(true);
+    expect(Period.overlaps(period, {})).toBe(true);
+    expect(Period.overlaps(period, { end: "garbage" })).toBe(false);
     expect(Period.duration(period)).toBe(3_600_000);
     expect(Period.duration({ start: "2024-05-17T10:00:00Z" })).toBeUndefined();
     expect(Period.start(undefined)).toBeUndefined();
@@ -455,6 +461,193 @@ describe("resource functions", () => {
     );
     expect(
       ExplanationOfBenefit.totalByCategory(explanation, "benefit"),
+    ).toBeUndefined();
+  });
+});
+
+describe("review findings", () => {
+  it("never matches with an empty filter", () => {
+    const concept = { coding: [{ system: "https://example.org", code: "a" }] };
+    expect(Coding.matches(concept.coding[0], {})).toBe(false);
+    expect(CodeableConcept.contains(concept, {})).toBe(false);
+    expect(
+      Identifier.byType({ identifier: [{ type: concept }] }, {}),
+    ).toBeUndefined();
+  });
+
+  it("resolves absolute references by fullUrl only and relative ones by type and id", () => {
+    const bundle = {
+      resourceType: "Bundle",
+      type: "collection",
+      entry: [{ resource: { resourceType: "Patient", id: "p1" } }],
+    } as const;
+    expect(
+      Bundle.resolve(bundle, {
+        reference: "https://other.example/fhir/Patient/p1",
+      }),
+    ).toBeUndefined();
+    expect(Bundle.resolve(bundle, { reference: "Patient/p1" })?.id).toBe("p1");
+    expect(
+      Reference.isAbsolute("urn:uuid:7b9c9f8e-0d3c-4c1a-9e4f-2d6a1b3c5e7f"),
+    ).toBe(true);
+    expect(Reference.isAbsolute("Patient/p1")).toBe(false);
+  });
+
+  it("lists contained resources by type", () => {
+    const resource = {
+      contained: [
+        { resourceType: "Patient", id: "a" },
+        { resourceType: "Practitioner", id: "b" },
+      ],
+    };
+    expect(
+      Reference.containedByType(resource, "Practitioner").map(
+        (entry) => entry.id,
+      ),
+    ).toEqual(["b"]);
+    expect(Reference.containedByType({}, "Patient")).toEqual([]);
+  });
+
+  it("does not throw on partial data", () => {
+    const partial = {
+      resourceType: "ExplanationOfBenefit",
+      total: [{}, { category: { coding: [{ code: "submitted" }] } }],
+    } as unknown as R4.ExplanationOfBenefit;
+    expect(
+      ExplanationOfBenefit.totalByCategory(partial, "submitted"),
+    ).toBeUndefined();
+  });
+
+  it("reads deceased patients, partial birth dates and old names", () => {
+    expect(
+      Patient.isDeceased({
+        resourceType: "Patient",
+        _deceasedDateTime: {
+          extension: [{ url: "https://example.org", valueString: "x" }],
+        },
+      }),
+    ).toBe(true);
+    const yearOnly = { resourceType: "Patient", birthDate: "2000" } as const;
+    expect(Patient.ageInYears(yearOnly, new Date(2024, 5, 1))).toBe(23);
+    expect(Patient.ageInYears(yearOnly, new Date(2025, 0, 1))).toBe(24);
+    expect(
+      HumanName.preferred([{ use: "old", family: "Old" }, { family: "New" }])
+        ?.family,
+    ).toBe("New");
+    expect(
+      HumanName.format({ prefix: ["Dr."] }, { affixes: true }),
+    ).toBeUndefined();
+  });
+
+  it("prefers a contact point of the requested use and falls back to the system's best", () => {
+    const telecom = [{ system: "phone", use: "home", value: "1" }] as const;
+    expect(
+      ContactPoint.bySystem(telecom, "phone", { use: "work" })?.value,
+    ).toBe("1");
+    expect(ContactPoint.allBySystem(telecom, "phone", { use: "work" })).toEqual(
+      [],
+    );
+  });
+
+  it("reads dates before year 100 and leap seconds", () => {
+    expect(DateTime.toDate("0050-03-01")?.getFullYear()).toBe(50);
+    expect(DateTime.toDate("2016-12-31T23:59:60Z")?.toISOString()).toBe(
+      "2016-12-31T23:59:59.999Z",
+    );
+  });
+
+  it("measures date periods through their end and rejects reversed or malformed ones", () => {
+    const day = Period.duration({ start: "2024-05-17", end: "2024-05-17" });
+    expect(day).toBe(24 * 3_600_000 - 1);
+    expect(
+      Period.duration({
+        start: "2024-05-18T00:00:00Z",
+        end: "2024-05-17T00:00:00Z",
+      }),
+    ).toBeUndefined();
+    expect(
+      Period.duration({ start: "garbage", end: "2024-05-17" }),
+    ).toBeUndefined();
+  });
+
+  it("returns undefined for uninterpretable statuses", () => {
+    const base = { resourceType: "Condition", subject: {} } as const;
+    expect(
+      Condition.isActive({ ...base, clinicalStatus: { text: "active" } }),
+    ).toBeUndefined();
+    expect(Condition.isConfirmed(base)).toBeUndefined();
+    const allergy = {
+      resourceType: "AllergyIntolerance",
+      patient: {},
+    } as const;
+    const status = (system: string, code: string) => ({
+      coding: [
+        { system: `http://terminology.hl7.org/CodeSystem/${system}`, code },
+      ],
+    });
+    expect(
+      AllergyIntolerance.isActive({
+        ...allergy,
+        clinicalStatus: status("allergyintolerance-clinical", "active"),
+      }),
+    ).toBe(true);
+    expect(
+      AllergyIntolerance.isActive({
+        ...allergy,
+        clinicalStatus: status("condition-clinical", "active"),
+      }),
+    ).toBeUndefined();
+    expect(
+      AllergyIntolerance.isConfirmed({
+        ...allergy,
+        verificationStatus: status(
+          "allergyintolerance-verification",
+          "unconfirmed",
+        ),
+      }),
+    ).toBe(false);
+  });
+
+  it("reads past slots", () => {
+    const slot = {
+      resourceType: "Slot",
+      schedule: {},
+      status: "free",
+      start: "2024-05-17T10:00:00Z",
+      end: "2024-05-17T11:00:00Z",
+    } as const;
+    expect(Slot.isPast(slot, new Date("2024-05-17T12:00:00Z"))).toBe(true);
+    expect(Slot.isPast(slot, new Date("2024-05-17T10:30:00Z"))).toBe(false);
+  });
+
+  it("finds response items by linkId at any depth", () => {
+    const response = {
+      resourceType: "QuestionnaireResponse",
+      status: "completed",
+      item: [
+        {
+          linkId: "group",
+          item: [
+            {
+              linkId: "q",
+              answer: [{ valueBoolean: true, item: [{ linkId: "q" }] }],
+            },
+          ],
+        },
+      ],
+    } as const;
+    expect(QuestionnaireResponse.items(response, "q")).toHaveLength(2);
+    expect(QuestionnaireResponse.item(response, "group")?.linkId).toBe("group");
+  });
+
+  it("treats null choice values as absent", () => {
+    expect(
+      Observation.effective({
+        resourceType: "Observation",
+        status: "final",
+        code: {},
+        effectiveDateTime: null,
+      } as unknown as R4.Observation),
     ).toBeUndefined();
   });
 });

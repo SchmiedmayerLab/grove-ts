@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A EventDefinition, as the functions of this module take it. */
+/** An EventDefinition, as the functions of this module take it. */
 export type EventDefinition = ReadonlyFhirJson<R4.EventDefinition>;
 
 /** The value of `EventDefinition.subject[x]`, one of its alternatives. */

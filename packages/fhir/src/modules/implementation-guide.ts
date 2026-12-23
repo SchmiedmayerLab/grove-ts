@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A ImplementationGuide, as the functions of this module take it. */
+/** An ImplementationGuide, as the functions of this module take it. */
 export type ImplementationGuide = ReadonlyFhirJson<R4.ImplementationGuide>;
 
 /** The value of `ImplementationGuide.definition.resource.example[x]`, one of its alternatives. */

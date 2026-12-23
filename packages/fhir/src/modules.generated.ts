@@ -92,6 +92,7 @@ export * as ResearchDefinition from "./modules/research-definition.js";
 export * as ResearchElementDefinition from "./modules/research-element-definition.js";
 export * as RiskAssessment from "./modules/risk-assessment.js";
 export * as ServiceRequest from "./modules/service-request.js";
+export * as Slot from "./modules/slot.js";
 export * as Specimen from "./modules/specimen.js";
 export * as SpecimenDefinition from "./modules/specimen-definition.js";
 export * as StructureMap from "./modules/structure-map.js";

@@ -30,7 +30,7 @@ export const data = (
 export const withData = (
   bytes: Uint8Array,
   contentType: string,
-): R4.Attachment => {
+): ReadonlyFhirJson<R4.Attachment> => {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
   return { contentType, data: btoa(binary), size: bytes.length };

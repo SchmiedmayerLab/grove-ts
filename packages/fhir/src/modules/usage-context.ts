@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A UsageContext, as the functions of this module take it. */
+/** An UsageContext, as the functions of this module take it. */
 export type UsageContext = ReadonlyFhirJson<R4.UsageContext>;
 
 /** The value of `UsageContext.value[x]`, one of its alternatives. */

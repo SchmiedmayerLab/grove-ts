@@ -8,53 +8,75 @@
 
 import type * as R4 from "fhir/r4.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
-import { end as endOf, start as startOf } from "./date-time.custom.js";
+import { periodBounds } from "./date-time.custom.js";
 
 type PeriodJson = ReadonlyFhirJson<R4.Period>;
 
-/** The period's first instant. */
+/** The period's first instant, when it has a well-formed start. */
 export const start = (period: PeriodJson | undefined): Date | undefined =>
-  period === undefined ? undefined : startOf({ type: "Period", value: period });
+  period === undefined ? undefined : (periodBounds(period)?.start ?? undefined);
 
 /** The period's last instant; a partial end date ends with its last millisecond. */
 export const end = (period: PeriodJson | undefined): Date | undefined =>
-  period === undefined ? undefined : endOf({ type: "Period", value: period });
+  period === undefined ? undefined : (periodBounds(period)?.end ?? undefined);
 
-/** Whether `at` lies in the period; an open side is unbounded, and no period is never active. */
+/** The period as milliseconds, open sides unbounded, or `undefined` when a side is malformed. */
+const span = (
+  period: PeriodJson | undefined,
+): { readonly from: number; readonly to: number } | undefined => {
+  if (period === undefined) {
+    return { from: Number.NEGATIVE_INFINITY, to: Number.POSITIVE_INFINITY };
+  }
+  const bounds = periodBounds(period);
+  if (bounds === undefined) return undefined;
+  return {
+    from: bounds.start?.getTime() ?? Number.NEGATIVE_INFINITY,
+    to: bounds.end?.getTime() ?? Number.POSITIVE_INFINITY,
+  };
+};
+
+/**
+ * Whether `at` lies in the period. An absent period or side is unbounded, so no period is always
+ * active; a malformed side makes the period inactive.
+ */
 export const isActive = (
   period: PeriodJson | undefined,
   at: Date = new Date(),
 ): boolean => {
-  if (period === undefined) return false;
-  const first = start(period);
-  const last = end(period);
-  if (first === undefined && last === undefined) return false;
+  const bounds = span(period);
   return (
-    (first === undefined || first.getTime() <= at.getTime()) &&
-    (last === undefined || at.getTime() <= last.getTime())
+    bounds !== undefined &&
+    bounds.from <= at.getTime() &&
+    at.getTime() <= bounds.to
   );
 };
 
-/** Whether two periods share an instant; open sides are unbounded. */
+/** Whether two periods share an instant; absent periods and sides are unbounded. */
 export const overlaps = (
   left: PeriodJson | undefined,
   right: PeriodJson | undefined,
 ): boolean => {
-  if (left === undefined || right === undefined) return false;
-  const leftStart = start(left)?.getTime() ?? Number.NEGATIVE_INFINITY;
-  const leftEnd = end(left)?.getTime() ?? Number.POSITIVE_INFINITY;
-  const rightStart = start(right)?.getTime() ?? Number.NEGATIVE_INFINITY;
-  const rightEnd = end(right)?.getTime() ?? Number.POSITIVE_INFINITY;
-  return leftStart <= rightEnd && rightStart <= leftEnd;
+  const first = span(left);
+  const second = span(right);
+  return (
+    first !== undefined &&
+    second !== undefined &&
+    first.from <= second.to &&
+    second.from <= first.to
+  );
 };
 
-/** The period's length in milliseconds, when both sides are present. */
+/**
+ * The period's length in milliseconds, through the last millisecond of a partial end date, or
+ * `undefined` when a side is open or malformed or the end lies before the start.
+ */
 export const duration = (
   period: PeriodJson | undefined,
 ): number | undefined => {
-  const first = start(period);
-  const last = end(period);
-  return first === undefined || last === undefined
-    ? undefined
-    : last.getTime() - first.getTime();
+  const bounds = period === undefined ? undefined : periodBounds(period);
+  const first = bounds?.start ?? undefined;
+  const last = bounds?.end ?? undefined;
+  if (first === undefined || last === undefined) return undefined;
+  const length = last.getTime() - first.getTime();
+  return length < 0 ? undefined : length;
 };

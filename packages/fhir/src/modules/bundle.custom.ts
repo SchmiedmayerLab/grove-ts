@@ -8,7 +8,7 @@
 
 import type * as R4 from "fhir/r4.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
-import { type Identified, isTo } from "./reference.custom.js";
+import { type Identified, isAbsolute, isTo } from "./reference.custom.js";
 
 type BundleJson = ReadonlyFhirJson<R4.Bundle>;
 
@@ -31,8 +31,9 @@ export const resources = <Type extends R4.FhirResource["resourceType"]>(
   });
 
 /**
- * The entry resource a reference names: the entry whose `fullUrl` equals the reference, which
- * covers absolute URLs and `urn:uuid:` references, or else the resource with that type and id.
+ * The entry resource a reference names. An absolute reference, including `urn:uuid:`, names
+ * the entry whose `fullUrl` equals it; a relative `Type/id` reference names the entry resource
+ * with that type and id.
  */
 export const resolve = (
   bundle: BundleJson,
@@ -41,8 +42,9 @@ export const resolve = (
   const literal = reference?.reference;
   if (literal === undefined || reference === undefined) return undefined;
   const entries = bundle.entry ?? [];
-  const byFullUrl = entries.find((entry) => entry.fullUrl === literal);
-  if (byFullUrl?.resource !== undefined) return byFullUrl.resource;
+  if (isAbsolute(literal)) {
+    return entries.find((entry) => entry.fullUrl === literal)?.resource;
+  }
   const match = entries.find(
     (entry) =>
       entry.resource !== undefined &&

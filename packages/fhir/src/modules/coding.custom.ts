@@ -16,12 +16,19 @@ export interface CodingFilter {
   readonly version?: string;
 }
 
-/** Whether `coding` has every part `filter` states. */
+/** Whether `coding` has every part `filter` states; a filter that states no part matches nothing. */
 export const matches = (
   coding: ReadonlyFhirJson<R4.Coding> | undefined,
   filter: CodingFilter,
 ): boolean => {
   if (coding === undefined) return false;
+  if (
+    filter.system === undefined &&
+    filter.code === undefined &&
+    filter.version === undefined
+  ) {
+    return false;
+  }
   return (
     (filter.system === undefined || coding.system === filter.system) &&
     (filter.code === undefined || coding.code === filter.code) &&

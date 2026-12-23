@@ -6,6 +6,11 @@
 // SPDX-License-Identifier: MIT
 //
 
+import {
+  RELEASES,
+  fhirPackage,
+  loadDefinitions,
+} from "../scripts/generate-zod-schemas.mjs";
 import * as root from "../src/index.js";
 import { CHOICE_ACCESSORS } from "./choice-accessors.generated.js";
 
@@ -55,8 +60,69 @@ const namespaceOf = (module: string): string =>
     .join("");
 
 describe("generated choice accessors", () => {
-  it("covers every choice element of R4", () => {
-    expect(CHOICE_ACCESSORS).toHaveLength(186);
+  it("covers every choice element the release states", async () => {
+    const { structures } = await loadDefinitions(
+      await fhirPackage(RELEASES.r4),
+    );
+    const paths = [...structures.values()].flatMap((structure) => {
+      const definition = structure as {
+        type?: string;
+        kind?: string;
+        abstract?: boolean;
+        derivation?: string;
+        snapshot?: {
+          element?: Array<{ path: string; base?: { path?: string } }>;
+        };
+      };
+      if (
+        definition.derivation !== "specialization" ||
+        definition.abstract === true
+      )
+        return [];
+      if (definition.kind !== "resource" && definition.kind !== "complex-type")
+        return [];
+      return (definition.snapshot?.element ?? [])
+        .filter(
+          (element) =>
+            element.path.endsWith("[x]") &&
+            (element.base?.path ?? element.path).split(".")[0] ===
+              definition.type,
+        )
+        .map((element) => element.path);
+    });
+    const byPath = (a: string, b: string): number => a.localeCompare(b);
+    expect(CHOICE_ACCESSORS.map(({ path }) => path).toSorted(byPath)).toEqual(
+      paths.toSorted(byPath),
+    );
+    expect(paths).toHaveLength(186);
+  }, 180_000);
+
+  it("reads only keys the strict schemas define", () => {
+    const schemas = root as unknown as Readonly<Record<string, unknown>>;
+    let checked = 0;
+    for (const { path, alternatives } of CHOICE_ACCESSORS) {
+      const owner = path.split(".").slice(0, -1);
+      const name = `${(owner[0] ?? "").charAt(0).toLowerCase()}${(owner[0] ?? "").slice(1)}${owner
+        .slice(1)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join("")}Schema`;
+      const schema = schemas[name] as
+        | {
+            _zod: {
+              def: { getter?: () => { shape?: Record<string, unknown> } };
+            };
+          }
+        | undefined;
+      // Backbones the release declares no type for are inline and have no schema of their own.
+      const shape = schema?._zod.def.getter?.().shape;
+      if (shape === undefined) continue;
+      checked += 1;
+      for (const { key, primitive } of alternatives) {
+        expect(Object.hasOwn(shape, key)).toBe(true);
+        if (primitive) expect(Object.hasOwn(shape, `_${key}`)).toBe(true);
+      }
+    }
+    expect(checked).toBeGreaterThan(150);
   });
 
   describe.each(CHOICE_ACCESSORS)(

@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A ElementDefinition, as the functions of this module take it. */
+/** An ElementDefinition, as the functions of this module take it. */
 export type ElementDefinition = ReadonlyFhirJson<R4.ElementDefinition>;
 
 /** The value of `ElementDefinition.defaultValue[x]`, one of its alternatives. */

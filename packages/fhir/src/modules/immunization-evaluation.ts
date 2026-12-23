@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A ImmunizationEvaluation, as the functions of this module take it. */
+/** An ImmunizationEvaluation, as the functions of this module take it. */
 export type ImmunizationEvaluation =
   ReadonlyFhirJson<R4.ImmunizationEvaluation>;
 
