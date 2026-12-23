@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A Annotation, as the functions of this module take it. */
+/** An Annotation, as the functions of this module take it. */
 export type Annotation = ReadonlyFhirJson<R4.Annotation>;
 
 /** The value of `Annotation.author[x]`, one of its alternatives. */

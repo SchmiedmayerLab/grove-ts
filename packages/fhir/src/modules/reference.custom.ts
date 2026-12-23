@@ -24,7 +24,7 @@ const LITERAL =
 export const to = (
   resource: Identified,
   display?: string,
-): R4.Reference | undefined => {
+): ReadonlyFhirJson<R4.Reference> | undefined => {
   if (resource.id === undefined) return undefined;
   return {
     reference: `${resource.resourceType}/${resource.id}`,
@@ -42,6 +42,10 @@ export const type = (
     ? undefined
     : LITERAL.exec(reference.reference)?.[1];
 };
+
+/** A literal reference that names its target by an absolute URL or URN, not by `Type/id`. */
+export const isAbsolute = (literal: string): boolean =>
+  /^[A-Za-z][A-Za-z0-9+.-]*:/u.test(literal);
 
 /** Whether a relative or absolute literal reference points at `resource`. */
 export const isTo = (
@@ -65,3 +69,12 @@ export const contained = (
   const id = literal.slice(1);
   return resource.contained?.find((candidate) => candidate.id === id);
 };
+
+/** The resources in `resource.contained` of `resourceType`, in order. */
+export const containedByType = (
+  resource: { readonly contained?: readonly Identified[] | undefined },
+  resourceType: string,
+): readonly Identified[] =>
+  (resource.contained ?? []).filter(
+    (candidate) => candidate.resourceType === resourceType,
+  );

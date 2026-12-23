@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A ActivityDefinition, as the functions of this module take it. */
+/** An ActivityDefinition, as the functions of this module take it. */
 export type ActivityDefinition = ReadonlyFhirJson<R4.ActivityDefinition>;
 
 /** The value of `ActivityDefinition.subject[x]`, one of its alternatives. */

@@ -46,7 +46,11 @@ export interface FormatOptions {
   readonly affixes?: boolean;
 }
 
-/** The name as text: `text` when no parts are present, otherwise its parts in `order`. */
+/**
+ * The name as text: its given names and family name in `order`, with prefixes and suffixes when
+ * `affixes` is set. A name without given or family name, also one with only affixes, gives
+ * its `text`.
+ */
 export const format = (
   name: Name,
   options: FormatOptions = {},
@@ -68,7 +72,7 @@ export const format = (
 
 const USE_ORDER: readonly NameUse[] = ["official", "usual"];
 
-/** The official name, else the usual one, else the first name. */
+/** The official name, else the usual one, else the first name that is not marked `old`. */
 export const preferred = (
   names: readonly Name[] | undefined,
 ): Name | undefined => {
@@ -76,5 +80,5 @@ export const preferred = (
     const name = names?.find((candidate) => candidate.use === use);
     if (name !== undefined) return name;
   }
-  return names?.[0];
+  return names?.find((candidate) => candidate.use !== "old");
 };

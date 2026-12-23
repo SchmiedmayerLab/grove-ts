@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A AllergyIntolerance, as the functions of this module take it. */
+/** An AllergyIntolerance, as the functions of this module take it. */
 export type AllergyIntolerance = ReadonlyFhirJson<R4.AllergyIntolerance>;
 
 /** The value of `AllergyIntolerance.onset[x]`, one of its alternatives. */
@@ -44,3 +44,5 @@ export const onset = (
   allergyIntolerance: ReadonlyFhirJson<R4.AllergyIntolerance>,
 ): Onset | undefined =>
   choiceValue(allergyIntolerance, onsetAlternatives) as Onset | undefined;
+
+export * from "./allergy-intolerance.custom.js";

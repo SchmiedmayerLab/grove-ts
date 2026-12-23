@@ -16,28 +16,37 @@ const children = (item: Item): readonly Item[] => [
   ...(item.answer ?? []).flatMap((answer) => answer.item ?? []),
 ];
 
+const allItems = (level: readonly Item[]): readonly Item[] =>
+  level.flatMap((candidate) => [candidate, ...allItems(children(candidate))]);
+
 /**
- * The items at `path`, a list of linkIds from the top level down; nested items are found both
- * directly beneath an item and beneath its answers.
+ * The items a linkId or a path of linkIds names. A linkId alone names its items at any depth;
+ * a path names them from the top level down. Nested items are found both directly beneath an
+ * item and beneath its answers.
  */
 export const items = (
   response: ReadonlyFhirJson<R4.QuestionnaireResponse>,
-  path: readonly string[],
+  linkId: string | readonly string[],
 ): readonly Item[] => {
-  let level: readonly Item[] = response.item ?? [];
-  for (const [index, linkId] of path.entries()) {
-    const matching = level.filter((item) => item.linkId === linkId);
-    level = index === path.length - 1 ? matching : matching.flatMap(children);
+  if (typeof linkId === "string") {
+    return allItems(response.item ?? []).filter(
+      (candidate) => candidate.linkId === linkId,
+    );
   }
-  return path.length === 0 ? [] : level;
+  let level: readonly Item[] = response.item ?? [];
+  for (const [index, segment] of linkId.entries()) {
+    const matching = level.filter((candidate) => candidate.linkId === segment);
+    level = index === linkId.length - 1 ? matching : matching.flatMap(children);
+  }
+  return linkId.length === 0 ? [] : level;
 };
 
-/** The single item at `path`, or `undefined` when there is none or more than one. */
+/** The single item a linkId or path names, or `undefined` when there is none or more than one. */
 export const item = (
   response: ReadonlyFhirJson<R4.QuestionnaireResponse>,
-  path: readonly string[],
+  linkId: string | readonly string[],
 ): Item | undefined => {
-  const found = items(response, path);
+  const found = items(response, linkId);
   return found.length === 1 ? found[0] : undefined;
 };
 

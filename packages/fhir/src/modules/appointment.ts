@@ -11,7 +11,7 @@
 import type * as R4 from "fhir/r4.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A Appointment, as the functions of this module take it. */
+/** An Appointment, as the functions of this module take it. */
 export type Appointment = ReadonlyFhirJson<R4.Appointment>;
 
 export * from "./appointment.custom.js";

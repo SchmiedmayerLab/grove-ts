@@ -23,7 +23,8 @@ export interface ChoiceValue {
 /**
  * Reads the one alternative of a choice element that `owner` carries.
  *
- * A primitive alternative is present through its value, its `_` element, or both. Nothing
+ * A primitive alternative is present through its value, its `_` element, or both; `null`
+ * counts as absent. Nothing
  * present returns `undefined`, and so do two present alternatives, which only unparsed input can
  * carry: the accessor does not pick one.
  */
@@ -34,8 +35,9 @@ export const choiceValue = (
   const record = owner as Readonly<Record<string, unknown>>;
   let found: ChoiceValue | undefined;
   for (const [type, key, primitive] of alternatives) {
-    const value = record[key];
-    const element = primitive ? record[`_${key}`] : undefined;
+    // `null` is no FHIR JSON value outside repeating primitives, so it counts as absent.
+    const value = record[key] ?? undefined;
+    const element = primitive ? (record[`_${key}`] ?? undefined) : undefined;
     if (value === undefined && element === undefined) continue;
     if (found !== undefined) return undefined;
     found = primitive ? { type, value, element } : { type, value };

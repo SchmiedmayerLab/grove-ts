@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A Invoice, as the functions of this module take it. */
+/** An Invoice, as the functions of this module take it. */
 export type Invoice = ReadonlyFhirJson<R4.Invoice>;
 
 /** The value of `Invoice.lineItem.chargeItem[x]`, one of its alternatives. */

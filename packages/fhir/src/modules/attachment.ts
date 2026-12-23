@@ -11,7 +11,7 @@
 import type * as R4 from "fhir/r4.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A Attachment, as the functions of this module take it. */
+/** An Attachment, as the functions of this module take it. */
 export type Attachment = ReadonlyFhirJson<R4.Attachment>;
 
 export * from "./attachment.custom.js";

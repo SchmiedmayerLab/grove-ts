@@ -26,12 +26,17 @@ const selects =
     point.system === system &&
     (options.use === undefined || point.use === options.use);
 
-/** The first contact point of `system`, ordered by `rank` when the points state one. */
+/**
+ * The preferred contact point of `system`: the lowest `rank` first. With `use`, a point of that
+ * use is preferred, and as in 0.1 the best point of the system is the fallback, because FHIR
+ * gives `use` as a hint for choosing between points rather than a restriction.
+ */
 export const bySystem = (
   points: readonly Point[] | undefined,
   system: ContactPointSystem,
   options: ContactPointOptions = {},
-): Point | undefined => allBySystem(points, system, options)[0];
+): Point | undefined =>
+  allBySystem(points, system, options)[0] ?? allBySystem(points, system)[0];
 
 /** Every contact point of `system`, lowest `rank` first, unranked last in their order. */
 export const allBySystem = (

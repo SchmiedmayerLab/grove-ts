@@ -12,7 +12,7 @@ import type * as R4 from "fhir/r4.js";
 import { type ChoiceAlternative, choiceValue } from "../support/choice.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
 
-/** A AuditEvent, as the functions of this module take it. */
+/** An AuditEvent, as the functions of this module take it. */
 export type AuditEvent = ReadonlyFhirJson<R4.AuditEvent>;
 
 /** The value of `AuditEvent.entity.detail.value[x]`, one of its alternatives. */

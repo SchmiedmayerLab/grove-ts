@@ -367,6 +367,10 @@
       "types": "./dist/modules/service-request.d.ts",
       "default": "./dist/modules/service-request.js"
     },
+    "./slot": {
+      "types": "./dist/modules/slot.d.ts",
+      "default": "./dist/modules/slot.js"
+    },
     "./specimen": {
       "types": "./dist/modules/specimen.d.ts",
       "default": "./dist/modules/specimen.js"

@@ -40,7 +40,6 @@ const RESERVED_SUBPATHS = new Set([
   "questionnaire-authoring",
   "questionnaire-translation",
   "r4",
-  "value-sets",
 ]);
 
 const RESERVED_WORDS = new Set([
@@ -156,14 +155,33 @@ const declaredInterfaces = async () => {
 };
 
 /** The names a hand-written module exports, so a generated one cannot shadow them. */
-const customExports = (source) =>
-  new Set(
+const customExports = (source) => {
+  const names = new Set(
     [
       ...source.matchAll(
         /^export (?:declare )?(?:async )?(?:function\*?|const|let|type|interface|class) (\w+)/gmu,
       ),
     ].map((match) => match[1]),
   );
+  // Re-exports name their binding last: `export { a, b as c } from "./x.js"` exports a and c.
+  for (const [, list] of source.matchAll(/^export (?:type )?\{([^}]*)\}/gmu)) {
+    for (const part of list.split(",")) {
+      const name = part
+        .trim()
+        .split(" as ")
+        .pop()
+        ?.replace(/^type /u, "")
+        .trim();
+      if (name) names.add(name);
+    }
+  }
+  if (/^export \*(?! as)/mu.test(source)) {
+    throw new Error(
+      "A custom module may not use `export *`, which hides what it declares.",
+    );
+  }
+  return names;
+};
 
 const renderAccessor = (structure, element, context) => {
   const segments = element.path.replace("[x]", "").split(".").slice(1);
@@ -243,7 +261,7 @@ const renderModule = (name, structure, accessors, custom) => {
   lines.push("");
   if (structure !== undefined) {
     lines.push(
-      `/** A ${structure.type}, as the functions of this module take it. */\n` +
+      `/** ${/^[AEIOU]/u.test(structure.type) ? "An" : "A"} ${structure.type}, as the functions of this module take it. */\n` +
         `export type ${structure.type} = ReadonlyFhirJson<R4.${structure.type}>\n`,
     );
   }
@@ -363,8 +381,22 @@ const main = async (args) => {
   );
 
   const manifest = JSON.parse(await readFile(MANIFEST, "utf8"));
+  // Entries that are not modules, such as `.` and feature subpaths, are kept as they are.
+  const moduleTargets = (entry) =>
+    typeof entry?.default === "string" &&
+    entry.default.startsWith("./dist/modules/");
+  const kept = Object.entries(manifest.exports ?? {}).filter(
+    ([, entry]) => !moduleTargets(entry),
+  );
+  for (const [subpath] of kept) {
+    if (modules.has(subpath.slice(2))) {
+      throw new Error(
+        `The exports entry ${subpath} would hide the module of the same name.`,
+      );
+    }
+  }
   manifest.exports = {
-    ".": { types: "./dist/index.d.ts", default: "./dist/index.js" },
+    ...Object.fromEntries(kept),
     ...Object.fromEntries(
       ordered.map(([name]) => [
         `./${name}`,
