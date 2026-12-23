@@ -28,7 +28,7 @@ export const darkTheme: Theme = {
   "color-accent": "rgb(69 68 64)",
   "color-accent-foreground": "rgb(244 244 244)",
   "color-border": "rgb(88 87 84)",
-  "color-input": "rgb(109 108 105)",
+  "color-input": "rgb(125 124 120)",
   "color-destructive": "rgb(248 113 113)",
   "color-destructive-foreground": "rgb(69 10 10)",
   "color-success": "rgb(74 222 128)",
