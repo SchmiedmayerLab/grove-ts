@@ -6,7 +6,6 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   render,
   type RenderOptions,
@@ -19,8 +18,6 @@ interface TestProvidersProps {
   children: ReactNode;
 }
 
-const queryClient = new QueryClient();
-
 const groveProviderContext: GroveContextType = {
   router: {
     Link: (props) => <a {...props} />,
@@ -31,9 +28,7 @@ const groveProviderContext: GroveContextType = {
  * Renders all required context providers for test environments.
  */
 export const TestProviders = ({ children }: TestProvidersProps) => (
-  <QueryClientProvider client={queryClient}>
-    <GroveProvider {...groveProviderContext}>{children}</GroveProvider>
-  </QueryClientProvider>
+  <GroveProvider {...groveProviderContext}>{children}</GroveProvider>
 );
 
 interface DefaultWrapperProps {

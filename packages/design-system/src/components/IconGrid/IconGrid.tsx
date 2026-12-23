@@ -7,11 +7,10 @@
 //
 
 import { rankings, rankItem } from "@tanstack/match-sorter-utils";
-import { useQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { Tooltip } from "radix-ui";
-import { memo, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { times, upperFirst } from "@/utils/misc";
 import { EmptyState } from "../EmptyState";
 import type { iconsData } from "../IconPicker/iconsData";
@@ -25,6 +24,54 @@ import {
 } from "../Tooltip";
 
 export type IconData = (typeof iconsData)[number];
+
+let loadedIconsData: IconData[] | undefined;
+let iconsDataPromise: Promise<IconData[]> | undefined;
+
+/**
+ * Loads the bundled icon metadata once and shares it between all grids.
+ * A failed load is not cached, so a later mount retries it.
+ */
+const loadIconsData = () => {
+  iconsDataPromise ??= import("../IconPicker/iconsData").then(
+    ({ iconsData }) => (loadedIconsData = iconsData),
+    (error: unknown) => {
+      iconsDataPromise = undefined;
+      throw error;
+    },
+  );
+  return iconsDataPromise;
+};
+
+/**
+ * Returns the bundled icon metadata while `enabled` is true, loading it on first use.
+ * Grids that mount after the first load render the icons right away.
+ */
+const useIconsData = (enabled: boolean) => {
+  const [iconsData, setIconsData] = useState(() => loadedIconsData);
+  const [hasFailed, setHasFailed] = useState(false);
+
+  useEffect(() => {
+    if (!enabled || iconsData) return;
+    let isCurrent = true;
+    loadIconsData().then(
+      (data) => {
+        if (isCurrent) setIconsData(data);
+      },
+      () => {
+        if (isCurrent) setHasFailed(true);
+      },
+    );
+    return () => {
+      isCurrent = false;
+    };
+  }, [enabled, iconsData]);
+
+  return {
+    data: iconsData,
+    isLoading: enabled && iconsData === undefined && !hasFailed,
+  };
+};
 
 interface IconGridSkeletonProps {
   columns: number;
@@ -264,15 +311,7 @@ export const IconGrid = ({
   const [scrollViewRef, setScrollViewRef] = useState<HTMLDivElement | null>(
     null,
   );
-  const { data: allIcons, isLoading } = useQuery({
-    queryKey: ["icons-data"],
-    queryFn: async () => {
-      const { iconsData } = await import("../IconPicker/iconsData");
-      return iconsData;
-    },
-    staleTime: "static",
-    enabled: !icons,
-  });
+  const { data: allIcons, isLoading } = useIconsData(!icons);
   const iconsToUse = icons ?? allIcons;
 
   const filteredIcons = useMemo(() => {
