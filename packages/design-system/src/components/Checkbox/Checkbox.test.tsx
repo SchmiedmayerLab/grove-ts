@@ -27,4 +27,15 @@ describe("Checkbox", () => {
 
     expect(onCheckedChange).toHaveBeenCalledWith(false);
   });
+
+  it("draws the mark from its state, without an indicator element", () => {
+    render(<Checkbox aria-label="Agree" />);
+    const box = screen.getByRole("checkbox", { name: "Agree" });
+    expect(box).toBeEmptyDOMElement();
+    expect(box).toHaveClass("data-[state=checked]:after:bg-primary");
+
+    fireEvent.click(box);
+
+    expect(box).toHaveAttribute("data-state", "checked");
+  });
 });

@@ -40,13 +40,10 @@ export const Checkbox = ({ className, ...props }: CheckboxProps) => (
     data-slot="checkbox"
     className={cn(
       "focus-ring flex items-center justify-center border-input peer size-4 shrink-0 rounded-sm border disabled:cursor-not-allowed disabled:opacity-50",
+      // The mark is a pseudo-element, so checking a box changes a color and no layout.
+      "after:size-2.5 after:rounded-xs data-[state=checked]:after:bg-primary data-[state=indeterminate]:after:bg-primary",
       className,
     )}
     {...props}
-  >
-    <CheckboxPrimitive.Indicator
-      data-slot="checkbox-indicator"
-      className="bg-primary flex size-2.5 items-center justify-center rounded-xs"
-    />
-  </CheckboxPrimitive.Root>
+  />
 );
