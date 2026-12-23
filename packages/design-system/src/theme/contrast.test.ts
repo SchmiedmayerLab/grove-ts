@@ -72,6 +72,7 @@ const pairs: Array<readonly [string, string, number]> = [
   ["muted-foreground", "surface", text],
   ["muted-foreground", "surface-primary", text],
   ["muted-foreground", "muted", text],
+  ["muted-foreground", "accent", text],
   ["primary-foreground", "primary", text],
   ["primary-foreground", "primary-hover", text],
   ["success-foreground", "success", text],
@@ -94,6 +95,7 @@ const pairs: Array<readonly [string, string, number]> = [
   ["input", "surface", boundary],
   ["input", "surface-primary", boundary],
   ["input", "muted", boundary],
+  ["input", "accent", boundary],
   ["ring", "surface", boundary],
 ];
 

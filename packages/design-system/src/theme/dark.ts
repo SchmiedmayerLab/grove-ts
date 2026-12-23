@@ -29,7 +29,7 @@ export const darkTheme: Theme = {
   "color-accent": "rgb(69 68 64)",
   "color-accent-foreground": "rgb(244 244 244)",
   "color-border": "rgb(88 87 84)",
-  "color-input": "rgb(135 134 130)",
+  "color-input": "rgb(148 147 143)",
   "color-destructive": "rgb(255 180 180)",
   "color-destructive-hover": "rgb(245 140 140)",
   "color-destructive-foreground": "rgb(69 10 10)",
