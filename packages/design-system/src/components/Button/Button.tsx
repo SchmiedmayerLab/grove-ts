@@ -36,16 +36,16 @@ export const buttonVariants = {
    * @default "default"
    */
   variant: {
-    default: "bg-primary text-primary-foreground hover:bg-primary/80",
+    default: "bg-primary text-primary-foreground hover:bg-primary-hover",
     secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/70",
     outline: "border border-input hover:bg-accent hover:text-accent-foreground",
     outlineBg:
       "border border-input bg-surface-primary hover:bg-accent hover:text-accent-foreground",
     ghost: "hover:bg-accent hover:text-accent-foreground",
     ghostPrimary: "text-primary hover:bg-primary/10",
-    success: "bg-success text-success-foreground hover:bg-success/80",
+    success: "bg-success text-success-foreground hover:bg-success-hover",
     destructive:
-      "bg-destructive text-destructive-foreground hover:bg-destructive/80",
+      "bg-destructive text-destructive-foreground hover:bg-destructive-hover",
     link: "text-primary underline-offset-4 hover:underline",
   },
   /**

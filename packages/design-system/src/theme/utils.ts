@@ -28,6 +28,7 @@ export interface Theme {
   "color-popover": RGBColor;
   "color-popover-foreground": RGBColor;
   "color-primary": RGBColor;
+  "color-primary-hover": RGBColor;
   "color-primary-foreground": RGBColor;
   "color-secondary": RGBColor;
   "color-secondary-foreground": RGBColor;
@@ -38,8 +39,10 @@ export interface Theme {
   "color-border": RGBColor;
   "color-input": RGBColor;
   "color-destructive": RGBColor;
+  "color-destructive-hover": RGBColor;
   "color-destructive-foreground": RGBColor;
   "color-success": RGBColor;
+  "color-success-hover": RGBColor;
   "color-success-foreground": RGBColor;
   "color-warning": RGBColor;
   "color-warning-dark": RGBColor;
