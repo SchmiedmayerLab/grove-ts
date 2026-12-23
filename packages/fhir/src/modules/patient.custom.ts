@@ -8,19 +8,26 @@
 
 import type * as R4 from "fhir/r4.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
-import { range } from "./date-time.custom.js";
+import { span } from "./date-time.custom.js";
 
 type PatientJson = ReadonlyFhirJson<R4.Patient>;
 
+const FULL_DATE = /^\d{4}-\d{2}-\d{2}$/u;
+
 /**
- * The patient's age in whole years at `at`, from `birthDate`. A partial birth date such as
- * `1980` or `1980-05` counts from its last day, so the age is never overstated.
+ * The patient's age in whole years at `at`, from `birthDate`. A full birth date counts from
+ * its day, so the age grows on the birthday; a partial one such as `1980` or `1980-05` counts
+ * from its last day, so the age is never overstated.
  */
 export const ageInYears = (
   patient: PatientJson,
   at: Date = new Date(),
 ): number | undefined => {
-  const birth = range(patient.birthDate)?.end;
+  const birthSpan = span(patient.birthDate);
+  const birth =
+    patient.birthDate !== undefined && FULL_DATE.test(patient.birthDate)
+      ? birthSpan?.start
+      : birthSpan?.end;
   if (birth === undefined || birth.getTime() > at.getTime()) return undefined;
   let age = at.getFullYear() - birth.getFullYear();
   const birthdayPassed =

@@ -8,13 +8,13 @@
 
 import type * as R4 from "fhir/r4.js";
 import type { ReadonlyFhirJson } from "../zod/json.js";
-import { range } from "./date-time.custom.js";
+import { span } from "./date-time.custom.js";
 
 /** Whether the slot ended before `at`. */
 export const isPast = (
   slot: ReadonlyFhirJson<R4.Slot>,
   at: Date = new Date(),
 ): boolean => {
-  const endsAt = range(slot.end)?.end;
+  const endsAt = span(slot.end)?.end;
   return endsAt !== undefined && endsAt.getTime() < at.getTime();
 };

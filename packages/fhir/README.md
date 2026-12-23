@@ -82,9 +82,9 @@ It returns `undefined` when no alternative or more than one is present.
 The datatype modules cover codings and concepts (`Coding`, `CodeableConcept`), `Identifier`, `Extension`, `HumanName`, `ContactPoint`, `Period`, `DateTime`, `Reference`, `Bundle`, `Annotation` and `Attachment`.
 A few resource modules add functions with clinical meaning, such as `Patient.ageInYears`, `Condition.isActive` and `QuestionnaireResponse.items`.
 Every function takes `ReadonlyFhirJson<T>`, so it accepts parsed schema output, a plain `@types/fhir` value and frozen data, and it returns `undefined` rather than throwing on absent or malformed values.
-`DateTime.toDate` reads a `date` as local midnight of its calendar day and a timestamp as the instant it names, and `DateTime.range` gives a partial date's first and last instant.
+`DateTime.toDate` reads a `date` as local midnight of its calendar day and a timestamp as the instant it names, and `DateTime.span` gives a partial date's first and last instant.
 `Period` functions treat an absent period or side as unbounded and a malformed side as no period at all.
-`Bundle.resolve` matches an absolute reference, including `urn:uuid:`, against `fullUrl`, and a relative `Type/id` reference against the entry resources.
+`Bundle.resolve` matches an absolute reference, including `urn:uuid:` and versioned ones, against `fullUrl`, and a relative `Type/id` reference against the entry resources.
 
 ## Validation Rules
 
