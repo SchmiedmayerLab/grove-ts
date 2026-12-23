@@ -154,17 +154,21 @@ export const GroveProvider = ({
 
   const isThemed = colorScheme !== undefined || themes !== undefined;
   const parentPortalContainer = usePortalContainer();
-  // Created once and attached only while themed; there is no document during server rendering.
-  const [portalContainer] = useState(() =>
-    typeof document === "undefined" ? undefined : document.createElement("div"),
-  );
-  // A layout effect themes the container before the first paint of portaled content.
+  // The container exists only on the client, so server and hydration renders match;
+  // a layout effect creates it before the first paint of portaled content.
+  const [portalContainer, setPortalContainer] = useState<HTMLElement>();
   useLayoutEffect(() => {
-    if (!isThemed || !portalContainer) return;
-    portalContainer.dataset.grovePortalContainer = "";
-    document.body.append(portalContainer);
-    return () => portalContainer.remove();
-  }, [isThemed, portalContainer]);
+    if (!isThemed) return;
+    const element = document.createElement("div");
+    element.dataset.grovePortalContainer = "";
+    document.body.append(element);
+    // oxlint-disable-next-line @eslint-react/set-state-in-effect -- The container is DOM outside React and must exist before portals use it.
+    setPortalContainer(element);
+    return () => {
+      element.remove();
+      setPortalContainer(undefined);
+    };
+  }, [isThemed]);
 
   const groveContextValue = useMemo(() => ({ router }), [router]);
   const themeStyle = useMemo<CSSProperties>(
@@ -178,16 +182,19 @@ export const GroveProvider = ({
   );
 
   useLayoutEffect(() => {
-    if (!isThemed || !portalContainer) return;
+    if (!portalContainer) return;
     portalContainer.dataset.groveColorScheme = resolvedColorScheme;
+    portalContainer.dataset.groveColorSchemePreference = colorSchemePreference;
     const { style } = portalContainer;
+    // Start from no styles, so tokens of an earlier theme do not remain.
+    style.cssText = "";
     for (const [name, value] of Object.entries(themeStyle)) {
       if (name.startsWith("--")) style.setProperty(name, String(value));
     }
     style.color = "var(--color-foreground)";
     style.colorScheme = resolvedColorScheme;
     style.display = "contents";
-  }, [isThemed, portalContainer, resolvedColorScheme, themeStyle]);
+  }, [colorSchemePreference, portalContainer, resolvedColorScheme, themeStyle]);
 
   const themedChildren = isThemed ? (
     <div

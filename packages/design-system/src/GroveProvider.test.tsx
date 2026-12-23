@@ -8,6 +8,8 @@
 
 import { act, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
+import { hydrateRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { Dialog, DialogContent, DialogTitle } from "@/components/Dialog";
 import { darkTheme } from "@/theme/dark";
 import { lightTheme } from "@/theme/light";
@@ -244,5 +246,82 @@ describe("GroveProvider portal container", () => {
     expect(style.colorScheme).toBe("light");
     style.removeProperty("--color-primary");
     style.removeProperty("color-scheme");
+  });
+
+  it("hydrates server-rendered markup and then portals into its container", async () => {
+    const app = (
+      <GroveProvider router={router} colorScheme="dark">
+        <OpenDialog title="Hydrated" />
+      </GroveProvider>
+    );
+    const host = document.createElement("div");
+    host.innerHTML = renderToString(app);
+    document.body.append(host);
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    const onRecoverableError = vi.fn();
+
+    let root: Root | undefined;
+    await act(async () => {
+      root = hydrateRoot(host, app, { onRecoverableError });
+      await Promise.resolve();
+    });
+
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(portalContainerOf("Hydrated")).toHaveAttribute(
+      "data-grove-color-scheme",
+      "dark",
+    );
+    act(() => root?.unmount());
+    host.remove();
+    consoleError.mockRestore();
+  });
+
+  it("attaches portaled content to the document before its refs run", () => {
+    const connected: boolean[] = [];
+    render(
+      <GroveProvider router={router} colorScheme="dark">
+        <Dialog open>
+          <DialogContent
+            aria-describedby={undefined}
+            ref={(node) => {
+              if (node) connected.push(node.isConnected);
+            }}
+          >
+            <DialogTitle>Connected</DialogTitle>
+          </DialogContent>
+        </Dialog>
+      </GroveProvider>,
+    );
+
+    expect(connected.length).toBeGreaterThan(0);
+    expect(connected.every(Boolean)).toBe(true);
+  });
+
+  it("replaces the tokens of an earlier color scheme", () => {
+    const { rerender } = render(
+      <GroveProvider
+        router={router}
+        colorScheme="dark"
+        themes={{ dark: { ...darkTheme, "color-custom": "rgb(1 2 3)" } }}
+      >
+        <OpenDialog title="Switching" />
+      </GroveProvider>,
+    );
+    rerender(
+      <GroveProvider router={router} colorScheme="light">
+        <OpenDialog title="Switching" />
+      </GroveProvider>,
+    );
+
+    const container = portalContainerOf("Switching");
+    expect(container).toHaveAttribute("data-grove-color-scheme", "light");
+    expect(container).toHaveAttribute(
+      "data-grove-color-scheme-preference",
+      "light",
+    );
+    expect(container?.style.getPropertyValue("--color-custom")).toBe("");
   });
 });
