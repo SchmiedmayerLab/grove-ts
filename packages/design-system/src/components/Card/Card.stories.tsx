@@ -6,13 +6,13 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Meta, type StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react";
 import { Card } from "./Card";
 
 const meta: Meta<typeof Card> = {
   title: "Components/Card",
   component: Card,
-  args: { children: "Lorem ipsum" },
+  args: { children: <div className="p-5">Lorem ipsum</div> },
 };
 
 export default meta;

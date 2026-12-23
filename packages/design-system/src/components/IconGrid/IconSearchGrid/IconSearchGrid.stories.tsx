@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Meta, type StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { useState } from "react";
 import {
@@ -38,7 +38,7 @@ export const WithPopover: Story = {
     (Story) => {
       const [value, setValue] = useState<IconName>("apple");
       return (
-        <div className="flex-center size-full">
+        <div className="flex size-full items-center justify-center">
           <PopoverRoot>
             <PopoverTrigger className="hover:bg-muted rounded-md p-2 transition">
               <DynamicIcon name={value} className="size-6" />

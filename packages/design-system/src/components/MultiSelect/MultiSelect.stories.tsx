@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Meta } from "@storybook/react";
+import type { Meta } from "@storybook/react";
 import {
   MultiSelect,
   MultiSelectContent,
@@ -19,13 +19,20 @@ import {
 const meta: Meta<typeof MultiSelect> = {
   title: "Components/MultiSelect",
   component: MultiSelect,
+  decorators: [
+    (Story) => (
+      <div className="w-100">
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 export default meta;
 
 export const Default = () => (
   <MultiSelect>
-    <MultiSelectTrigger className="w-full max-w-[400px]">
+    <MultiSelectTrigger className="w-full max-w-100">
       <MultiSelectValue placeholder="Select fruit..." />
     </MultiSelectTrigger>
     <MultiSelectContent>
@@ -42,7 +49,7 @@ export const Default = () => (
 );
 export const CustomSearchAndOverflow = () => (
   <MultiSelect>
-    <MultiSelectTrigger className="w-full max-w-[360px] min-w-[200px]">
+    <MultiSelectTrigger className="w-full max-w-90 min-w-50">
       <MultiSelectValue
         placeholder="Select components..."
         overflowBehavior="cutoff"

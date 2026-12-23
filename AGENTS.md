@@ -14,22 +14,24 @@ Guidance for contributors working in this repository.
 
 ## Repository Map
 
-| Need                                      | Source                                                                                                                          |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Project overview and development commands | [README.md](README.md)                                                                                                          |
-| Shared ESLint and Prettier configuration  | [packages/configurations](packages/configurations)                                                                              |
-| React component library and Storybook     | [packages/design-system](packages/design-system)                                                                                |
-| Firebase Cloud Messaging utilities        | [packages/firebase-cloud-messaging](packages/firebase-cloud-messaging)                                                          |
-| FHIR schemas                              | [packages/fhir](packages/fhir)                                                                                                  |
-| Shared Firebase utilities                 | [packages/firebase-utils](packages/firebase-utils)                                                                              |
-| Contributor attribution                   | [CONTRIBUTORS.md](CONTRIBUTORS.md)                                                                                              |
-| Pull request format                       | [Schmiedmayer Lab pull request template](https://github.com/SchmiedmayerLab/.github/blob/main/.github/pull_request_template.md) |
+| Need                                                    | Source                                                                                                                          |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Project overview and development commands               | [README.md](README.md)                                                                                                          |
+| Shared oxlint, oxfmt, ESLint and Prettier configuration | [packages/configurations](packages/configurations)                                                                              |
+| Internals of the shared configurations                  | [packages/configurations/MAINTAINING.md](packages/configurations/MAINTAINING.md)                                                |
+| React component library and Storybook                   | [packages/design-system](packages/design-system)                                                                                |
+| Firebase Cloud Messaging utilities                      | [packages/firebase-cloud-messaging](packages/firebase-cloud-messaging)                                                          |
+| FHIR schemas                                            | [packages/fhir](packages/fhir)                                                                                                  |
+| Shared Firebase utilities                               | [packages/firebase-utils](packages/firebase-utils)                                                                              |
+| Contributor attribution                                 | [CONTRIBUTORS.md](CONTRIBUTORS.md)                                                                                              |
+| Pull request format                                     | [Schmiedmayer Lab pull request template](https://github.com/SchmiedmayerLab/.github/blob/main/.github/pull_request_template.md) |
 
 ## Working Rules
 
-- Use Node.js 24 and npm 12.
-- Run `npm ci` after changing dependencies and commit the resulting lockfile.
-- Run `npm run validate` before requesting review.
+- Use the Node.js version in `.nvmrc` and pnpm 12.
+- Keep published code compatible with the oldest Node.js version in `engines.node`, and keep `@types/node` on that major.
+- Run `pnpm install` after changing dependencies and commit the resulting `pnpm-lock.yaml`.
+- Run `pnpm run validate` before requesting review.
 - Keep package entry points, published files, engine requirements, repository metadata, and scripts consistent across all publishable workspaces.
 - Treat TypeScript errors, lint errors, test failures, coverage regressions, invalid package contents, and production audit findings as blocking.
 - Add or update tests for behavior changes and bug fixes.

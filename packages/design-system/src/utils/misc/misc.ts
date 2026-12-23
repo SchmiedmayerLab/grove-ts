@@ -7,6 +7,7 @@
 //
 
 import { isNil, isString } from "es-toolkit";
+import { enMessages } from "@/messages/en";
 import { toast } from "../../components/Toaster";
 
 /**
@@ -90,13 +91,24 @@ export type RequiredSome<T, K extends keyof T> = Partial<Omit<T, K>> &
  */
 export type Prettify<T> = { [K in keyof T]: T[K] } & {};
 
+interface CopyToClipboardOptions {
+  /**
+   * Text of the confirmation toast.
+   * @default "Copied to clipboard"
+   */
+  successMessage?: string;
+}
+
 /**
  * Handles copying to clipboard and show confirmation toast.
  */
-export const copyToClipboard = async (value: string) => {
+export const copyToClipboard = async (
+  value: string,
+  { successMessage = enMessages.copyText.copied }: CopyToClipboardOptions = {},
+) => {
   try {
     await navigator.clipboard.writeText(value);
-    toast("Copied to clipboard");
+    toast(successMessage);
   } catch {
     console.info("Copying failed");
   }
@@ -116,7 +128,7 @@ export const upperFirst = (value: string) =>
  * Generates an array with a specified length.
  */
 export const times = <T>(length: number, callback: (index: number) => T) =>
-  new Array(length).fill(undefined).map((_, index) => callback(index));
+  Array.from({ length }, (_, index) => callback(index));
 
 /**
  * Utility to dynamically resolve a strategy pattern.
@@ -266,14 +278,14 @@ export const joinPaths = (...segments: Array<Nil<string | number>>) => {
       const isLastSegment = index === arr.length - 1;
 
       // Remove leading slashes from non-first segments to avoid "//" in the middle.
-      const withoutLeadingSlash =
-        isFirstSegment ? segment : segment.replace(/^\/+/, "");
+      const withoutLeadingSlash = isFirstSegment
+        ? segment
+        : segment.replace(/^\/+/, "");
 
       // Remove trailing slashes from non-last segments to avoid duplicate separators.
-      const withoutTrailingSlash =
-        isLastSegment ? withoutLeadingSlash : (
-          removeTrailingSlashes(withoutLeadingSlash)
-        );
+      const withoutTrailingSlash = isLastSegment
+        ? withoutLeadingSlash
+        : removeTrailingSlashes(withoutLeadingSlash);
 
       return withoutTrailingSlash;
     })

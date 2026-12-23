@@ -8,8 +8,9 @@
 
 import { Info } from "lucide-react";
 import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
-import { type Nil } from "@/utils/misc";
+import type { Nil } from "@/utils/misc";
 import { useNotificationContext } from "./NotificationContext";
 
 type NotificationImageProps = Omit<ComponentProps<"img">, "src"> & {
@@ -34,36 +35,38 @@ type NotificationImageProps = Omit<ComponentProps<"img">, "src"> & {
  * ```
  */
 export const NotificationImage = ({
-  alt = "Notification image",
+  alt,
   src,
   className,
   ...props
 }: NotificationImageProps) => {
+  const t = useGroveTranslations();
   const notification = useNotificationContext();
   return (
     <div
       data-slot="notification-image"
       className={cn(
-        "flex-center shrink-0",
+        "flex items-center justify-center shrink-0",
         notification.isRead && "opacity-70",
       )}
     >
-      {src ?
+      {src ? (
         <img
-          alt={alt}
+          alt={alt ?? t("notification.imageAlt")}
           className={cn("size-10 rounded-lg object-cover", className)}
           src={src}
           {...props}
         />
-      : <div
+      ) : (
+        <div
           className={cn(
-            "flex-center bg-accent size-10 rounded-full",
+            "flex items-center justify-center bg-accent size-10 rounded-full",
             className,
           )}
         >
           <Info className="text-foreground/25" />
         </div>
-      }
+      )}
     </div>
   );
 };

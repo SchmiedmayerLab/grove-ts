@@ -7,7 +7,8 @@
 //
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { type ComponentProps } from "react";
+import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 
 export const statusDotVariance = cva("rounded-full", {
@@ -52,7 +53,7 @@ export const statusDotVariance = cva("rounded-full", {
      */
     appearance: {
       solid: "",
-      glow: "border-(length:--glow-size) border-[color-mix(in_srgb,var(--glow-color)_50%,transparent)] bg-clip-padding shadow-[0_0_calc(var(--glow-size)*3)_color-mix(in_srgb,var(--glow-color)_30%,transparent)]",
+      glow: "border-(length:--glow-size) border-(--glow-color)/50 bg-clip-padding shadow-[0_0_calc(var(--glow-size)*3)_color-mix(in_srgb,var(--glow-color)_30%,transparent)]",
     },
   },
   defaultVariants: {
@@ -127,7 +128,7 @@ export interface StatusDotProps
  * ```tsx
  * // Custom colors
  * <StatusDot status={null} className="bg-blue-500" aria-label="In progress" />
- * <StatusDot status={null} appearance="glow" className="bg-purple-500 [--glow-color:theme(colors.purple.500)]" aria-label="Active" />
+ * <StatusDot status={null} appearance="glow" className="bg-purple-500 [--glow-color:var(--color-purple-500)]" aria-label="Active" />
  * ```
  *
  * @example
@@ -146,20 +147,11 @@ export const StatusDot = ({
   "aria-hidden": ariaHidden = false,
   ...props
 }: StatusDotProps) => {
+  const t = useGroveTranslations();
   const getEffectiveAriaLabel = () => {
     if (ariaHidden) return undefined;
     if (ariaLabel) return ariaLabel;
-    if (!status) return "Status indicator";
-
-    const statusLabels = {
-      default: "Neutral status",
-      primary: "Active status",
-      success: "Success status",
-      warning: "Warning status",
-      destructive: "Error status",
-    } as const;
-
-    return statusLabels[status];
+    return t(`statusDot.${status ?? "none"}`);
   };
 
   return (

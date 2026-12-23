@@ -8,7 +8,8 @@
 
 import { X } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
-import { type ComponentProps } from "react";
+import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { type Size, sizeToMaxWidthRecord } from "@/utils/tailwind";
 
@@ -89,19 +90,22 @@ export const SheetClose = SheetPrimitive.Close;
 export const SheetCloseX = ({
   className,
   ...props
-}: ComponentProps<typeof SheetPrimitive.Close>) => (
-  <SheetPrimitive.Close
-    data-slot="sheet-close"
-    className={cn(
-      "focus-ring absolute top-4 right-4 opacity-70 transition hover:opacity-100 disabled:pointer-events-none",
-      className,
-    )}
-    {...props}
-  >
-    <X className="size-4" />
-    <span className="sr-only">Close</span>
-  </SheetPrimitive.Close>
-);
+}: ComponentProps<typeof SheetPrimitive.Close>) => {
+  const t = useGroveTranslations();
+  return (
+    <SheetPrimitive.Close
+      data-slot="sheet-close"
+      className={cn(
+        "focus-ring absolute top-4 right-4 opacity-70 transition hover:opacity-100 disabled:pointer-events-none",
+        className,
+      )}
+      {...props}
+    >
+      <X className="size-4" />
+      <span className="sr-only">{t("sheet.close")}</span>
+    </SheetPrimitive.Close>
+  );
+};
 
 /**
  * Displays overlay behind the main sheet content. Necessary to achieve sheet's modality.
@@ -160,9 +164,8 @@ export const SheetContentElement = ({
   ...props
 }: SheetContentElementProps) => {
   const isHorizontal = side === "right" || side === "left";
-  const dimensions =
-    isHorizontal ?
-      [
+  const dimensions = isHorizontal
+    ? [
         "inset-y-0 h-full w-[calc(100vw-var(--screenGap))]",
         size && sizeToMaxWidthRecord[size],
       ]

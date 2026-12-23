@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Meta } from "@storybook/react";
+import type { Meta } from "@storybook/react";
 import { Separator } from "./Separator";
 import { SeparatorText as SeparatorTextComponent } from "./SeparatorText";
 
@@ -28,5 +28,13 @@ export const SeparatorText = () => (
     <Separator>
       <SeparatorTextComponent>Something</SeparatorTextComponent>
     </Separator>
+  </div>
+);
+
+export const Vertical = () => (
+  <div className="flex h-8 items-center gap-4">
+    <span>Left</span>
+    <Separator orientation="vertical" />
+    <span>Right</span>
   </div>
 );

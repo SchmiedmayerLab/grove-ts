@@ -6,9 +6,9 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Meta, type StoryObj } from "@storybook/react";
-import { RowDropdownMenu } from "./RowDropdownMenu";
+import type { Meta, StoryObj } from "@storybook/react";
 import { DropdownMenuItem } from "../../DropdownMenu";
+import { RowDropdownMenu } from "./RowDropdownMenu";
 
 const meta: Meta<typeof RowDropdownMenu> = {
   title: "Components/DataTable/RowDropdownMenu",

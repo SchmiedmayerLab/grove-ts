@@ -6,24 +6,9 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { getEslintNodeConfig } from '@schmiedmayerlab/grove-configurations'
+import { getEslintTypeAwareNodeConfig } from "@schmiedmayerlab/grove-configurations/eslint-type-aware";
 
 export default [
-  ...getEslintNodeConfig({ tsconfigRootDir: import.meta.dirname }),
-  {
-    files: ['src/extract/*.ts', 'test/extract*.test.ts'],
-    rules: {
-      // These are canonical FHIR system identifiers, which are `http` URIs by definition rather
-      // than endpoints anything requests.
-      'sonarjs/no-clear-text-protocols': 'off',
-    },
-  },
-  {
-    files: ['scripts/generate-conformance-fixtures.mjs'],
-    rules: {
-      // The generator validates its output against the package's own built schemas, which lint runs
-      // before `build` produces.
-      'import-x/no-unresolved': 'off',
-    },
-  },
-]
+  { ignores: ["vitest.config.ts"] },
+  ...getEslintTypeAwareNodeConfig({ tsconfigRootDir: import.meta.dirname }),
+];

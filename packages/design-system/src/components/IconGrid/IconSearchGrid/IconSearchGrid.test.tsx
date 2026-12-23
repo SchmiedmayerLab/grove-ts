@@ -9,7 +9,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/tests/helpers";
-import { type IconData } from "../IconGrid";
+import type { IconData } from "../IconGrid";
 import { IconSearchGrid } from "./IconSearchGrid";
 
 const mockIcons: IconData[] = [
@@ -26,6 +26,13 @@ describe("IconSearchGrid", () => {
       value: 800,
     });
     Object.defineProperty(HTMLElement.prototype, "offsetWidth", {
+      value: 800,
+    });
+    // The virtualizer measures the scroll viewport with the client dimensions.
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      value: 800,
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
       value: 800,
     });
   });

@@ -7,7 +7,8 @@
 //
 
 import { ClipboardCopy } from "lucide-react";
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { copyToClipboard } from "../../utils/misc";
 
@@ -45,6 +46,7 @@ type CopyTextProps = (StringChildrenProps | ReactNodeChildrenProps) & {
  * ```
  */
 export const CopyText = ({ children, className, value }: CopyTextProps) => {
+  const t = useGroveTranslations();
   let copyValue = value;
   if (copyValue === undefined) {
     if (typeof children !== "string")
@@ -62,9 +64,11 @@ export const CopyText = ({ children, className, value }: CopyTextProps) => {
         className,
       )}
       onClick={async () => {
-        await copyToClipboard(copyValue);
+        await copyToClipboard(copyValue, {
+          successMessage: t("copyText.copied"),
+        });
       }}
-      aria-label={`Copy "${copyValue}" to clipboard`}
+      aria-label={t("copyText.label", { value: copyValue })}
     >
       <span className="truncate">{children}</span>
       <span className="flex">

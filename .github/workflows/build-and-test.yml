@@ -21,7 +21,6 @@ on:
     branches:
       - main
   pull_request:
-    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
   workflow_dispatch:
   workflow_call:
 
@@ -35,179 +34,92 @@ jobs:
   markdown-links:
     name: Markdown Link Check
     uses: SchmiedmayerLab/.github/.github/workflows/markdown-links.yml@v0.5
-  fhir-draft:
-    name: Draft FHIR Stack — Scoped Quality and Structural Conformance
-    if: >-
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.draft &&
-      contains(github.head_ref, 'fhir')
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Checkout Grove TypeScript
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      # The pin lives with the package that reads it, so CI and a local run agree.
-      - name: Read the pinned Grove FHIR commit
-        id: grove-fhir
-        run: >-
-          echo "sha=$(node -p "const p=require('./packages/fhir/grove-fhir.json');p.ref??p.sha")"
-          >> "$GITHUB_OUTPUT"
-
-      - name: Checkout the pinned Grove FHIR commit
-        uses: actions/checkout@v7
-        with:
-          repository: SchmiedmayerLab/grove-fhir
-          ref: ${{ steps.grove-fhir.outputs.sha }}
-          path: .build/grove-fhir
-          persist-credentials: false
-      - name: Set up Node.js 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - name: Set up npm
-        run: npm install --global --ignore-scripts npm@12.0.2
-      - name: Install dependencies
-        run: npm ci
-      - name: Build shared lint configuration
-        run: npm run build --workspace @schmiedmayerlab/grove-configurations
-      - name: Check scoped formatting
-        run: >-
-          npm exec prettier -- --check
-          packages/fhir
-          .github/workflows/build-and-test.yml
-          .github/workflows/fhir-conformance.yml
-      - name: Check generated contracts and strict types
-        run: |
-          npm run check:catalog --workspace @schmiedmayerlab/grove-fhir
-          npm run typecheck --workspace @schmiedmayerlab/grove-fhir
-      - name: Lint and test the FHIR package
-        run: |
-          npm run lint:ci --workspace @schmiedmayerlab/grove-fhir
-          npm test --workspace @schmiedmayerlab/grove-fhir
-      - name: Check browser and deterministic fixtures
-        run: |
-          npm run test:browser --workspace @schmiedmayerlab/grove-fhir
-          npm run check:fixtures --workspace @schmiedmayerlab/grove-fhir
-      - name: Run producer-neutral structural conformance
-        run: >-
-          npm run conformance:structural --workspace @schmiedmayerlab/grove-fhir --
-          --ig "$GITHUB_WORKSPACE/.build/grove-fhir"
   quality:
     name: Build and Quality Checks
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.draft == false ||
-      !contains(github.head_ref, 'fhir')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - name: Set up pnpm, Node.js, and dependencies
+        uses: pnpm/setup@v3
         with:
-          node-version: 24
-          cache: npm
-      - name: Set up npm
-        run: npm install --global --ignore-scripts npm@12.0.2
-      - name: Install dependencies
-        run: npm ci
+          node-version-file: .nvmrc
+          cache: true
+          require-lockfile: true
+      # The FHIR schema generator downloads the HL7 core packages it checks against pinned digests.
+      - name: Cache the FHIR core packages
+        uses: actions/cache@v6
+        with:
+          path: packages/fhir/.fhir-cache
+          key: fhir-packages-${{ hashFiles('packages/fhir/scripts/generate-zod-schemas.mjs') }}
       - name: Check formatting
-        run: npm run format:check
+        run: pnpm run format:check
       - name: Build packages with strict TypeScript checks
-        run: npm run build
+        run: pnpm run build
       - name: Lint packages
-        run: npm run lint:ci
+        run: pnpm run lint:ci
       - name: Analyze dead code, dependencies, exports, and cycles
-        run: npm run analyze
+        run: pnpm run analyze
       - name: Type-check source and tests
-        run: npm run typecheck
+        run: pnpm run typecheck
       - name: Verify package contents
-        run: npm run pack:check
+        run: pnpm run pack:check
       - name: Lint package manifests and TypeScript declarations
-        run: npm run pack:lint
+        run: pnpm run pack:lint
       - name: Audit all dependencies
-        run: npm run audit
-      - name: Verify npm registry signatures
-        run: npm run audit:signatures
-  node-current:
-    name: Node.js 26 Compatibility
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.draft == false ||
-      !contains(github.head_ref, 'fhir')
+        run: pnpm run audit
+      - name: Verify registry signatures
+        run: pnpm run audit:signatures
+  node-minimum:
+    name: Node.js 24 Compatibility
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - name: Set up pnpm, Node.js, and dependencies
+        uses: pnpm/setup@v3
         with:
-          node-version: 26
-          cache: npm
-      - name: Set up npm
-        run: npm install --global --ignore-scripts npm@12.0.2
-      - name: Install dependencies
-        run: npm ci
+          # The oldest Node.js major allowed by `engines.node` in the published packages.
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+      # The FHIR schema generator downloads the HL7 core packages it checks against pinned digests.
+      - name: Cache the FHIR core packages
+        uses: actions/cache@v6
+        with:
+          path: packages/fhir/.fhir-cache
+          key: fhir-packages-${{ hashFiles('packages/fhir/scripts/generate-zod-schemas.mjs') }}
       - name: Build packages
-        run: npm run build
+        run: pnpm run build
       - name: Type-check source and tests
-        run: npm run typecheck
+        run: pnpm run typecheck
       - name: Run tests
-        run: npm test
+        run: pnpm test
   documentation:
     name: Build Pages
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.draft == false ||
-      !contains(github.head_ref, 'fhir')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+      - name: Set up pnpm, Node.js, and dependencies
+        uses: pnpm/setup@v3
         with:
           node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            packages/design-system/docs/package-lock.json
-      - name: Use the repository npm version
-        run: |
-          NPM_VERSION="$(node --input-type=module -e '
-            import { readFileSync } from "node:fs";
-            const { packageManager } = JSON.parse(readFileSync("package.json", "utf8"));
-            const match = /^npm@((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))$/.exec(packageManager ?? "");
-            if (!match) throw new Error("package.json must declare an exact npm packageManager version.");
-            console.log(match[1]);
-          ')"
-          npm install --global --ignore-scripts "npm@$NPM_VERSION"
-      - name: Install dependencies
-        run: npm ci
+          cache: true
+          require-lockfile: true
       - name: Build Pages artifact
-        run: npm run pages:build
+        run: pnpm run pages:build
   tests:
     name: Test and Coverage
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.draft == false ||
-      !contains(github.head_ref, 'fhir')
     uses: SchmiedmayerLab/.github/.github/workflows/npm-test-coverage.yml@v0.5
     with:
       coverage-files: >-
@@ -215,42 +127,8 @@ jobs:
         packages/firebase-cloud-messaging/coverage/lcov.info,
         packages/fhir/coverage/lcov.info,
         packages/firebase-utils/coverage/lcov.info
-      npmVersion: '12.0.2'
     secrets:
       token: ${{ secrets.CODECOV_TOKEN }}
-  tests-exact-head:
-    name: Exact PR Head — Test and Coverage
-    if: >-
-      github.event_name != 'pull_request' ||
-      github.event.pull_request.draft == false ||
-      !contains(github.head_ref, 'fhir')
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Checkout exact source revision
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
-          persist-credentials: false
-      - name: Verify the checked-out PR head
-        if: github.event_name == 'pull_request'
-        env:
-          EXPECTED_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD_SHA"
-      - name: Set up Node.js 24
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - name: Set up npm
-        run: npm install --global --ignore-scripts npm@12.0.2
-      - name: Install dependencies
-        run: npm ci
-      - name: Run every package coverage gate on the exact head
-        run: |
-          npm run build
-          npm run test:release
-          npm run test:coverage
   dependency-review:
     name: Dependency Review
     if: github.event_name == 'pull_request'
@@ -264,84 +142,24 @@ jobs:
         with:
           fail-on-severity: moderate
           fail-on-scopes: runtime, development
-  draft-ci:
-    name: Draft FHIR Stack — Scoped Checks (Not Release Readiness)
-    if: >-
-      always() &&
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.draft &&
-      contains(github.head_ref, 'fhir')
-    needs:
-      - actionlint
-      - dependency-review
-      - fhir-draft
-      - markdown-links
-      - reuse
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check scoped draft jobs
-        env:
-          ACTIONLINT_RESULT: ${{ needs.actionlint.result }}
-          DEPENDENCY_REVIEW_RESULT: ${{ needs.dependency-review.result }}
-          FHIR_DRAFT_RESULT: ${{ needs.fhir-draft.result }}
-          MARKDOWN_LINKS_RESULT: ${{ needs.markdown-links.result }}
-          REUSE_RESULT: ${{ needs.reuse.result }}
-        run: |
-          for result in \
-            "$ACTIONLINT_RESULT" \
-            "$DEPENDENCY_REVIEW_RESULT" \
-            "$FHIR_DRAFT_RESULT" \
-            "$MARKDOWN_LINKS_RESULT" \
-            "$REUSE_RESULT"; do
-            if [[ "$result" != success ]]; then
-              exit 1
-            fi
-          done
   ci:
-    name: CI — Full Release Readiness
-    if: >-
-      always() &&
-      !(github.event_name == 'pull_request' &&
-      github.event.pull_request.draft &&
-      contains(github.head_ref, 'fhir'))
+    name: CI
+    if: always()
     needs:
       - actionlint
       - dependency-review
       - documentation
-      - fhir-draft
       - markdown-links
-      - node-current
+      - node-minimum
       - quality
       - reuse
       - tests
-      - tests-exact-head
     runs-on: ubuntu-latest
     steps:
       - name: Check required jobs
         env:
-          ACTIONLINT_RESULT: ${{ needs.actionlint.result }}
-          DEPENDENCY_REVIEW_RESULT: ${{ needs.dependency-review.result }}
-          DOCUMENTATION_RESULT: ${{ needs.documentation.result }}
-          MARKDOWN_LINKS_RESULT: ${{ needs.markdown-links.result }}
-          NODE_CURRENT_RESULT: ${{ needs.node-current.result }}
-          QUALITY_RESULT: ${{ needs.quality.result }}
-          REUSE_RESULT: ${{ needs.reuse.result }}
-          TESTS_RESULT: ${{ needs.tests.result }}
-          TESTS_EXACT_HEAD_RESULT: ${{ needs.tests-exact-head.result }}
+          RESULTS: ${{ join(needs.*.result, ',') }}
         run: |
-          for result in \
-            "$ACTIONLINT_RESULT" \
-            "$DOCUMENTATION_RESULT" \
-            "$MARKDOWN_LINKS_RESULT" \
-            "$NODE_CURRENT_RESULT" \
-            "$QUALITY_RESULT" \
-            "$REUSE_RESULT" \
-            "$TESTS_RESULT" \
-            "$TESTS_EXACT_HEAD_RESULT"; do
-            if [[ "$result" != success ]]; then
-              exit 1
-            fi
-          done
-          if [[ "${{ github.event_name }}" == pull_request && "$DEPENDENCY_REVIEW_RESULT" != success ]]; then
+          if [[ "$RESULTS" == *failure* || "$RESULTS" == *cancelled* ]]; then
             exit 1
           fi

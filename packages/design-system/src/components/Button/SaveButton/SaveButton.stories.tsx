@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Meta, type StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { SideLabel } from "@/components/SideLabel";
 import { Switch } from "@/components/Switch";
@@ -39,7 +39,7 @@ export const Default: Story = {
         }, 2000);
       };
       return (
-        <div className="flex-center flex-col gap-6">
+        <div className="flex flex-col items-center justify-center gap-6">
           <SideLabel label="Success" reverse className="pr-6">
             <SideLabel label="Error">
               <Switch

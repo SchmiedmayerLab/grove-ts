@@ -19,6 +19,10 @@ import {
   type ComponentProps,
   useCallback,
 } from "react";
+import {
+  type GroveTranslator,
+  useGroveTranslations,
+} from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { reactNodeToText } from "@/utils/react";
 import { Button } from "../Button";
@@ -108,13 +112,17 @@ interface SelectProps extends SelectContextProps {
  * Transform the {@link SelectProps#search|search} prop into a normalized object with default values for
  * placeholder and emptyMessage. Returns null if search is false.
  * @param search - The search prop to normalize
+ * @param t - Translator providing the default texts
  * @returns Normalized search object with placeholder and emptyMessage, or null if search is disabled
  * @internal
  */
-const normalizeSearchProp = (search: SelectProps["search"]) => {
+const normalizeSearchProp = (
+  search: SelectProps["search"],
+  t: GroveTranslator,
+) => {
   const defaultSearchParams = {
-    placeholder: "Search...",
-    emptyMessage: "No results found.",
+    placeholder: t("select.searchPlaceholder"),
+    emptyMessage: t("select.empty"),
   };
 
   if (isUndefined(search)) return null;
@@ -157,6 +165,7 @@ export const useSelectProvider = ({
   formatValue,
   id,
 }: SelectContextProps) => {
+  const t = useGroveTranslations();
   const [open, setOpen] = useState(false);
   const [selectedValue, setSelectedValue] = useState<string | undefined>(
     value ?? defaultValue,
@@ -191,7 +200,7 @@ export const useSelectProvider = ({
     items,
     onItemAdded,
     create: normalizeCreateProp(create),
-    search: normalizeSearchProp(search),
+    search: normalizeSearchProp(search, t),
     disabled,
     formatValue,
     id,
@@ -207,7 +216,7 @@ export const useSelectProvider = ({
  * ```tsx
  * // Basic usage
  * <Select>
- *   <SelectTrigger className="w-full max-w-[400px]">
+ *   <SelectTrigger className="w-full max-w-100">
  *     <SelectValue placeholder="Select fruit..." />
  *   </SelectTrigger>
  *   <SelectContent>
@@ -357,7 +366,7 @@ export const SelectTrigger = ({
         disabled={disabled}
         className={cn(
           "group border-input bg-surface-primary ring-offset-surface placeholder:text-muted-foreground focus-ring flex h-10 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm",
-          "[&>span]:line-clamp-1 [&>span]:text-left",
+          "*:[span]:line-clamp-1 *:[span]:text-left",
           "disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
@@ -494,7 +503,7 @@ export const SelectContent = ({ children, ...props }: SelectContentProps) => {
           </CommandList>
         </Command>
       </div>
-      <PopoverContent className="min-w-[var(--radix-popover-trigger-width)] !p-0">
+      <PopoverContent className="min-w-(--radix-popover-trigger-width) p-0">
         <Command
           {...props}
           filter={(value, searchTerm, keywords) => {
@@ -505,9 +514,11 @@ export const SelectContent = ({ children, ...props }: SelectContentProps) => {
             return defaultFilter(string, searchTerm, keywords);
           }}
         >
-          {search ?
+          {search ? (
             <CommandInput placeholder={search.placeholder} />
-          : <button type="button" autoFocus className="sr-only" />}
+          ) : (
+            <button type="button" autoFocus className="sr-only" />
+          )}
           <CommandList>
             {search && <CommandEmpty>{search.emptyMessage}</CommandEmpty>}
             {children}
@@ -639,6 +650,7 @@ export const SelectCreateItem = ({
   onCreateOption,
   render,
 }: SelectCreateItemProps) => {
+  const t = useGroveTranslations();
   const search = useCommandState((state) => state.search);
   const { selectValue, items, selectedValue, formatValue } = useSelectContext();
 
@@ -660,7 +672,7 @@ export const SelectCreateItem = ({
             onCreateOption?.(search);
           }}
         >
-          {render?.(search) ?? `Create "${search}"`}
+          {render?.(search) ?? t("select.create", { value: search })}
         </SelectItem>
       )}
     </>

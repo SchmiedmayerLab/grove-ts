@@ -8,9 +8,9 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
-import { type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/utils/className";
-import { type AsChildProp } from "@/utils/misc";
+import type { AsChildProp } from "@/utils/misc";
 
 export const cardVariants = {};
 
@@ -51,7 +51,11 @@ export interface CardProps
 export const Card = ({ className, asChild, ...props }: CardProps) => {
   const Comp = asChild ? Slot.Root : "div";
   return (
-    <Comp data-slot="card" className={cardVariance({ className })} {...props} />
+    <Comp
+      data-slot="card"
+      className={cn(cardVariance(), className)}
+      {...props}
+    />
   );
 };
 

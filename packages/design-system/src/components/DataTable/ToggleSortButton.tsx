@@ -6,39 +6,39 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Header } from "@tanstack/react-table";
+import type { Header, RowData } from "@tanstack/react-table";
 import { ArrowDownAZ, ArrowUpZA } from "lucide-react";
-import { type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { Button } from "../Button";
+import type { DataTableFeatures } from "./DataTable.utils";
 
-interface ToggleSortButtonProps<Data> {
+interface ToggleSortButtonProps<Data extends RowData> {
   children?: ReactNode;
-  header: Header<Data, unknown>;
+  header: Header<DataTableFeatures, Data>;
 }
 
 /**
  * Button displayed over sortable column header name.
  * Shows the current sorting direction and allows toggling it.
  */
-export const ToggleSortButton = <Data,>({
+export const ToggleSortButton = <Data extends RowData>({
   children,
   header,
 }: ToggleSortButtonProps<Data>) => {
+  const t = useGroveTranslations();
   const isSorted = header.column.getIsSorted();
 
   const nextSorting = header.column.getNextSortingOrder();
-  let sortingAction = "Disable sorting";
-  if (nextSorting === "asc") sortingAction = "Sort ascending";
-  else if (nextSorting === "desc") sortingAction = "Sort descending";
+  let sortingAction: "disableSorting" | "sortAscending" | "sortDescending" =
+    "disableSorting";
+  if (nextSorting === "asc") sortingAction = "sortAscending";
+  else if (nextSorting === "desc") sortingAction = "sortDescending";
 
-  const label = [
-    sortingAction,
-    "by",
-    typeof children === "string" ? children : null,
-    "column",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const label =
+    typeof children === "string" && children
+      ? t(`dataTable.${sortingAction}By`, { column: children })
+      : t(`dataTable.${sortingAction}`);
 
   let sortingIcon = <span aria-hidden className="size-4" />;
   if (isSorted === "asc") sortingIcon = <ArrowDownAZ className="size-4" />;
@@ -49,7 +49,7 @@ export const ToggleSortButton = <Data,>({
       data-slot="toggle-sort-button"
       size="sm"
       variant="ghost"
-      className="relative -left-2 w-full justify-start! px-2!"
+      className="relative -left-2 w-full justify-start px-2"
       onClick={header.column.getToggleSortingHandler()}
       aria-label={label}
     >

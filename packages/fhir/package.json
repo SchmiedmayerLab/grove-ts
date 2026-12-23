@@ -1,121 +1,78 @@
 {
   "name": "@schmiedmayerlab/grove-fhir",
   "version": "0.0.0",
-  "description": "Strict FHIR R4 contracts and Grove resource builders for TypeScript",
-  "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "sideEffects": false,
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./r4": {
-      "types": "./dist/r4/index.d.ts",
-      "default": "./dist/r4/index.js"
-    },
-    "./mobile": {
-      "types": "./dist/mobile/index.d.ts",
-      "default": "./dist/mobile/index.js"
-    },
-    "./providers": {
-      "types": "./dist/providers/index.d.ts",
-      "default": "./dist/providers/index.js"
-    },
-    "./questionnaire": {
-      "types": "./dist/questionnaire/index.d.ts",
-      "default": "./dist/questionnaire/index.js"
-    },
-    "./zod/r4": {
-      "types": "./dist/zod/r4/index.d.ts",
-      "default": "./dist/zod/r4/index.js"
-    },
-    "./zod/r4b": {
-      "types": "./dist/zod/r4b/index.d.ts",
-      "default": "./dist/zod/r4b/index.js"
-    }
-  },
-  "scripts": {
-    "fetch:grove-fhir": "node scripts/fetch-grove-fhir.mjs",
-    "generate:catalog": "npm run fetch:grove-fhir && node scripts/generate-measurement-catalog.mjs",
-    "check:catalog": "npm run fetch:grove-fhir && node scripts/generate-measurement-catalog.mjs --check",
-    "generate:fixtures": "npm run fetch:grove-fhir && npm run build && node scripts/generate-conformance-fixtures.mjs",
-    "check:fixtures": "npm run fetch:grove-fhir && npm run build && node scripts/generate-conformance-fixtures.mjs --check",
-    "conformance": "npm run fetch:grove-fhir && npm run build && node scripts/validate-conformance.mjs",
-    "conformance:structural": "npm run fetch:grove-fhir && npm run build && node scripts/validate-conformance.mjs --structural-only",
-    "lint": "eslint .",
-    "lint:ci": "eslint --max-warnings 0 .",
-    "lint:fix": "eslint . --fix",
-    "build": "tsc",
-    "watch": "tsc --watch",
-    "clean": "rimraf dist tsconfig.tsbuildinfo",
-    "test": "npm run test:unit && npm run test:package",
-    "test:browser": "npm run build && node scripts/browser-smoke.mjs",
-    "test:coverage": "NODE_OPTIONS=--experimental-vm-modules jest --coverage",
-    "test:package": "npm run build && node scripts/package-smoke.mjs && npm run check:surface",
-    "generate:surface": "npm run build && node scripts/type-surface.mjs",
-    "check:surface": "node scripts/type-surface.mjs --check",
-    "test:unit": "NODE_OPTIONS=--experimental-vm-modules jest",
-    "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
-    "typecheck": "npm run check:catalog && npm run check:zod && tsc --noEmit && tsc -p test/tsconfig.json",
-    "prepublishOnly": "npm run clean && npm run build",
-    "generate:zod": "node scripts/generate-zod-schemas.mjs --release r4 && node scripts/generate-zod-schemas.mjs --release r4b",
-    "check:zod": "node scripts/generate-zod-schemas.mjs --release r4 --check && node scripts/generate-zod-schemas.mjs --release r4b --check"
-  },
+  "description": "FHIR R4 schemas generated from the HL7 StructureDefinitions",
   "keywords": [
-    "grove",
     "fhir",
-    "fhir-r4",
-    "health-data"
+    "grove"
   ],
-  "author": "Schmiedmayer Lab",
+  "homepage": "https://github.com/SchmiedmayerLab/grove-ts#readme",
+  "bugs": {
+    "url": "https://github.com/SchmiedmayerLab/grove-ts/issues"
+  },
   "license": "MIT",
+  "author": "Schmiedmayer Lab",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SchmiedmayerLab/grove-ts.git",
     "directory": "packages/fhir"
   },
-  "bugs": {
-    "url": "https://github.com/SchmiedmayerLab/grove-ts/issues"
-  },
-  "homepage": "https://github.com/SchmiedmayerLab/grove-ts#readme",
-  "publishConfig": {
-    "access": "public"
-  },
   "files": [
     "dist",
-    "catalog",
-    "fixtures/conformance",
-    "fixtures/normalized",
     "README.md",
     "LICENSE"
   ],
-  "dependencies": {
-    "@noble/hashes": "2.3.0",
-    "@types/fhir": "^0.0.44",
-    "uuid": "^14.0.2"
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
   },
-  "peerDependencies": {
-    "zod": "^4.4.3"
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "lint": "oxlint",
+    "lint:types": "eslint .",
+    "lint:ci": "oxlint --deny-warnings && eslint --max-warnings 0 .",
+    "lint:fix": "oxlint --fix && eslint --fix .",
+    "lint:package": "publint --strict --pack pnpm && attw --pack . --profile esm-only",
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "clean": "rimraf dist tsconfig.tsbuildinfo",
+    "test": "vitest run --coverage",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "typecheck": "pnpm run check:zod && tsc --noEmit && tsc -p test/tsconfig.json",
+    "prepublishOnly": "pnpm run clean && pnpm run build",
+    "generate:zod": "node scripts/generate-zod-schemas.mjs --release r4",
+    "check:zod": "node scripts/generate-zod-schemas.mjs --release r4 --check"
+  },
+  "dependencies": {
+    "@types/fhir": "^0.0.44"
   },
   "devDependencies": {
-    "@schmiedmayerlab/grove-configurations": "0.0.0",
-    "@types/jest": "^30.0.0",
-    "@types/node": "^24.10.0",
-    "eslint": "^10.8.0",
-    "eslint-import-resolver-typescript": "^4.4.5",
-    "expect-type": "^1.3.0",
-    "fast-check": "^4.9.0",
-    "jest": "^30.4.2",
-    "playwright": "^1.62.1",
-    "prettier": "^3.6.2",
-    "rimraf": "^6.1.2",
-    "ts-jest": "^29.4.12",
-    "typescript": "^6.0.3",
-    "zod": "^4.4.3"
+    "@schmiedmayerlab/grove-configurations": "workspace:*",
+    "@types/node": "^24.19.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "expect-type": "^1.4.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "rimraf": "^6.1.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "zod": "^4.6.7"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=24.15"
   }
 }

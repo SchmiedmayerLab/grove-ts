@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Meta } from "@storybook/react";
+import type { Meta } from "@storybook/react";
 import { z } from "zod";
 import { Button } from "@/components/Button";
 import { Label as LabelComponent, LabelContainer } from "@/components/Label";
@@ -93,9 +93,9 @@ const CheckEmptyError = ({ checkEmptyError }: CheckEmptyErrorProps) => {
         name="name"
         label="Field with error"
         error={
-          errorVisibility.isOpen ?
-            { message: "Name is a required field", type: "validationError" }
-          : undefined
+          errorVisibility.isOpen
+            ? { message: "Name is a required field", type: "validationError" }
+            : undefined
         }
         checkEmptyError={checkEmptyError}
         render={({ field }) => <Input {...field} />}

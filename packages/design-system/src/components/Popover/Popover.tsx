@@ -8,7 +8,8 @@
 
 import { X } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
-import { type ComponentProps } from "react";
+import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 
 /**
@@ -116,19 +117,22 @@ export const PopoverDescription = ({
 export const PopoverCloseX = ({
   className,
   ...props
-}: ComponentProps<typeof PopoverPrimitive.Close>) => (
-  <PopoverPrimitive.Close
-    data-slot="popover-close"
-    className={cn(
-      "focus-ring text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition hover:opacity-100 disabled:pointer-events-none",
-      className,
-    )}
-    {...props}
-  >
-    <X className="size-4" />
-    <span className="sr-only">Close</span>
-  </PopoverPrimitive.Close>
-);
+}: ComponentProps<typeof PopoverPrimitive.Close>) => {
+  const t = useGroveTranslations();
+  return (
+    <PopoverPrimitive.Close
+      data-slot="popover-close"
+      className={cn(
+        "focus-ring text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition hover:opacity-100 disabled:pointer-events-none",
+        className,
+      )}
+      {...props}
+    >
+      <X className="size-4" />
+      <span className="sr-only">{t("popover.close")}</span>
+    </PopoverPrimitive.Close>
+  );
+};
 
 type PopoverContentProps = ComponentProps<typeof PopoverPrimitive.Content> & {
   /**

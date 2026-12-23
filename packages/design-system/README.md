@@ -29,6 +29,7 @@ As part of the broader Grove ecosystem, this library provides a foundation for b
 - **40+ Production-Ready Components** - Comprehensive library including atoms (Button, Input, Select), molecules (DashboardLayout, ConsentDialog, NotFound, Notifications), and utilities
 - **Modern Tech Stack** - Built on Radix UI, Tailwind CSS, TypeScript, and React 19
 - **Adaptive Theming** - Built-in light and dark themes, automatic system preference support, and customizable design tokens
+- **Translatable** - Built-in English texts that applications can translate or reword through `GroveProvider`
 - **Well-Tested** - High test coverage with Vitest and Testing Library
 - **Feature-Rich** - Integrated form with validation, data fetching patterns, authentication, application shell, error handling, and more
 - **Comprehensive Documentation** - Interactive Storybook with live examples
@@ -43,16 +44,20 @@ As part of the broader Grove ecosystem, this library provides a foundation for b
 - 📖 **[API Reference](https://schmiedmayerlab.github.io/grove-ts/docs/api/GroveProvider)** - Detailed technical documentation and API reference
 - 🏗️ **[Repository](https://github.com/SchmiedmayerLab/grove-ts)** - Browse every Grove TypeScript package
 
+The package also publishes its TypeScript sources with declaration maps, so editors and coding agents can go from a type to its implementation in `node_modules`.
+
 ## Grove Ecosystem
 
 Grove Design System is part of a larger ecosystem of tools and packages:
 
 ### Related Packages
 
-- **[`@schmiedmayerlab/grove-configurations`](../configurations)** - Shared ESLint and Prettier configurations
+- **[`@schmiedmayerlab/grove-configurations`](../configurations)** - Shared oxlint, oxfmt, ESLint and Prettier configurations
 - **[Grove Firebase packages](../firebase-utils)** - Firebase, messaging, and FHIR utilities
 
 ## Getting Started
+
+The package requires Firebase 13.5.0 or later in the 13.x series.
 
 For detailed setup instructions, configuration, and usage examples, see the **[Getting Started guide](https://schmiedmayerlab.github.io/grove-ts/docs/docs/getting-started)**.
 

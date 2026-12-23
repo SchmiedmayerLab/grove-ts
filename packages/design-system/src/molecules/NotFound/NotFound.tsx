@@ -7,9 +7,10 @@
 //
 
 import { RouteOff } from "lucide-react";
-import { type ComponentProps, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/components/Button";
 import { useGroveContext } from "@/GroveProvider";
+import { nodeArgument, useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 
 /**
@@ -21,7 +22,10 @@ export const NotFoundIcon = ({
 }: Omit<ComponentProps<"div">, "children">) => (
   <div
     data-slot="not-found-icon"
-    className={cn("flex-center bg-muted mb-2 size-20 rounded-full", className)}
+    className={cn(
+      "flex items-center justify-center bg-muted mb-2 size-20 rounded-full",
+      className,
+    )}
     {...props}
   >
     <RouteOff className="size-7" />
@@ -37,7 +41,10 @@ export const NotFoundContainer = ({
 }: ComponentProps<"div">) => (
   <div
     data-slot="not-found"
-    className={cn("flex-center grow flex-col gap-1", className)}
+    className={cn(
+      "flex items-center justify-center grow flex-col gap-1",
+      className,
+    )}
     {...props}
   />
 );
@@ -122,18 +129,24 @@ export const NotFound = ({
   entityName,
   className,
 }: NotFoundProps) => {
+  const t = useGroveTranslations();
+  const pageName = nodeArgument(backPage.name);
   const {
     router: { Link },
   } = useGroveContext();
   return (
     <NotFoundContainer className={className}>
       <NotFoundIcon />
-      <NotFoundTitle>This {entityName} doesn&apos;t exist</NotFoundTitle>
+      <NotFoundTitle>
+        {t.rich("notFound.title", { entityName: nodeArgument(entityName) })}
+      </NotFoundTitle>
       <NotFoundParagraph>
-        Please check your URL or return to {backPage.name}
+        {t.rich("notFound.description", { pageName })}
       </NotFoundParagraph>
       <NotFoundAction>
-        <Link href={backPage.href}>Go to {backPage.name}</Link>
+        <Link href={backPage.href}>
+          {t.rich("notFound.action", { pageName })}
+        </Link>
       </NotFoundAction>
     </NotFoundContainer>
   );

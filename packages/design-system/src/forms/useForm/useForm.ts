@@ -10,11 +10,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback } from "react";
 import {
   type DeepRequired,
+  type GlobalError,
   type FieldErrorsImpl,
   useForm as useFormHook,
   type UseFormProps,
+  type UseFormReturn,
+  type UseFormSetError,
 } from "react-hook-form";
-import { type z } from "zod";
+import type { z } from "zod";
+import { useGroveTranslations } from "@/messages/messages";
 import { parseUnknownError } from "@/utils/query";
 
 type FieldValues = Record<string, unknown>;
@@ -36,6 +40,22 @@ class ValidationError<
     this.fieldErrors = fieldErrors;
   }
 }
+
+// The return type is spelled out, because react-hook-form exports a FormState component under the name of its FormState type.
+// An inferred return type would need that type, and the declaration build cannot name it.
+type UseFormResult<
+  Input extends FieldValues,
+  Context,
+  Output extends FieldValues,
+> = UseFormReturn<Input, Context, Output> & {
+  submitAsync: () => Promise<Output>;
+  formError: (Record<string, GlobalError> & GlobalError) | undefined;
+  setFormError: (
+    error: unknown,
+    options?: Parameters<UseFormSetError<Input>>[2],
+  ) => void;
+  isSubmitDisabled: boolean;
+};
 
 /**
  * Enhanced version of [react-hook-form's useForm](https://react-hook-form.com/docs/useform).
@@ -66,7 +86,8 @@ export const useForm = <
   ...props
 }: UseFormProps<Input, Context, Output> & {
   formSchema: z.ZodType<Output, Input>;
-}) => {
+}): UseFormResult<Input, Context, Output> => {
+  const t = useGroveTranslations();
   const form = useFormHook<Input, Context, Output>({
     resolver: zodResolver<Input, Context, Output>(formSchema),
     ...props,
@@ -103,16 +124,17 @@ export const useForm = <
   const setFormError = useCallback(
     (error: unknown, options?: Parameters<typeof setError>[2]) => {
       const errorValue = {
-        message: parseUnknownError(error),
+        message: parseUnknownError(error, t("form.unknownError")),
       };
       setError("root", errorValue, options);
     },
-    [setError],
+    [setError, t],
   );
 
   /**
    * Wraps react-hook-form's handleSubmit to automatically set form errors for caught exceptions.
    * This adds error handling without requiring try/catch blocks in form handlers.
+   * The returned function resolves to the handler's result, or to `undefined` when validation or the handler fails.
    */
   const handleSubmit: (typeof form)["handleSubmit"] = (
     successHandler,
@@ -120,9 +142,10 @@ export const useForm = <
   ) =>
     form.handleSubmit(async (...args) => {
       try {
-        await successHandler(...args);
+        return await successHandler(...args);
       } catch (error) {
         setFormError(error);
+        return undefined;
       }
     }, negativeHandler);
 

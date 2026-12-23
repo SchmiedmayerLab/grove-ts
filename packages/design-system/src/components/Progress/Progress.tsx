@@ -8,7 +8,7 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { Progress as ProgressPrimitive } from "radix-ui";
-import { type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/utils/className";
 import { strategy } from "@/utils/misc";
 
@@ -56,7 +56,7 @@ export const Progress = ({
     <ProgressPrimitive.Root
       data-slot="progress"
       data-color={color}
-      className={progressVariance({ color, className })}
+      className={cn(progressVariance({ color }), className)}
       value={value}
       max={max}
       {...props}

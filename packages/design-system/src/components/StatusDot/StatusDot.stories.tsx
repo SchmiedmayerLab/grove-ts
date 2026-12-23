@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Meta, type StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react";
 import { StatusDot } from "./StatusDot";
 
 const meta: Meta<typeof StatusDot> = {
@@ -70,7 +70,7 @@ export const CustomColor: Story = {
   args: {
     status: null,
     appearance: "glow",
-    className: "bg-blue-500 [--glow-color:theme(colors.blue.500)]",
+    className: "bg-blue-500 [--glow-color:var(--color-blue-500)]",
     "aria-label": "In progress",
   },
 };

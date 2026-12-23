@@ -29,15 +29,15 @@ Create `postcss.config.mjs` file:
 ```js
 export default {
   plugins: {
-    '@tailwindcss/postcss': {},
+    "@tailwindcss/postcss": {},
   },
-}
+};
 ```
 
 Create `globals.css` file:
 
 ```css
-@import 'tailwindcss';
+@import "tailwindcss";
 ```
 
 Ensure your `globals.css` is imported in your application. You can import it in the root file and add it to your `head` tag.
@@ -48,9 +48,9 @@ In the file where you're importing tailwindcss (`globals.css` from the previous 
 
 ```css
 /* This file automatically imports Tailwind CSS, Grove CSS variables and custom utilities. */
-@import '@schmiedmayerlab/grove-design-system/tailwind.css';
+@import "@schmiedmayerlab/grove-design-system/tailwind.css";
 /* This file applies global base styles, like background color, selection colors or cursor pointers. Separated from main file in case you want to opt-out from it.  */
-@import '@schmiedmayerlab/grove-design-system/base.css';
+@import "@schmiedmayerlab/grove-design-system/base.css";
 /* ⚠️ Important! 
  * This file is required for Tailwind to generate CSS for Grove components.
  * Ensure that this path points to the correct `node_modules` location.
@@ -70,7 +70,7 @@ It allows configuring:
 
 - router objects
 - theme
-- localization messages
+- messages displayed by Grove components
 
 Wrap your entire application with the `GroveProvider`.
 
@@ -80,42 +80,42 @@ Wrap your entire application with the `GroveProvider`.
 import {
   GroveProvider,
   GroveContextRouter,
-} from '@schmiedmayerlab/grove-design-system'
-import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
+} from "@schmiedmayerlab/grove-design-system";
+import { createRootRoute, Link, Outlet } from "@tanstack/react-router";
 
 const routerProps: GroveContextRouter = {
   Link: ({ href, ...props }) => <Link to={href} {...props} />,
-}
+};
 
 const Root = () => (
   <GroveProvider router={routerProps}>
     <Outlet />
   </GroveProvider>
-)
+);
 
 export const Route = createRootRoute({
   component: Root,
-})
+});
 ```
 
 #### With Next.js
 
 ```tsx
-'use client'
-import Link from 'next/link'
+"use client";
 import {
   GroveProvider,
   GroveContextRouter,
-} from '@schmiedmayerlab/grove-design-system'
+} from "@schmiedmayerlab/grove-design-system";
+import Link from "next/link";
 
 const routerProps: GroveContextRouter = {
-  Link: ({ href, ...props }) => <Link href={href ?? '#'} {...props} />,
-}
+  Link: ({ href, ...props }) => <Link href={href ?? "#"} {...props} />,
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
     <html lang="en">
@@ -123,7 +123,7 @@ export default function RootLayout({
         <GroveProvider router={routerProps}>{children}</GroveProvider>
       </body>
     </html>
-  )
+  );
 }
 ```
 
@@ -161,6 +161,40 @@ const customDarkTheme = {
 </GroveProvider>
 ```
 
+Every token is also a CSS variable named after its key, such as `--color-primary`.
+`tailwind.css` defines the light values on `:root`, and `GroveProvider` overrides them for its children when `colorScheme` or `themes` is set, so `var(--color-primary)` works in custom CSS and arbitrary values.
+
+### Translations
+
+Grove components display English texts by default, such as the accessible name of a dialog's close button.
+Pass `locale` and `messages` to `GroveProvider` to translate or reword them:
+
+```tsx
+import {
+  GroveProvider,
+  type PartialGroveMessages,
+} from "@schmiedmayerlab/grove-design-system";
+
+const messages: PartialGroveMessages = {
+  dialog: { close: "Schließen" },
+  dataTable: { searchEntity: "{entityName} suchen..." },
+};
+
+<GroveProvider router={routerProps} locale="de" messages={messages}>
+  {children}
+</GroveProvider>;
+```
+
+- Messages that are not provided are displayed in English.
+- `enMessages` contains every message with its arguments, and typing a translation as `GroveMessages` reports missing messages.
+- Messages use the [ICU message syntax](https://next-intl.dev/docs/usage/translations#icu-messages), so translations can use plural forms.
+- Props such as `placeholder` or `title` take precedence over messages.
+- Grove messages are independent of the application's own translations, so any localization library can be used next to them.
+
+`Calendar` and `DatePicker` take month names, date formats, and navigation labels from their `locale` prop, which accepts the locales of `react-day-picker/locale`.
+
+Functions that are not components, such as `copyToClipboard`, `notImplementedToast`, `parseUnknownError`, and `formatDateRange`, accept their texts as arguments.
+
 ## Basic Usage
 
 ## Importing
@@ -170,7 +204,7 @@ const customDarkTheme = {
 You can import everything from the root of the package:
 
 ```tsx
-import { Button, Input, Card } from '@schmiedmayerlab/grove-design-system'
+import { Button, Input, Card } from "@schmiedmayerlab/grove-design-system";
 ```
 
 This approach guarantees simplicity.
@@ -180,9 +214,9 @@ This approach guarantees simplicity.
 You can also import specific modules:
 
 ```tsx
-import { Button } from '@schmiedmayerlab/grove-design-system/components/Button'
-import { Input } from '@schmiedmayerlab/grove-design-system/components/Input'
-import { Card } from '@schmiedmayerlab/grove-design-system/components/Card'
+import { Button } from "@schmiedmayerlab/grove-design-system/components/Button";
+import { Card } from "@schmiedmayerlab/grove-design-system/components/Card";
+import { Input } from "@schmiedmayerlab/grove-design-system/components/Input";
 ```
 
 This approach might reduce bundle size, but it's more verbose. In Next.JS it might be necessary to import components individually if you want to use them on the server-side. Root includes all components, as well as those clients-only.
@@ -200,10 +234,10 @@ import {
   Badge,
   Tooltip,
   Button,
-} from '@schmiedmayerlab/grove-design-system'
+} from "@schmiedmayerlab/grove-design-system";
 
 const App = () => (
-  <main className="flex-center h-screen w-screen">
+  <main className="flex h-screen w-screen items-center justify-center">
     <Card className="min-w-lg">
       <CardHeader>
         <CardTitle>Notifications</CardTitle>
@@ -236,7 +270,7 @@ const App = () => (
       </footer>
     </Card>
   </main>
-)
+);
 ```
 
 ### Form Handling
@@ -251,45 +285,45 @@ import {
   Input,
   FormError,
   sleep,
-} from '@schmiedmayerlab/grove-design-system'
-import { z } from 'zod'
+} from "@schmiedmayerlab/grove-design-system";
+import { z } from "zod";
 
 const formSchema = z.object({
-  email: z.email('Invalid email address'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
-})
+  email: z.email("Invalid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+});
 
 // Emulated login call to backend
 const login = async ({
   email,
   password,
 }: {
-  email: string
-  password: string
+  email: string;
+  password: string;
 }) => {
-  await sleep(1000)
+  await sleep(1000);
   if (Math.random() > 0.5) {
     // automatically surfaced through `form.formError`
-    throw new Error('Invalid credentials')
+    throw new Error("Invalid credentials");
   } else {
     // login successful
   }
-}
+};
 
 const LoginForm = () => {
   const form = useForm({
     formSchema,
     defaultValues: {
-      email: '',
-      password: '',
+      email: "",
+      password: "",
     },
-  })
+  });
 
   const onSubmit = form.handleSubmit(async (form) => {
-    await login(form)
+    await login(form);
     // proceed with a success path
-    alert('Login worked, redirect...')
-  })
+    alert("Login worked, redirect...");
+  });
 
   return (
     <form onSubmit={onSubmit}>
@@ -314,16 +348,16 @@ const LoginForm = () => {
         Login
       </Button>
     </form>
-  )
-}
+  );
+};
 
 const App = () => (
-  <main className="flex-center h-screen">
+  <main className="flex h-screen items-center justify-center">
     <div className="w-lg">
       <LoginForm />
     </div>
   </main>
-)
+);
 ```
 
 ### Using Molecules
@@ -331,21 +365,21 @@ const App = () => (
 Molecules are higher-level components that provide complex, yet common UI patterns:
 
 ```tsx
-import { DashboardLayout } from '@schmiedmayerlab/grove-design-system/molecules/DashboardLayout'
-import { Notifications } from '@schmiedmayerlab/grove-design-system/molecules/Notifications'
+import { DashboardLayout } from "@schmiedmayerlab/grove-design-system/molecules/DashboardLayout";
+import { Notifications } from "@schmiedmayerlab/grove-design-system/molecules/Notifications";
 
 function Dashboard() {
   return (
     <DashboardLayout
       navigation={[
-        { label: 'Home', href: '/' },
-        { label: 'Settings', href: '/settings' },
+        { label: "Home", href: "/" },
+        { label: "Settings", href: "/settings" },
       ]}
     >
       <Notifications />
       <h1>Dashboard Content</h1>
     </DashboardLayout>
-  )
+  );
 }
 ```
 
@@ -358,19 +392,19 @@ import {
   cn,
   formatDate,
   useOpenState,
-} from '@schmiedmayerlab/grove-design-system'
+} from "@schmiedmayerlab/grove-design-system";
 
 const MyComponent = () => {
-  const dialog = useOpenState()
+  const dialog = useOpenState();
 
   return (
-    <div className={cn('p-4', dialog.isOpen && 'bg-destructive')}>
+    <div className={cn("p-4", dialog.isOpen && "bg-destructive")}>
       <p>Date: {formatDate(new Date())}</p>
       <button onClick={dialog.open}>Open Dialog</button>
       {dialog.isOpen && <div>Dialog</div>}
     </div>
-  )
-}
+  );
+};
 ```
 
 ## Next Steps

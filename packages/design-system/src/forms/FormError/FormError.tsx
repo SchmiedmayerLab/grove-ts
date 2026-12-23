@@ -7,8 +7,8 @@
 //
 
 import { isString } from "es-toolkit";
-import { type ReactNode } from "react";
-import { type GlobalError } from "react-hook-form";
+import type { ReactNode } from "react";
+import type { GlobalError } from "react-hook-form";
 import { ErrorState, type ErrorStateProps } from "@/components/ErrorState";
 import { StateContainer } from "@/components/StateContainer";
 import { cn } from "@/utils/className";
@@ -33,17 +33,15 @@ export const FormError = ({
   prefix,
   ...props
 }: FormErrorProps) =>
-  formError ?
+  formError ? (
     <StateContainer padding={false} className={cn("pb-5", className)}>
       <ErrorState {...props}>
         {prefix}
-        {(
-          isObject(formError) &&
-          "message" in formError &&
-          isString(formError.message)
-        ) ?
-          formError.message
-        : (formError as ReactNode)}
+        {isObject(formError) &&
+        "message" in formError &&
+        isString(formError.message)
+          ? formError.message
+          : (formError as ReactNode)}
       </ErrorState>
     </StateContainer>
-  : null;
+  ) : null;

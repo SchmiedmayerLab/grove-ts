@@ -24,6 +24,7 @@ const entries: Array<readonly [string, string]> = [
   ["index", "src/index.ts"],
   ["GroveProvider", "src/GroveProvider.tsx"],
   ["forms", "src/forms/index.tsx"],
+  ["messages", "src/messages/index.ts"],
   ...fs
     .readdirSync(path.resolve(import.meta.dirname, `src/components`))
     .map((name): readonly [string, string] => [
@@ -72,8 +73,10 @@ export default defineConfig({
         "src/tests/**",
         "**/*.stories.{ts,tsx}",
         "**/*.test.{ts,tsx}",
+        "**/*.mocks.{ts,tsx}",
         "testSetup.ts",
         "vite.config.ts",
+        "oxlint.config.ts",
       ],
       insertTypesEntry: true,
     }),
@@ -112,7 +115,7 @@ export default defineConfig({
         return `${name}.${format}`;
       },
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: (source) =>
         [...externalPackages].some(
           (packageName) =>

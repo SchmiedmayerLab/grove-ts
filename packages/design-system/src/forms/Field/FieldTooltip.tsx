@@ -8,7 +8,8 @@
 
 import { InfoButton } from "@/components/InfoButton";
 import { Tooltip, type TooltipProps } from "@/components/Tooltip";
-import { type FieldProps } from "@/forms";
+import type { FieldProps } from "@/forms";
+import { useGroveTranslations } from "@/messages/messages";
 import { ensureString } from "@/utils/misc";
 
 interface FieldTooltipProps extends TooltipProps, Pick<FieldProps, "label"> {
@@ -18,16 +19,15 @@ interface FieldTooltipProps extends TooltipProps, Pick<FieldProps, "label"> {
 /**
  * Info tooltip to be used within Field context.
  */
-export const FieldTooltip = ({ label, id, ...props }: FieldTooltipProps) => (
-  <Tooltip {...props}>
-    <InfoButton
-      aria-label={[
-        "More information about the",
-        ensureString(label) ?? id,
-        "field",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    />
-  </Tooltip>
-);
+export const FieldTooltip = ({ label, id, ...props }: FieldTooltipProps) => {
+  const t = useGroveTranslations();
+  return (
+    <Tooltip {...props}>
+      <InfoButton
+        aria-label={t("field.moreInformation", {
+          label: ensureString(label) ?? id,
+        })}
+      />
+    </Tooltip>
+  );
+};

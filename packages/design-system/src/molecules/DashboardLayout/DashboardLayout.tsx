@@ -8,6 +8,7 @@
 
 import { Menu } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import {
   DashboardContext,
   type DashboardContextValue,
@@ -73,6 +74,7 @@ export const DashboardLayout = ({
   mobile,
   shrinkable = true,
 }: DashboardLayoutProps) => {
+  const t = useGroveTranslations();
   const menu = useOpenState();
   const contextValue = useMemo(() => ({ shrinkable }), [shrinkable]);
 
@@ -81,15 +83,15 @@ export const DashboardLayout = ({
       <div
         data-slot="dashboard-layout"
         className={cn(
-          "text-foreground [--headerHeight:72px] **:[box-sizing:border-box] lg:[--headerHeight:86px]",
-          shrinkable ?
-            "[--asideWidth:86px] xl:[--asideWidth:240px]"
-          : "[--asideWidth:240px]",
+          "text-foreground [--headerHeight:4.5rem] **:[box-sizing:border-box] lg:[--headerHeight:5.375rem]",
+          shrinkable
+            ? "[--asideWidth:5.375rem] xl:[--asideWidth:15rem]"
+            : "[--asideWidth:15rem]",
         )}
       >
         <header
           className={cn(
-            "border-b-border-layout flex h-(--headerHeight) items-center gap-4 border-x-0 border-t-0 border-b border-solid px-4 py-1 lg:ml-(--asideWidth) xl:px-8",
+            "flex h-(--headerHeight) items-center gap-4 border-x-0 border-t-0 border-b border-solid px-4 py-1 lg:ml-(--asideWidth) xl:px-8",
             !title && !actions && "lg:hidden",
           )}
         >
@@ -98,7 +100,11 @@ export const DashboardLayout = ({
             {actions}
             <Button
               onClick={menu.toggle}
-              aria-label={`${menu.isOpen ? "Close" : "Open"} menu`}
+              aria-label={
+                menu.isOpen
+                  ? t("dashboardLayout.closeMenu")
+                  : t("dashboardLayout.openMenu")
+              }
               className="ml-4 lg:hidden"
             >
               <Menu />
@@ -107,7 +113,7 @@ export const DashboardLayout = ({
         </header>
         <aside
           className={cn(
-            "border-r-border-layout bg-surface fixed top-0 left-0 hidden h-screen w-(--asideWidth) flex-col items-center border-y-0 border-r border-l-0 border-solid py-4 lg:flex",
+            "bg-surface fixed top-0 left-0 hidden h-screen w-(--asideWidth) flex-col items-center border-y-0 border-r border-l-0 border-solid py-4 lg:flex",
             shrinkable ? "xl:px-3" : "lg:px-3",
           )}
         >
@@ -116,16 +122,14 @@ export const DashboardLayout = ({
         <nav
           className={cn(
             "bg-surface fixed top-[calc(var(--headerHeight)+1px)] right-0 left-0 flex h-[calc(100vh-var(--headerHeight)-1px)] w-screen flex-col overflow-y-auto transition duration-300 lg:hidden",
-            menu.isOpen ? "z-10 translate-x-0" : (
-              "pointer-events-none -translate-x-24 opacity-0"
-            ),
+            menu.isOpen
+              ? "z-10 translate-x-0"
+              : "pointer-events-none -translate-x-24 opacity-0",
           )}
           hidden={!menu.isOpen}
           data-testid="mobileMenu"
         >
-          {actions ?
-            <div className="p-4">{actions}</div>
-          : null}
+          {actions ? <div className="p-4">{actions}</div> : null}
           {mobile}
         </nav>
         <div className="flex min-h-[calc(100vh-var(--headerHeight))] flex-col px-4 pt-6 pb-12 md:px-12 md:pt-10 md:pb-16 lg:ml-(--asideWidth)">

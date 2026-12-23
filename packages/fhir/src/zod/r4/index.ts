@@ -6,4 +6,5 @@
 // SPDX-License-Identifier: MIT
 //
 
-export * from './schemas.generated.js'
+export * from "./schemas.generated.js";
+export * from "./value-sets.generated.js";

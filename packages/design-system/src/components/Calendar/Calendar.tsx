@@ -20,9 +20,11 @@ import { buttonVariance } from "@/components/Button";
 import { cn } from "@/utils/className";
 
 const CalendarChevron = ({ orientation, ...props }: ChevronProps) =>
-  orientation === "left" ?
+  orientation === "left" ? (
     <ChevronLeft {...props} className="size-4" />
-  : <ChevronRight {...props} className="size-4" />;
+  ) : (
+    <ChevronRight {...props} className="size-4" />
+  );
 
 /**
  * Internal time picker component for the Calendar.
@@ -38,7 +40,7 @@ const TimePicker = ({
 }: Pick<PropsSingle | PropsSingleRequired, "selected" | "onSelect">) => {
   const value = isDate(selected) ? selected : undefined;
   return (
-    <div className="flex-center pb-3">
+    <div className="flex items-center justify-center pb-3">
       <input
         type="time"
         data-testid="dateInput"
@@ -131,7 +133,7 @@ export const Calendar = (props: CalendarProps) => {
 
   const navButton = cn(
     buttonVariance({ variant: "outline" }),
-    "size-7! p-0! opacity-50 hover:opacity-100 z-4",
+    "size-7 p-0 opacity-50 hover:opacity-100 z-4",
   );
 
   return (
@@ -147,7 +149,7 @@ export const Calendar = (props: CalendarProps) => {
           months: "relative flex flex-col space-y-4",
           month: "space-y-4",
           dropdown: "focus-ring rounded-sm",
-          month_caption: "flex-center pt-1 relative",
+          month_caption: "flex items-center justify-center pt-1 relative",
           caption_label: "text-sm font-medium",
           dropdowns: "hide-all-hidden flex gap-2 text-sm items-center",
           nav: "space-x-1 flex items-center justify-between absolute top-0 left-0 w-full",
@@ -162,11 +164,12 @@ export const Calendar = (props: CalendarProps) => {
           range_middle: "rounded-none!",
           day: cn(
             buttonVariance({ variant: "ghost" }),
-            "size-9! p-0! text-sm",
+            "size-9 p-0 text-sm",
             "data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover:bg-primary/80",
           ),
           day_button: "size-full",
-          today: "border",
+          today:
+            "relative after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-current",
           outside: "text-muted-foreground opacity-50",
           disabled: "text-muted-foreground opacity-50",
           hidden: "invisible",

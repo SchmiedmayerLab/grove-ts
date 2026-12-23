@@ -12,9 +12,10 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { Tooltip } from "radix-ui";
 import { memo, useMemo, useState } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { times, upperFirst } from "@/utils/misc";
 import { EmptyState } from "../EmptyState";
-import { type iconsData } from "../IconPicker/iconsData";
+import type { iconsData } from "../IconPicker/iconsData";
 import { ScrollArea } from "../ScrollArea";
 import { Skeleton } from "../Skeleton";
 import {
@@ -37,6 +38,7 @@ const IconGridSkeleton = ({
   visibleRows,
   rowHeight,
 }: IconGridSkeletonProps) => {
+  const t = useGroveTranslations();
   return (
     <div
       data-slot="icon-grid-skeleton"
@@ -45,14 +47,14 @@ const IconGridSkeleton = ({
       style={{
         gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
       }}
-      aria-label="Loading icons..."
+      aria-label={t("iconGrid.loading")}
       aria-live="polite"
       role="status"
     >
       {times(columns * visibleRows, (index) => (
         <div
           key={index}
-          className="flex-center size-full"
+          className="flex size-full items-center justify-center"
           style={{ height: rowHeight }}
         >
           <Skeleton className="size-2/3 rounded-sm" />
@@ -72,7 +74,7 @@ const IconRenderer = memo(({ name, showTooltip }: IconRendererProps) => {
   return (
     <div
       data-testid={`icon-renderer-${name}`}
-      className="flex-center relative size-full"
+      className="relative flex size-full items-center justify-center"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -83,7 +85,7 @@ const IconRenderer = memo(({ name, showTooltip }: IconRendererProps) => {
           <TooltipTrigger asChild>
             <div
               data-testid={`icon-tooltip-trigger-${name}`}
-              className="flex-center absolute inset-0"
+              className="absolute inset-0 flex items-center justify-center"
               onMouseLeave={() => setIsHovered(false)}
             />
           </TooltipTrigger>
@@ -261,6 +263,7 @@ export const IconGrid = ({
   rowHeight = 32,
   showTooltip = true,
 }: IconGridProps) => {
+  const t = useGroveTranslations();
   const [scrollViewRef, setScrollViewRef] = useState<HTMLDivElement | null>(
     null,
   );
@@ -315,8 +318,8 @@ export const IconGrid = ({
   if (filteredIcons.length === 0) {
     return (
       <EmptyState
-        entityName="icon"
-        className="flex-center"
+        entityName={t("iconGrid.entityName")}
+        className="flex items-center justify-center"
         style={{ height: rowHeight * visibleRows }}
       />
     );

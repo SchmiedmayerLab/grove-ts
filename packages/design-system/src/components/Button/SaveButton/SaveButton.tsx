@@ -7,7 +7,8 @@
 //
 
 import { Check, CircleAlert } from "lucide-react";
-import { type ComponentProps, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { useTimedFlag } from "@/utils/useTimedFlag";
 import { Button } from "../Button";
@@ -75,16 +76,17 @@ export const SaveButton = ({
   errorTimeout = 5000,
   ...props
 }: SaveButtonProps) => {
+  const t = useGroveTranslations();
   const localIsSuccess = useTimedFlag(isSuccess, successTimeout);
   const localIsError = useTimedFlag(isError, errorTimeout);
   let variant: "default" | "destructive" | "success" = "default";
-  let content: ReactNode = "Save";
+  let content: ReactNode = t("saveButton.save");
 
   if (localIsSuccess) {
     variant = "success";
     content = (
       <div className="flex items-center gap-2">
-        <span>Saved</span>
+        <span>{t("saveButton.saved")}</span>
         <Check className="size-4" strokeWidth={3} />
       </div>
     );
@@ -93,7 +95,7 @@ export const SaveButton = ({
     content = (
       <div className="flex w-full items-center gap-2">
         <CircleAlert className="size-4" />
-        Error
+        {t("saveButton.error")}
       </div>
     );
   }

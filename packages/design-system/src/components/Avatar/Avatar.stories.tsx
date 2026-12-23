@@ -6,7 +6,9 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Meta, type StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react";
+import logo from "@/tests/assets/logo.svg";
+import portrait from "@/tests/assets/portrait.svg";
 import { Avatar, avatarVariants } from "./Avatar";
 
 const meta: Meta<typeof Avatar> = {
@@ -27,11 +29,20 @@ type Story = StoryObj<typeof Avatar>;
 
 export const Default: Story = {
   args: {
-    src: "https://cdn.icon-icons.com/icons2/2643/PNG/512/avatar_female_woman_person_people_white_tone_icon_159360.png",
+    src: portrait,
   },
 };
 
 export const UserInitials: Story = {};
+
+/**
+ * Falls back to the initials when the image fails to load.
+ */
+export const BrokenImage: Story = {
+  args: {
+    src: "https://example.invalid/avatar.png",
+  },
+};
 
 export const CustomFallback: Story = {
   args: {
@@ -45,7 +56,7 @@ export const LG: Story = { args: { size: "lg" } };
 
 export const Contain: Story = {
   args: {
-    src: "https://github.com/SchmiedmayerLab/_jcr_content/local-header/_jcr_content/custom-logo.img.full.high.png",
+    src: logo,
     objectFit: "contain",
   },
 };

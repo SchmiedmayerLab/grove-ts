@@ -6,7 +6,8 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type ComponentProps } from "react";
+import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 
 export interface RangeCounterProps extends Omit<ComponentProps<"p">, "start"> {
@@ -34,12 +35,19 @@ export const RangeCounter = ({
   start,
   className,
   ...props
-}: RangeCounterProps) => (
-  <p
-    data-slot="range-counter"
-    className={cn("text-muted-foreground text-sm font-medium", className)}
-    {...props}
-  >
-    {start}-{end} of {all}
-  </p>
-);
+}: RangeCounterProps) => {
+  const t = useGroveTranslations();
+  return (
+    <p
+      data-slot="range-counter"
+      className={cn("text-muted-foreground text-sm font-medium", className)}
+      {...props}
+    >
+      {t("rangeCounter.range", {
+        start: String(start),
+        end: String(end),
+        all: String(all),
+      })}
+    </p>
+  );
+};

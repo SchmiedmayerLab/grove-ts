@@ -7,17 +7,22 @@
 //
 
 import { FirebaseError } from "firebase/app";
-import { type Auth, type signInWithEmailAndPassword } from "firebase/auth";
-import { useTranslations } from "next-intl";
+import type { Auth, signInWithEmailAndPassword } from "firebase/auth";
+import { useMemo } from "react";
 import { z } from "zod";
 import { Button, type ButtonProps } from "@/components/Button";
 import { Input } from "@/components/Input";
 import { Field, useForm, FormError } from "@/forms";
+import {
+  type GroveTranslator,
+  useGroveTranslations,
+} from "@/messages/messages";
 
-const formSchema = z.object({
-  email: z.string().min(1, "Email is required"),
-  password: z.string().min(1, "Password is required"),
-});
+const createFormSchema = (t: GroveTranslator) =>
+  z.object({
+    email: z.string().min(1, t("signInForm.emailRequired")),
+    password: z.string().min(1, t("signInForm.passwordRequired")),
+  });
 
 interface EmailPasswordFormProps {
   /**
@@ -42,7 +47,8 @@ export const EmailPasswordForm = ({
   signInWithEmailAndPassword,
   buttonSize = "default",
 }: EmailPasswordFormProps) => {
-  const t = useTranslations();
+  const t = useGroveTranslations();
+  const formSchema = useMemo(() => createFormSchema(t), [t]);
   const form = useForm({
     formSchema,
     defaultValues: { email: "", password: "" },
@@ -60,11 +66,11 @@ export const EmailPasswordForm = ({
           "auth/wrong-password",
         ].includes(error.code)
       ) {
-        form.setFormError(t("signIn_formError_invalidCredentials"));
+        form.setFormError(t("signInForm.invalidCredentialsError"));
       } else if (error instanceof FirebaseError) {
-        form.setFormError(t("signIn_formError_firebase", { code: error.code }));
+        form.setFormError(t("signInForm.firebaseError", { code: error.code }));
       } else {
-        form.setFormError(t("signIn_formError_unknown"));
+        form.setFormError(t("signInForm.unknownError"));
       }
     }
   });
@@ -75,7 +81,7 @@ export const EmailPasswordForm = ({
       <Field
         control={form.control}
         name="email"
-        label={t("signIn_field_email")}
+        label={t("signInForm.email")}
         render={({ field }) => (
           <Input type="email" placeholder="mail@example.com" {...field} />
         )}
@@ -83,7 +89,7 @@ export const EmailPasswordForm = ({
       <Field
         control={form.control}
         name="password"
-        label={t("signIn_field_password")}
+        label={t("signInForm.password")}
         render={({ field }) => <Input type="password" {...field} />}
       />
       <Button
@@ -91,7 +97,7 @@ export const EmailPasswordForm = ({
         size={buttonSize}
         isPending={form.formState.isSubmitting}
       >
-        {t("signIn_submit")}
+        {t("signInForm.submit")}
       </Button>
     </form>
   );

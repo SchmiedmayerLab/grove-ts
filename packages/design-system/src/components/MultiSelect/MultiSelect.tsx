@@ -20,6 +20,10 @@ import {
   type ReactNode,
   type ComponentProps,
 } from "react";
+import {
+  type GroveTranslator,
+  useGroveTranslations,
+} from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -79,7 +83,7 @@ interface MultiSelectProps {
  * @example
  * ```tsx
  * <MultiSelect>
- *   <MultiSelectTrigger className="w-full max-w-[400px]">
+ *   <MultiSelectTrigger className="w-full max-w-100">
  *     <MultiSelectValue placeholder="Select fruit..." />
  *   </MultiSelectTrigger>
  *   <MultiSelectContent>
@@ -182,7 +186,7 @@ export const MultiSelectTrigger = ({
         aria-expanded={propsAriaExpanded ?? open}
         className={cn(
           "group border-input bg-surface-primary ring-offset-surface placeholder:text-muted-foreground focus-ring flex h-auto min-h-10 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm",
-          "[&>span]:line-clamp-1 [&>span]:text-left",
+          "*:[span]:line-clamp-1 *:[span]:text-left",
           "disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
@@ -268,7 +272,6 @@ export const MultiSelectValue = ({
       overflowElement?.style.removeProperty("display");
     }
     // The state reflects a DOM measurement and must be synchronized after layout.
-    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setOverflowAmount(amount);
   }, []);
 
@@ -322,12 +325,12 @@ export const MultiSelectValue = ({
             )}
             key={value}
             onClick={
-              clickToRemove ?
-                (event) => {
-                  event.stopPropagation();
-                  toggleValue(value);
-                }
-              : undefined
+              clickToRemove
+                ? (event) => {
+                    event.stopPropagation();
+                    toggleValue(value);
+                  }
+                : undefined
             }
           >
             {items.get(value)}
@@ -367,10 +370,13 @@ interface MultiSelectContentProps extends Omit<
  * Transform the {@link MultiSelectContentProps#search|search} prop into a normalized object with default values for
  * placeholder and emptyMessage. Returns null if search is false.
  */
-const normalizeSearchProp = (search: MultiSelectContentProps["search"]) => {
+const normalizeSearchProp = (
+  search: MultiSelectContentProps["search"],
+  t: GroveTranslator,
+) => {
   const defaultSearchParams = {
-    placeholder: "Search...",
-    emptyMessage: "No results found.",
+    placeholder: t("multiSelect.searchPlaceholder"),
+    emptyMessage: t("multiSelect.empty"),
   };
 
   if (isUndefined(search)) return defaultSearchParams;
@@ -410,7 +416,8 @@ export const MultiSelectContent = ({
   children,
   ...props
 }: MultiSelectContentProps) => {
-  const searchObject = normalizeSearchProp(search);
+  const t = useGroveTranslations();
+  const searchObject = normalizeSearchProp(search, t);
   return (
     <>
       {/* Render a hidden list of children, so the useEffect on the MultiSelectItem fires */}
@@ -421,11 +428,13 @@ export const MultiSelectContent = ({
           </CommandList>
         </Command>
       </div>
-      <PopoverContent className="min-w-[var(--radix-popover-trigger-width)] !p-0">
+      <PopoverContent className="min-w-(--radix-popover-trigger-width) p-0">
         <Command {...props}>
-          {searchObject ?
+          {searchObject ? (
             <CommandInput placeholder={searchObject.placeholder} />
-          : <button type="button" autoFocus className="sr-only" />}
+          ) : (
+            <button type="button" autoFocus className="sr-only" />
+          )}
           <CommandList>
             {searchObject && (
               <CommandEmpty>{searchObject.emptyMessage}</CommandEmpty>

@@ -8,7 +8,7 @@
 
 import { Check, ChevronRight, Circle } from "lucide-react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
-import { type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/utils/className";
 
 /**
@@ -72,7 +72,7 @@ export const DropdownMenuSubTrigger = ({
   <DropdownMenuPrimitive.SubTrigger
     data-slot="dropdown-menu-sub-trigger"
     className={cn(
-      "focus:bg-accent data-[state=open]:bg-accent flex cursor-default items-center gap-2 rounded-xs px-2 py-1.5 text-sm outline-hidden select-none",
+      "focus:bg-accent data-[state=open]:bg-accent flex cursor-default items-center gap-2 rounded-xs px-2 py-1.5 text-sm outline-hidden select-none **:[svg]:size-4",
       inset && "pl-8",
       className,
     )}
@@ -93,7 +93,7 @@ export const DropdownMenuSubContent = ({
   <DropdownMenuPrimitive.SubContent
     data-slot="dropdown-menu-sub-content"
     className={cn(
-      "animate-entrance-fade-slide bg-popover text-popover-foreground z-50 min-w-[8rem] overflow-hidden rounded-md border p-1",
+      "animate-entrance-fade-slide bg-popover text-popover-foreground z-50 min-w-32 overflow-hidden rounded-md border p-1",
       className,
     )}
     {...props}
@@ -142,17 +142,19 @@ export const DropdownMenuContent = ({
       data-slot="dropdown-menu-content"
       sideOffset={sideOffset}
       className={cn(
-        "animate-entrance-fade-slide bg-popover text-popover-foreground z-50 min-w-[8rem] overflow-hidden rounded-md border p-1 shadow-md",
+        "animate-entrance-fade-slide bg-popover text-popover-foreground z-50 min-w-32 overflow-hidden rounded-md border p-1 shadow-md",
         className,
       )}
       {...props}
     />
   );
-  return container === null ? content : (
-      <DropdownMenuPrimitive.Portal container={container}>
-        {content}
-      </DropdownMenuPrimitive.Portal>
-    );
+  return container === null ? (
+    content
+  ) : (
+    <DropdownMenuPrimitive.Portal container={container}>
+      {content}
+    </DropdownMenuPrimitive.Portal>
+  );
 };
 
 /**
@@ -187,7 +189,7 @@ export const DropdownMenuItem = ({
   <DropdownMenuPrimitive.Item
     data-slot="dropdown-menu-item"
     className={cn(
-      "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-xs px-2 py-1.5 text-sm outline-hidden transition select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4",
+      "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-xs px-2 py-1.5 text-sm outline-hidden transition select-none data-disabled:pointer-events-none data-disabled:opacity-50 **:[svg]:size-4",
       inset && "pl-8",
       className,
     )}
@@ -226,7 +228,7 @@ export const DropdownMenuCheckboxItem = ({
     checked={checked}
     {...props}
   >
-    <span className="flex-center absolute left-2 size-3.5">
+    <span className="absolute left-2 flex size-3.5 items-center justify-center">
       <DropdownMenuPrimitive.ItemIndicator>
         <Check className="size-4" />
       </DropdownMenuPrimitive.ItemIndicator>

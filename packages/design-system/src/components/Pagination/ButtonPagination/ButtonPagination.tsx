@@ -7,11 +7,6 @@
 //
 
 import {
-  PaginationItemType,
-  usePagination,
-  type UsePaginationProps,
-} from "@nextui-org/use-pagination";
-import {
   Pagination,
   PaginationContent,
   PaginationEllipsis,
@@ -20,14 +15,19 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "../Pagination";
+import {
+  getPaginationRange,
+  type PaginationRangeOptions,
+  paginationDots,
+} from "../paginationRange";
 
-export interface ButtonPaginationProps extends UsePaginationProps {
-  total: number;
-  /**
-   * Currently selected page, 1-based.
-   */
-  page: number;
+export interface ButtonPaginationProps extends PaginationRangeOptions {
   onPageChange: (page: number) => void;
+  /**
+   * Shows the previous and next page buttons.
+   * @default true
+   */
+  showControls?: boolean;
 }
 
 /**
@@ -37,41 +37,22 @@ export const ButtonPagination = ({
   total,
   page,
   onPageChange,
-  siblings = 1,
+  siblings,
+  boundaries,
   showControls = true,
-  ...props
 }: ButtonPaginationProps) => {
-  const { activePage, range } = usePagination({
-    total,
-    page,
-    siblings,
-    showControls,
-    ...props,
-  });
+  const range = getPaginationRange({ total, page, siblings, boundaries });
 
   return (
     <Pagination>
       <PaginationContent>
+        {showControls && page > 1 && (
+          <PaginationItemContainer>
+            <PaginationPrevious onClick={() => onPageChange(page - 1)} />
+          </PaginationItemContainer>
+        )}
         {range.map((rangePage, index) => {
-          if (rangePage === PaginationItemType.PREV) {
-            if (page === 1) return null;
-            return (
-              <PaginationItemContainer key={rangePage}>
-                <PaginationPrevious
-                  onClick={() => onPageChange(activePage - 1)}
-                />
-              </PaginationItemContainer>
-            );
-          }
-          if (rangePage === PaginationItemType.NEXT) {
-            if (page === total) return null;
-            return (
-              <PaginationItemContainer key={rangePage}>
-                <PaginationNext onClick={() => onPageChange(activePage + 1)} />
-              </PaginationItemContainer>
-            );
-          }
-          if (rangePage === PaginationItemType.DOTS)
+          if (rangePage === paginationDots)
             return (
               <PaginationItemContainer
                 key={index < range.length / 2 ? "dots-start" : "dots-end"}
@@ -90,6 +71,11 @@ export const ButtonPagination = ({
             </PaginationItemContainer>
           );
         })}
+        {showControls && page < total && (
+          <PaginationItemContainer>
+            <PaginationNext onClick={() => onPageChange(page + 1)} />
+          </PaginationItemContainer>
+        )}
       </PaginationContent>
     </Pagination>
   );

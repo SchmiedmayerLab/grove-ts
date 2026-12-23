@@ -69,6 +69,7 @@ export * from "./molecules/DashboardLayout";
 export * from "./molecules/NotFound";
 export * from "./molecules/Notifications";
 export * from "./GroveProvider";
+export * from "./messages";
 export * from "./theme/light";
 export * from "./theme/dark";
 export * from "./theme/utils";

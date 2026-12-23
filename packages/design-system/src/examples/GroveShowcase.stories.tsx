@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Meta, type StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/react";
 import {
   Activity,
   ArrowUpRight,
@@ -35,7 +35,7 @@ import { StatusDot } from "@/components/StatusDot";
 import { GroveProvider, type GroveContextRouter } from "@/GroveProvider";
 import { darkTheme } from "@/theme/dark";
 import { lightTheme } from "@/theme/light";
-import { type GroveThemes, type ResolvedColorScheme } from "@/theme/utils";
+import type { GroveThemes, ResolvedColorScheme } from "@/theme/utils";
 
 const stanfordThemes = {
   light: {
@@ -141,7 +141,7 @@ const GroveShowcase = ({ colorScheme }: GroveShowcaseProps) => (
           <div className="w-11" aria-hidden="true" />
         </div>
 
-        <div className="bg-surface flex h-[720px]">
+        <div className="bg-surface flex h-180">
           <aside className="border-border bg-surface-primary flex w-64 shrink-0 flex-col border-r p-4">
             <div className="flex items-center gap-3 px-2 py-2">
               <div className="bg-primary text-primary-foreground flex size-9 items-center justify-center rounded-xl shadow-sm">
@@ -161,9 +161,9 @@ const GroveShowcase = ({ colorScheme }: GroveShowcaseProps) => (
                   key={label}
                   variant="ghost"
                   className={
-                    active ?
-                      "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary w-full justify-start"
-                    : "text-muted-foreground w-full justify-start"
+                    active
+                      ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary w-full justify-start"
+                      : "text-muted-foreground w-full justify-start"
                   }
                 >
                   <Icon className="size-4" aria-hidden="true" />
@@ -181,7 +181,11 @@ const GroveShowcase = ({ colorScheme }: GroveShowcaseProps) => (
                 Settings
               </Button>
               <div className="bg-muted flex items-center gap-3 rounded-xl p-3">
-                <Avatar size="sm" name="Paul Schmiedmayer" />
+                <Avatar
+                  size="sm"
+                  name="Paul Schmiedmayer"
+                  className="**:data-[slot=avatar-fallback]:bg-primary/10 **:data-[slot=avatar-fallback]:text-primary"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">
                     Paul Schmiedmayer
@@ -224,7 +228,7 @@ const GroveShowcase = ({ colorScheme }: GroveShowcaseProps) => (
               </div>
             </header>
 
-            <div className="h-[656px] overflow-hidden p-7">
+            <div className="h-164 overflow-hidden p-7">
               <div className="flex items-end justify-between">
                 <div>
                   <Badge variant="successLight" className="mb-3">

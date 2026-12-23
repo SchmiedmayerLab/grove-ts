@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Meta } from "@storybook/react";
+import type { Meta } from "@storybook/react";
 import { Badge } from "@/components/Badge";
 import { Table, TableBody, TableCell, TableRow } from "@/components/Table";
 import { useIsScreen } from "./useMedia";
@@ -21,9 +21,11 @@ const Row = ({ label, value }: { label: string; value: boolean }) => (
   <TableRow>
     <TableCell className="font-medium">{label}</TableCell>
     <TableCell>
-      {value ?
+      {value ? (
         <Badge variant="success">True</Badge>
-      : <Badge variant="destructiveLight">False</Badge>}
+      ) : (
+        <Badge variant="destructiveLight">False</Badge>
+      )}
     </TableCell>
   </TableRow>
 );

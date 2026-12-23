@@ -1,82 +1,161 @@
 {
   "name": "@schmiedmayerlab/grove-configurations",
   "version": "0.0.0",
-  "description": "Shared ESLint and Prettier configurations for Grove TypeScript projects",
-  "author": "Schmiedmayer Lab",
-  "license": "MIT",
-  "sideEffects": false,
+  "description": "Shared oxlint, oxfmt, ESLint, Prettier and TypeScript configurations for Grove TypeScript projects",
   "keywords": [
-    "grove",
-    "typescript",
     "configuration",
     "eslint",
-    "prettier",
+    "formatting",
+    "grove",
     "linting",
-    "formatting"
+    "oxfmt",
+    "oxlint",
+    "prettier",
+    "tsconfig",
+    "typescript"
   ],
-  "files": [
-    "dist",
-    "README.md",
-    "LICENSE"
-  ],
+  "homepage": "https://github.com/SchmiedmayerLab/grove-ts#readme",
+  "bugs": {
+    "url": "https://github.com/SchmiedmayerLab/grove-ts/issues"
+  },
+  "license": "MIT",
+  "author": "Schmiedmayer Lab",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SchmiedmayerLab/grove-ts.git",
     "directory": "packages/configurations"
   },
-  "bugs": {
-    "url": "https://github.com/SchmiedmayerLab/grove-ts/issues"
+  "files": [
+    "dist",
+    "global-types.d.ts",
+    "tsconfig/*.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./eslint": {
+      "types": "./dist/eslint/index.d.mts",
+      "default": "./dist/eslint/index.mjs"
+    },
+    "./eslint-type-aware": {
+      "types": "./dist/eslint/typeAware.d.mts",
+      "default": "./dist/eslint/typeAware.mjs"
+    },
+    "./oxlint": {
+      "types": "./dist/oxlint/index.d.mts",
+      "default": "./dist/oxlint/index.mjs"
+    },
+    "./oxlint-core": {
+      "types": "./dist/oxlint/core.d.mts",
+      "default": "./dist/oxlint/core.mjs"
+    },
+    "./oxfmt": {
+      "types": "./dist/oxfmt.d.mts",
+      "default": "./dist/oxfmt.mjs"
+    },
+    "./prettier": {
+      "types": "./dist/prettier.d.mts",
+      "default": "./dist/prettier.mjs"
+    },
+    "./global-types": {
+      "types": "./global-types.d.ts"
+    },
+    "./tsconfig/strict": "./tsconfig/strict.json",
+    "./tsconfig/node-app": "./tsconfig/node-app.json",
+    "./tsconfig/node-library": "./tsconfig/node-library.json",
+    "./tsconfig/react-app": "./tsconfig/react-app.json",
+    "./tsconfig/react-library": "./tsconfig/react-library.json"
   },
-  "homepage": "https://github.com/SchmiedmayerLab/grove-ts#readme",
   "publishConfig": {
     "access": "public"
   },
-  "type": "module",
-  "source": "src/index.ts",
-  "module": "./dist/index.mjs",
-  "types": "./dist/index.d.mts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.mts",
-      "default": "./dist/index.mjs"
-    }
-  },
   "scripts": {
-    "build": "tsdown src/index.ts --format esm --dts --clean --out-dir dist",
+    "build": "tsdown",
     "clean": "rimraf dist",
-    "dev": "tsdown src/index.ts --format esm --dts --watch --out-dir dist",
-    "lint": "eslint .",
-    "lint:ci": "eslint --max-warnings 0 .",
-    "lint:fix": "eslint . --fix",
-    "test": "node --test test/*.test.mjs",
+    "dev": "tsdown --watch",
+    "lint": "oxlint",
+    "lint:types": "eslint .",
+    "lint:ci": "oxlint --deny-warnings && eslint --max-warnings 0 .",
+    "lint:fix": "oxlint --fix && eslint --fix .",
+    "lint:package": "publint --strict --pack pnpm && attw --pack . --profile esm-only",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run clean && npm run build"
+    "prepublishOnly": "pnpm run clean && pnpm run build"
   },
   "dependencies": {
-    "@eslint-react/eslint-plugin": "^5.18.1",
     "@eslint/js": "^10.0.1",
-    "@typescript-eslint/utils": "^8.65.0",
+    "@total-typescript/ts-reset": "^0.6.1",
     "eslint-config-prettier": "^10",
-    "eslint-plugin-import-x": "^4.17.1",
-    "eslint-plugin-prefer-arrow-functions": "^3.9.1",
+    "eslint-plugin-prefer-arrow-functions": "^4.0.0",
     "eslint-plugin-prettier": "^5",
-    "eslint-plugin-sonarjs": "^4.2.0",
-    "globals": "^17.3.0",
-    "prettier-plugin-tailwindcss": "^0.8.1",
-    "typescript-eslint": "^8.65.0"
-  },
-  "peerDependencies": {
-    "eslint": "^10",
-    "eslint-import-resolver-typescript": "^4.4.5",
-    "prettier": "^3"
-  },
-  "engines": {
-    "node": ">=24"
+    "globals": "^17.15.0",
+    "prettier-plugin-tailwindcss": "^0.8.1"
   },
   "devDependencies": {
-    "@types/node": "^24.10.0",
-    "rimraf": "^6.1.2",
-    "tsdown": "^0.22.14",
-    "typescript": "^6.0.3"
+    "@eslint-react/eslint-plugin": "^5.30.9",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.4",
+    "@typescript-eslint/utils": "^8.76.0",
+    "eslint": "^10.17.0",
+    "eslint-import-resolver-typescript": "^4.4.6",
+    "eslint-plugin-import-x": "^4.20.2",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "prettier": "^3.10.3",
+    "rimraf": "^6.1.5",
+    "tsdown": "^0.23.10",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.76.0",
+    "typescript7": "npm:typescript@^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "@eslint-react/eslint-plugin": "^5.18.1",
+    "eslint": "^10",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-import-x": "^4.17.1",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "oxfmt": ">=0.78.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": ">=7.0.2008",
+    "prettier": "^3",
+    "typescript-eslint": "^8.73.0"
+  },
+  "peerDependenciesMeta": {
+    "@eslint-react/eslint-plugin": {
+      "optional": true
+    },
+    "eslint-import-resolver-typescript": {
+      "optional": true
+    },
+    "eslint-plugin-import-x": {
+      "optional": true
+    },
+    "eslint-plugin-sonarjs": {
+      "optional": true
+    },
+    "oxfmt": {
+      "optional": true
+    },
+    "oxlint": {
+      "optional": true
+    },
+    "oxlint-tsgolint": {
+      "optional": true
+    },
+    "prettier": {
+      "optional": true
+    },
+    "typescript-eslint": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=24.15"
   }
 }

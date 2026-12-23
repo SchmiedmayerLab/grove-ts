@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { cn } from "@/utils/className";
 
 export interface StateContainerProps extends ComponentProps<"div"> {
@@ -34,7 +34,7 @@ export const StateContainer = ({
 }: StateContainerProps) => (
   <div
     className={cn(
-      "flex-center",
+      "flex items-center justify-center",
       padding && "py-8",
       grow && "size-full grow",
       className,

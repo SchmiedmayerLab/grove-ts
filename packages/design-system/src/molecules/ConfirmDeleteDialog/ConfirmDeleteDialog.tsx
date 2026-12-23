@@ -6,11 +6,8 @@
 // SPDX-License-Identifier: MIT
 //
 
-import {
-  type ComponentProps,
-  type MouseEventHandler,
-  type ReactNode,
-} from "react";
+import type { ComponentProps, MouseEventHandler, ReactNode } from "react";
+import { nodeArgument, useGroveTranslations } from "@/messages/messages";
 import { Button } from "../../components/Button";
 import {
   Dialog,
@@ -57,22 +54,31 @@ interface ItemNamesProps {
 }
 
 const ItemNames = ({ itemNames }: ItemNamesProps) => {
+  const t = useGroveTranslations();
   const showTruncated = itemNames.length > maxVisibleItems;
   const visibleItems = showTruncated ? itemNames.slice(0, 2) : itemNames;
   const remainingCount = itemNames.length - visibleItems.length;
 
+  const items = nodeArgument(
+    visibleItems.map((name, index) => (
+      // The public API accepts arbitrary React nodes, which do not have stable semantic keys.
+      // eslint-disable-next-line @eslint-react/no-array-index-key
+      <span key={index}>
+        {index > 0 && ", "}
+        <b className="text-foreground font-medium">{name}</b>
+      </span>
+    )),
+  );
+
   return (
     <>
       <br />
-      {visibleItems.map((name, index) => (
-        // The public API accepts arbitrary React nodes, which do not have stable semantic keys.
-        // eslint-disable-next-line @eslint-react/no-array-index-key
-        <span key={index}>
-          {index > 0 && ", "}
-          <b className="text-foreground font-medium">{name}</b>
-        </span>
-      ))}
-      {showTruncated && ` and ${remainingCount} more`} will be deleted forever.
+      {showTruncated
+        ? t.rich("confirmDeleteDialog.itemsTruncated", {
+            items,
+            count: String(remainingCount),
+          })
+        : t.rich("confirmDeleteDialog.items", { items })}
     </>
   );
 };
@@ -113,6 +119,8 @@ export const ConfirmDeleteDialog = ({
   isPending,
   ...props
 }: ConfirmDeleteDialogProps) => {
+  const t = useGroveTranslations();
+  const entityNameArgument = nodeArgument(entityName);
   let itemNames: ReactNode[] | null = null;
   if (itemName) itemNames = Array.isArray(itemName) ? itemName : [itemName];
 
@@ -120,9 +128,13 @@ export const ConfirmDeleteDialog = ({
     <Dialog {...props}>
       <DialogContent data-slot="confirm-delete-dialog">
         <DialogHeader>
-          <DialogTitle>Deleting {entityName}</DialogTitle>
+          <DialogTitle>
+            {t.rich("confirmDeleteDialog.title", {
+              entityName: entityNameArgument,
+            })}
+          </DialogTitle>
           <DialogDescription>
-            Are you sure you want to proceed? This action cannot be undone.
+            {t("confirmDeleteDialog.description")}
             {itemNames && <ItemNames itemNames={itemNames} />}
           </DialogDescription>
         </DialogHeader>
@@ -133,7 +145,9 @@ export const ConfirmDeleteDialog = ({
             isPending={isPending}
             disabled={isPending}
           >
-            Delete {entityName}
+            {t.rich("confirmDeleteDialog.confirm", {
+              entityName: entityNameArgument,
+            })}
           </Button>
         </DialogFooter>
       </DialogContent>

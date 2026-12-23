@@ -8,16 +8,16 @@
 
 /** A FHIR package the generator reads, pinned by version and content digest. */
 export interface FhirPackageReference {
-  readonly packageId: string
-  readonly version: string
+  readonly packageId: string;
+  readonly version: string;
   /** SHA-512 of the published tarball, verified before extraction. */
-  readonly integrity?: string
+  readonly integrity?: string;
 }
 
 /** The example corpora each release publishes, for validating against instances we did not author. */
 export declare const EXAMPLE_PACKAGES: Readonly<
-  Record<'r4' | 'r4b', FhirPackageReference>
->
+  Record<"r4", FhirPackageReference>
+>;
 
 /**
  * Downloads and unpacks a FHIR package once, then reuses it.
@@ -26,4 +26,4 @@ export declare const EXAMPLE_PACKAGES: Readonly<
  */
 export declare function fhirPackage(
   reference: FhirPackageReference,
-): Promise<string>
+): Promise<string>;

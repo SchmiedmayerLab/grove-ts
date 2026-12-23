@@ -6,9 +6,9 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { type Meta } from "@storybook/react";
-import { SideLabel } from "./SideLabel";
+import type { Meta } from "@storybook/react";
 import { Switch } from "../Switch";
+import { SideLabel } from "./SideLabel";
 
 const meta: Meta<typeof SideLabel> = {
   title: "Components/SideLabel",
@@ -20,6 +20,12 @@ export default meta;
 export const WithSwitch = () => (
   <SideLabel label="Check me">
     <Switch />
+  </SideLabel>
+);
+
+export const Disabled = () => (
+  <SideLabel label="Not available">
+    <Switch disabled />
   </SideLabel>
 );
 

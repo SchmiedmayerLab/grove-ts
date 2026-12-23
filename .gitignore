@@ -67,8 +67,5 @@ eslint_report.json
 # OS
 Thumbs.db
 
-# Grove FHIR catalogs, fetched at the pinned commit rather than vendored.
-.grove-fhir/
-
-# FHIR core packages the Zod generator downloads; a build cache, not source.
+# FHIR core packages downloaded by the schema generator
 packages/fhir/.fhir-cache/

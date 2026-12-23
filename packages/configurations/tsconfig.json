@@ -1,18 +1,13 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "./tsconfig/node-app.json",
   "compilerOptions": {
-    "target": "ESNext",
-    "lib": ["esnext"],
+    // tsdown bundles the sources, so relative imports need no extensions.
+    "module": "preserve",
     "allowJs": true,
     "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
     "resolveJsonModule": true,
-    "isolatedModules": true,
-    "incremental": true,
-    "types": ["node"]
+    "incremental": true
   },
   "include": ["**/*.ts"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "test/fixtures"]
 }

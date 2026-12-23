@@ -7,7 +7,8 @@
 //
 
 import { Ellipsis } from "lucide-react";
-import { type ComponentProps, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { Button } from "../../Button";
 import {
   DropdownMenu,
@@ -57,22 +58,27 @@ export const RowDropdownMenu = ({
   children,
   itemName,
   align = "end",
-}: RowDropdownMenuProps) => (
-  <div data-slot="row-dropdown-menu" className="text-right">
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          size="round"
-          className="size-6"
-          variant="ghost"
-          aria-label={
-            itemName ? `Open actions for ${itemName}` : "Open actions"
-          }
-        >
-          <Ellipsis className="size-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align={align}>{children}</DropdownMenuContent>
-    </DropdownMenu>
-  </div>
-);
+}: RowDropdownMenuProps) => {
+  const t = useGroveTranslations();
+  return (
+    <div data-slot="row-dropdown-menu" className="text-right">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            size="round"
+            className="size-6"
+            variant="ghost"
+            aria-label={
+              itemName
+                ? t("dataTable.openItemActions", { itemName })
+                : t("dataTable.openActions")
+            }
+          >
+            <Ellipsis className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align={align}>{children}</DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+};

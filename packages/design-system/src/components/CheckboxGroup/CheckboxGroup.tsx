@@ -7,7 +7,7 @@
 //
 
 import { useControllableState } from "@radix-ui/react-use-controllable-state";
-import { type ComponentProps, type ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Checkbox } from "@/components/Checkbox";
 import { SideLabel } from "@/components/SideLabel";
 import { cn } from "@/utils/className";
@@ -95,9 +95,8 @@ export const CheckboxGroup = <T extends string | number>({
   });
 
   const handleChange = (optionValue: T, isChecked: boolean) => {
-    const newValue =
-      isChecked ?
-        [...value, optionValue]
+    const newValue = isChecked
+      ? [...value, optionValue]
       : value.filter((selectedValue) => selectedValue !== optionValue);
     setValue(newValue);
   };

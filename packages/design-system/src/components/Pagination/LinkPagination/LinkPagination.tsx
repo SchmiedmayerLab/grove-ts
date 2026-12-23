@@ -6,11 +6,6 @@
 // SPDX-License-Identifier: MIT
 //
 
-import {
-  PaginationItemType,
-  usePagination,
-  type UsePaginationProps,
-} from "@nextui-org/use-pagination";
 import { useGroveContext } from "@/GroveProvider";
 import {
   Pagination,
@@ -23,16 +18,18 @@ import {
   PaginationPrevious,
   PaginationPreviousIcon,
 } from "../Pagination";
+import {
+  getPaginationRange,
+  type PaginationRangeOptions,
+  paginationDots,
+} from "../paginationRange";
 
-export interface LinkPaginationProps extends UsePaginationProps {
+export interface LinkPaginationProps extends PaginationRangeOptions {
   /**
-   * Maximum number of available pages.
+   * Shows the previous and next page links.
+   * @default true
    */
-  total: number;
-  /**
-   * Currently selected page, 1-based.
-   */
-  page: number;
+  showControls?: boolean;
   /**
    * Translates page number to URL.
    *
@@ -51,48 +48,29 @@ export const LinkPagination = ({
   total,
   page,
   getHref,
+  siblings,
+  boundaries,
   showControls = true,
-  ...props
 }: LinkPaginationProps) => {
   const {
     router: { Link },
   } = useGroveContext();
-  const { activePage, range } = usePagination({
-    total,
-    page,
-    showControls,
-    ...props,
-  });
+  const range = getPaginationRange({ total, page, siblings, boundaries });
 
   return (
     <Pagination>
       <PaginationContent>
+        {showControls && page > 1 && (
+          <PaginationItemContainer>
+            <PaginationPrevious asChild>
+              <Link href={getHref(page - 1)}>
+                <PaginationPreviousIcon />
+              </Link>
+            </PaginationPrevious>
+          </PaginationItemContainer>
+        )}
         {range.map((rangePage, index) => {
-          if (rangePage === PaginationItemType.PREV) {
-            if (page === 1) return null;
-            return (
-              <PaginationItemContainer key={rangePage}>
-                <PaginationPrevious asChild>
-                  <Link href={getHref(activePage - 1)}>
-                    <PaginationPreviousIcon />
-                  </Link>
-                </PaginationPrevious>
-              </PaginationItemContainer>
-            );
-          }
-          if (rangePage === PaginationItemType.NEXT) {
-            if (page === total) return null;
-            return (
-              <PaginationItemContainer key={rangePage}>
-                <PaginationNext asChild>
-                  <Link href={getHref(activePage + 1)}>
-                    <PaginationNextIcon />
-                  </Link>
-                </PaginationNext>
-              </PaginationItemContainer>
-            );
-          }
-          if (rangePage === PaginationItemType.DOTS)
+          if (rangePage === paginationDots)
             return (
               <PaginationItemContainer
                 key={index < range.length / 2 ? "dots-start" : "dots-end"}
@@ -108,6 +86,15 @@ export const LinkPagination = ({
             </PaginationItemContainer>
           );
         })}
+        {showControls && page < total && (
+          <PaginationItemContainer>
+            <PaginationNext asChild>
+              <Link href={getHref(page + 1)}>
+                <PaginationNextIcon />
+              </Link>
+            </PaginationNext>
+          </PaginationItemContainer>
+        )}
       </PaginationContent>
     </Pagination>
   );

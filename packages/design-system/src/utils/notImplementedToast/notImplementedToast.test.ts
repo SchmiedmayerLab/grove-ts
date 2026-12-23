@@ -39,6 +39,14 @@ describe("notImplementedToast", () => {
     });
   });
 
+  it("shows a toast with custom title", () => {
+    notImplementedToast("Feature X", { title: "Work in progress" });
+    expect(toast.info).toHaveBeenCalledWith("Work in progress", {
+      description: "Feature X isn't available yet.",
+      duration: 4000,
+    });
+  });
+
   it("shows a toast with custom duration", () => {
     notImplementedToast("Feature X", { duration: 6000 });
     expect(toast.info).toHaveBeenCalledWith("Coming soon", {
