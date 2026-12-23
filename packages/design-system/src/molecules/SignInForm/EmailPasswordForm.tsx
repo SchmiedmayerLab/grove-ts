@@ -6,17 +6,16 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { FirebaseError } from "firebase/app";
-import type { Auth, signInWithEmailAndPassword } from "firebase/auth";
 import { useMemo } from "react";
 import { z } from "zod";
 import { Button, type ButtonProps } from "@/components/Button";
 import { Input } from "@/components/Input";
-import { Field, useForm, FormError } from "@/forms";
+import { Field, FormError, useForm } from "@/forms";
 import {
   type GroveTranslator,
   useGroveTranslations,
 } from "@/messages/messages";
+import { getSignInErrorMessage, type SignInError } from "./signInError";
 
 const createFormSchema = (t: GroveTranslator) =>
   z.object({
@@ -24,28 +23,21 @@ const createFormSchema = (t: GroveTranslator) =>
     password: z.string().min(1, t("signInForm.passwordRequired")),
   });
 
-interface EmailPasswordFormProps {
-  /**
-   * Firebase's Auth object.
-   */
-  auth: Auth;
-  /**
-   * Firebase's signInWithEmailAndPassword function.
-   */
-  signInWithEmailAndPassword: typeof signInWithEmailAndPassword;
-  /**
-   * Size of the submit button.
-   */
-  buttonSize?: NonNullable<ButtonProps["size"]>;
+export interface EmailPasswordCredentials {
+  email: string;
+  password: string;
 }
 
-/**
- *
- */
+interface EmailPasswordFormProps {
+  onSubmit: (credentials: EmailPasswordCredentials) => Promise<unknown>;
+  handleError: (error: unknown) => SignInError;
+  buttonSize: NonNullable<ButtonProps["size"]>;
+}
+
 export const EmailPasswordForm = ({
-  auth,
-  signInWithEmailAndPassword,
-  buttonSize = "default",
+  onSubmit,
+  handleError,
+  buttonSize,
 }: EmailPasswordFormProps) => {
   const t = useGroveTranslations();
   const formSchema = useMemo(() => createFormSchema(t), [t]);
@@ -54,24 +46,12 @@ export const EmailPasswordForm = ({
     defaultValues: { email: "", password: "" },
   });
 
-  const handleSubmit = form.handleSubmit(async ({ email, password }) => {
+  const handleSubmit = form.handleSubmit(async (credentials) => {
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      await onSubmit(credentials);
     } catch (error) {
-      if (
-        error instanceof FirebaseError &&
-        [
-          "auth/invalid-credential",
-          "auth/user-not-found",
-          "auth/wrong-password",
-        ].includes(error.code)
-      ) {
-        form.setFormError(t("signInForm.invalidCredentialsError"));
-      } else if (error instanceof FirebaseError) {
-        form.setFormError(t("signInForm.firebaseError", { code: error.code }));
-      } else {
-        form.setFormError(t("signInForm.unknownError"));
-      }
+      const message = getSignInErrorMessage(handleError(error), t);
+      if (message) form.setFormError(message);
     }
   });
 

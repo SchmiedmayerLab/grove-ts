@@ -4,7 +4,13 @@
 // SPDX-FileCopyrightText: 2026 Stanford University and the project authors (see CONTRIBUTORS.md)
 //
 // SPDX-License-Identifier: MIT
+//
 
-export * from "./user";
-export * from "./hooks";
+/**
+ * ## Storybook
+ * <StorybookEmbed id="molecules-signinform--default" />
+ * @packageDocumentation
+ */
 export * from "./SignInForm";
+export type { EmailPasswordCredentials } from "./EmailPasswordForm";
+export type { SignInError } from "./signInError";

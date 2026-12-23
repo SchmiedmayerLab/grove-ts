@@ -13,7 +13,7 @@ import {
   onAuthStateChanged,
   type User,
 } from "firebase/auth";
-import { useAuthUser } from "./hooks";
+import { useAuthUser } from "./useAuthUser";
 
 vi.mock("firebase/auth");
 

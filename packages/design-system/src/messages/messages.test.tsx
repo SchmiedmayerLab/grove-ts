@@ -8,8 +8,6 @@
 
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { FirebaseError } from "firebase/app";
-import type { Auth, AuthProvider } from "firebase/auth";
 import type { ReactNode } from "react";
 import { IntlProvider, useTranslations } from "use-intl";
 import { z } from "zod";
@@ -68,6 +66,7 @@ import {
   Sheet,
   SheetContent,
   SignInForm,
+  type SignInError,
   Spinner,
   StatusDot,
   TimeSelect,
@@ -156,14 +155,13 @@ const clickFirstButton = async (user: User) => {
   await user.click(button);
 };
 
-const renderSignInForm = (error: Error) => {
-  const signIn = vi.fn().mockRejectedValue(error);
+const renderSignInForm = (error: SignInError) => {
+  const signIn = vi.fn().mockRejectedValue(new Error("Sign-in failed"));
   return (
     <SignInForm
-      auth={{} as Auth}
-      providers={[{ name: "Google", provider: {} as AuthProvider }]}
-      signInWithPopup={signIn}
-      signInWithEmailAndPassword={signIn}
+      providers={[{ name: "Google", signIn }]}
+      onEmailPasswordSubmit={signIn}
+      mapError={() => error}
     />
   );
 };
@@ -498,7 +496,7 @@ const testCases: TestCase[] = [
   },
   {
     name: "SignInForm with an empty form",
-    node: renderSignInForm(new Error("Unused")),
+    node: renderSignInForm({ type: "unknown" }),
     keys: [
       "signInForm.title",
       "signInForm.provider",
@@ -514,9 +512,7 @@ const testCases: TestCase[] = [
   },
   {
     name: "SignInForm with invalid credentials",
-    node: renderSignInForm(
-      new FirebaseError("auth/invalid-credential", "Invalid credential"),
-    ),
+    node: renderSignInForm({ type: "invalidCredentials" }),
     keys: ["signInForm.invalidCredentialsError"],
     interact: async (user) => {
       await user.type(
@@ -530,14 +526,14 @@ const testCases: TestCase[] = [
     },
   },
   {
-    name: "SignInForm with a Firebase error",
-    node: renderSignInForm(new FirebaseError("auth/some-error", "Some error")),
-    keys: ["signInForm.firebaseError"],
+    name: "SignInForm with an error code",
+    node: renderSignInForm({ type: "unknown", code: "some-code" }),
+    keys: ["signInForm.errorWithCode"],
     interact: clickFirstButton,
   },
   {
     name: "SignInForm with an unknown error",
-    node: renderSignInForm(new Error("Network error")),
+    node: renderSignInForm({ type: "unknown" }),
     keys: ["signInForm.unknownError"],
     interact: clickFirstButton,
   },

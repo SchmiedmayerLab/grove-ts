@@ -1,0 +1,18 @@
+//
+// This source file is part of the Grove open-source project
+//
+// SPDX-FileCopyrightText: 2026 Stanford University and the project authors (see CONTRIBUTORS.md)
+//
+// SPDX-License-Identifier: MIT
+//
+
+/**
+ * Converts user object to displayable name
+ */
+export const getUserName = (user: {
+  displayName?: string | null;
+  email?: string | null;
+  uid?: string | null;
+  // We want to exclude empty strings if possible
+  // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
+}) => user.displayName || user.email || user.uid;

@@ -383,6 +383,60 @@ function Dashboard() {
 }
 ```
 
+### Signing In
+
+`SignInForm` does not depend on an authentication provider.
+Pass it functions that sign the user in, and it handles validation, pending state and errors:
+
+```tsx
+import { SignInForm } from "@schmiedmayerlab/grove-design-system/molecules/SignInForm";
+
+const SignIn = () => (
+  <SignInForm
+    providers={[{ name: "Stanford", signIn: () => signInWithStanford() }]}
+    onEmailPasswordSubmit={({ email, password }) => signIn(email, password)}
+    onError={(error) => console.error("Sign-in failed", error)}
+  />
+);
+```
+
+Use `mapError` to tell the form which errors mean wrong credentials and which mean that the user cancelled.
+The texts are the `signInForm` messages of [`GroveProvider`](#translations).
+
+#### With Firebase
+
+The `firebase` entry point connects the form to Firebase Authentication.
+Firebase is an optional peer dependency, so install it first:
+
+```bash
+npm install firebase
+```
+
+`createFirebaseSignIn` creates the props of the form, including `mapError`, and `useAuthUser` returns the signed-in user:
+
+```tsx
+import {
+  createFirebaseSignIn,
+  useAuthUser,
+} from "@schmiedmayerlab/grove-design-system/firebase";
+import { SignInForm } from "@schmiedmayerlab/grove-design-system/molecules/SignInForm";
+import { GoogleAuthProvider } from "firebase/auth";
+import { auth } from "./firebase";
+
+const firebaseSignIn = createFirebaseSignIn({
+  auth,
+  providers: [{ name: "Google", provider: new GoogleAuthProvider() }],
+});
+
+const SignIn = () => {
+  const user = useAuthUser(auth);
+  if (user) return <p>Signed in as {user.email}</p>;
+  return <SignInForm {...firebaseSignIn} />;
+};
+```
+
+The root entry point does not export the Firebase functions, so applications without Firebase never load it.
+
 ### Utilities
 
 Use helper utilities throughout your app:
