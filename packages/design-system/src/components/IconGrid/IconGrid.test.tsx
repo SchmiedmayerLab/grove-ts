@@ -11,6 +11,16 @@ import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/tests/helpers";
 import { IconGrid, type IconData } from "./IconGrid";
 
+/** Imports a fresh IconGrid module, so its cached icon data starts empty, with the given icon data module. */
+const importIconGrid = async (
+  iconsDataModule: () => { iconsData: IconData[] },
+) => {
+  vi.resetModules();
+  vi.doMock("../IconPicker/iconsData", iconsDataModule);
+  const { IconGrid: IsolatedIconGrid } = await import("./IconGrid");
+  return IsolatedIconGrid;
+};
+
 const mockIcons: IconData[] = [
   { name: "bird", categories: [], tags: [] },
   { name: "cat", categories: [], tags: [] },
@@ -20,6 +30,10 @@ const mockIcons: IconData[] = [
 ];
 
 describe("IconGrid", () => {
+  afterEach(() => {
+    vi.doUnmock("../IconPicker/iconsData");
+  });
+
   beforeEach(() => {
     Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
       value: 800,
@@ -121,27 +135,31 @@ describe("IconGrid", () => {
     expect(handleSubmit).not.toHaveBeenCalled();
   });
 
-  it("shows loading skeleton when data is loading", () => {
-    // Mock the import to simulate loading state
-    vi.doMock("../IconPicker/iconsData", () => ({
+  it("shows the loading skeleton until the icon data loads", async () => {
+    const IsolatedIconGrid = await importIconGrid(() => ({
       iconsData: mockIcons,
     }));
 
-    renderWithProviders(<IconGrid />);
+    renderWithProviders(<IsolatedIconGrid />);
 
-    const skeletons = screen.getByTestId("icon-grid-skeleton");
-    expect(skeletons).toBeInTheDocument();
+    expect(screen.getByTestId("icon-grid-skeleton")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: /bird/i }),
+    ).toBeInTheDocument();
   });
 
-  it("loads the bundled icon data when no custom icons are provided", async () => {
-    vi.doMock("../IconPicker/iconsData", () => ({
+  it("renders a later grid without the loading skeleton", async () => {
+    const IsolatedIconGrid = await importIconGrid(() => ({
       iconsData: mockIcons,
     }));
+    const first = renderWithProviders(<IsolatedIconGrid />);
+    await screen.findByRole("button", { name: /bird/i });
+    first.unmount();
 
-    renderWithProviders(<IconGrid />);
+    renderWithProviders(<IsolatedIconGrid />);
 
-    const birdButton = await screen.findByRole("button", { name: /bird/i });
-    expect(birdButton).toBeInTheDocument();
+    expect(screen.queryByTestId("icon-grid-skeleton")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /bird/i })).toBeInTheDocument();
   });
 
   it("shows tooltips on hover when enabled", async () => {
@@ -174,11 +192,9 @@ describe("IconGrid", () => {
   });
 
   it("stops showing the loading state when the icon data fails to load", async () => {
-    vi.resetModules();
-    vi.doMock("../IconPicker/iconsData", () => {
+    const IsolatedIconGrid = await importIconGrid(() => {
       throw new Error("Unavailable");
     });
-    const { IconGrid: IsolatedIconGrid } = await import("./IconGrid");
 
     renderWithProviders(<IsolatedIconGrid />);
 
@@ -188,6 +204,5 @@ describe("IconGrid", () => {
         screen.queryByTestId("icon-grid-skeleton"),
       ).not.toBeInTheDocument();
     });
-    vi.doUnmock("../IconPicker/iconsData");
   });
 });

@@ -25,6 +25,7 @@ import {
 
 export type IconData = (typeof iconsData)[number];
 
+let loadedIconsData: IconData[] | undefined;
 let iconsDataPromise: Promise<IconData[]> | undefined;
 
 /**
@@ -33,7 +34,7 @@ let iconsDataPromise: Promise<IconData[]> | undefined;
  */
 const loadIconsData = () => {
   iconsDataPromise ??= import("../IconPicker/iconsData").then(
-    ({ iconsData }) => iconsData,
+    ({ iconsData }) => (loadedIconsData = iconsData),
     (error: unknown) => {
       iconsDataPromise = undefined;
       throw error;
@@ -44,13 +45,14 @@ const loadIconsData = () => {
 
 /**
  * Returns the bundled icon metadata while `enabled` is true, loading it on first use.
+ * Grids that mount after the first load render the icons right away.
  */
 const useIconsData = (enabled: boolean) => {
-  const [iconsData, setIconsData] = useState<IconData[]>();
+  const [iconsData, setIconsData] = useState(() => loadedIconsData);
   const [hasFailed, setHasFailed] = useState(false);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || iconsData) return;
     let isCurrent = true;
     loadIconsData().then(
       (data) => {
@@ -63,7 +65,7 @@ const useIconsData = (enabled: boolean) => {
     return () => {
       isCurrent = false;
     };
-  }, [enabled]);
+  }, [enabled, iconsData]);
 
   return {
     data: iconsData,
