@@ -58,6 +58,32 @@ It types parsed data, and data an application builds can use it or the plain `@t
 `resourceSchema` accepts any resource and validates it with the schema its `resourceType` names.
 `contained` resources and `Bundle.entry.resource` are validated the same way.
 
+## Helper Functions
+
+The package exports plain functions on FHIR JSON, grouped in one module per FHIR type.
+Each module is a namespace at the root and a subpath of its own, named in kebab case.
+
+```typescript
+import {
+  CodeableConcept,
+  DateTime,
+  Observation,
+} from "@schmiedmayerlab/grove-fhir";
+// or: import { effective } from "@schmiedmayerlab/grove-fhir/observation";
+
+const effective = Observation.effective(observation);
+const start = DateTime.start(effective);
+const label = CodeableConcept.display(observation.code);
+```
+
+Every choice element, such as `Observation.effective[x]`, has a generated accessor that returns the one alternative present as `{ type, value }`, with `element` for the `_` sibling of a primitive.
+It returns `undefined` when no alternative or more than one is present.
+
+The datatype modules cover codings and concepts (`Coding`, `CodeableConcept`), `Identifier`, `Extension`, `HumanName`, `ContactPoint`, `Period`, `DateTime`, `Reference`, `Bundle`, `Annotation` and `Attachment`.
+A few resource modules add functions with clinical meaning, such as `Patient.ageInYears`, `Condition.isActive` and `QuestionnaireResponse.items`.
+Every function takes `ReadonlyFhirJson<T>`, so it accepts parsed schema output, a plain `@types/fhir` value and frozen data, and it returns `undefined` rather than throwing on absent or malformed values.
+`DateTime.toDate` reads a `date` as local midnight of its calendar day and a timestamp as the instant it names.
+
 ## Validation Rules
 
 The schemas check what a StructureDefinition states structurally:
@@ -82,9 +108,14 @@ Decimals are JavaScript numbers after `JSON.parse`, so their lexical precision i
 
 `scripts/generate-zod-schemas.mjs` writes `src/zod/r4/schemas.generated.ts` and `src/zod/r4/value-sets.generated.ts` from the core package, which it downloads from the FHIR package registry and checks against a pinned SHA-512 digest.
 
+`scripts/generate-modules.mjs` writes the helper modules, the root namespaces and the package.json subpath exports.
+A hand-written `src/modules/<name>.custom.ts` adds functions to a module; it may not declare a name the generated part declares.
+
 ```sh
-pnpm run generate:zod   # rewrite the generated schemas
-pnpm run check:zod      # fail if they differ from a fresh generation
+pnpm run generate:zod       # rewrite the generated schemas
+pnpm run check:zod          # fail if they differ from a fresh generation
+pnpm run generate:modules   # rewrite the helper modules and subpath exports
+pnpm run check:modules      # fail if they differ from a fresh generation
 ```
 
 Generation fails when the release states one of the implemented invariants with an expression other than the one its implementation was written for.
