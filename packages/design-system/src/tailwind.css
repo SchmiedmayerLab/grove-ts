@@ -27,7 +27,6 @@ SPDX-License-Identifier: MIT
   --color-popover: rgb(255 255 255);
   --color-popover-foreground: rgb(9 4 4);
   --color-primary: rgb(18 106 51);
-  --color-primary-hover: rgb(14 88 42);
   --color-primary-foreground: rgb(255 255 255);
   --color-secondary: rgb(242 240 240);
   --color-secondary-foreground: rgb(30 15 15);
@@ -38,10 +37,8 @@ SPDX-License-Identifier: MIT
   --color-border: rgb(232 215 221);
   --color-input: rgb(150 135 140);
   --color-destructive: rgb(190 40 20);
-  --color-destructive-hover: rgb(150 28 10);
   --color-destructive-foreground: rgb(255 255 255);
   --color-success: rgb(18 106 51);
-  --color-success-hover: rgb(14 88 42);
   --color-success-foreground: rgb(255 255 255);
   --color-warning: rgb(252 211 3);
   --color-warning-dark: rgb(140 92 18);
@@ -53,6 +50,16 @@ SPDX-License-Identifier: MIT
 
 @utility focus-ring {
   @apply ring-offset-surface focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden;
+}
+
+/*
+  Darkens a filled control on hover with a translucent black overlay below its content,
+  so the hover follows the fill color of any theme, including themes that inline their colors.
+*/
+@utility hover-darken {
+  &:hover {
+    @apply inset-shadow-[0_0_0_100vmax_rgb(0_0_0/0.12)];
+  }
 }
 
 @utility no-scrollbar {

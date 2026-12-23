@@ -22,12 +22,18 @@ const channelsOf = (theme: Theme, token: string): Channels => {
 };
 
 /**
- * Resolves a token, or a token with an opacity such as `primary/10`, over a background token.
+ * Resolves a token, a token with an opacity such as `primary/10`, or a hovered fill such as `primary:hover`, over a background token.
  * Tailwind renders `bg-primary/10` as `color-mix(in oklab, var(--color-primary) 10%, transparent)`.
  * Mixing with transparent keeps the color and only sets its alpha,
  * and the browser composites that alpha over the background in sRGB.
  */
-const resolve = (theme: Theme, token: string, background: string) => {
+const resolve = (theme: Theme, token: string, background: string): Channels => {
+  if (token.endsWith(":hover")) {
+    // `hover-darken` composites 12 percent black over the fill.
+    return resolve(theme, token.replace(":hover", ""), background).map(
+      (channel) => channel * 0.88,
+    ) as unknown as Channels;
+  }
   const [name = "", percent] = token.split("/");
   const color = channelsOf(theme, name);
   if (percent === undefined) return color;
@@ -74,11 +80,11 @@ const pairs: Array<readonly [string, string, number]> = [
   ["muted-foreground", "muted", text],
   ["muted-foreground", "accent", text],
   ["primary-foreground", "primary", text],
-  ["primary-foreground", "primary-hover", text],
+  ["primary-foreground", "primary:hover", text],
   ["success-foreground", "success", text],
-  ["success-foreground", "success-hover", text],
+  ["success-foreground", "success:hover", text],
   ["destructive-foreground", "destructive", text],
-  ["destructive-foreground", "destructive-hover", text],
+  ["destructive-foreground", "destructive:hover", text],
   ["warning-foreground", "warning", text],
   ["primary", "surface-primary", text],
   ["primary", "muted", text],

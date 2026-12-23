@@ -38,17 +38,17 @@ export const badgeVariance = cva(
        */
       variant: {
         default:
-          "border-transparent bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover",
+          "border-transparent bg-primary text-primary-foreground shadow-sm hover-darken",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
         success:
-          "border-transparent bg-success text-success-foreground shadow-sm hover:bg-success-hover",
+          "border-transparent bg-success text-success-foreground shadow-sm hover-darken",
         successLight: "border-transparent bg-success/10 text-success",
         warning:
           "border-transparent bg-warning text-warning-foreground shadow-sm hover:bg-warning/80",
         warningLight: "border-transparent bg-warning/10 text-warning-dark",
         destructive:
-          "border-transparent bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive-hover",
+          "border-transparent bg-destructive text-destructive-foreground shadow-sm hover-darken",
         destructiveLight:
           "border-transparent bg-destructive/10 text-destructive",
         outline: "text-foreground",
