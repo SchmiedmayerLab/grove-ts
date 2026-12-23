@@ -13,15 +13,28 @@ import {
   type ToasterProps as ToasterPropsBase,
   toast as sonnerToast,
 } from "sonner";
+import { useGroveTranslations } from "@/messages/messages";
 
 interface ToasterProps extends ToasterPropsBase {}
 
 /**
  * Toaster context provider.
  */
-export const Toaster = (props: ToasterProps) => (
-  <ToasterBase data-slot="toaster" position="bottom-center" {...props} />
-);
+export const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
+  const t = useGroveTranslations();
+  return (
+    <ToasterBase
+      data-slot="toaster"
+      position="bottom-center"
+      containerAriaLabel={t("toaster.label")}
+      toastOptions={{
+        closeButtonAriaLabel: t("toaster.close"),
+        ...toastOptions,
+      }}
+      {...props}
+    />
+  );
+};
 
 type ToastTitle = (() => ReactNode) | ReactNode;
 

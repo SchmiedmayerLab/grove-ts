@@ -20,6 +20,10 @@ import {
   type ReactNode,
   type ComponentProps,
 } from "react";
+import {
+  type GroveTranslator,
+  useGroveTranslations,
+} from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -366,10 +370,13 @@ interface MultiSelectContentProps extends Omit<
  * Transform the {@link MultiSelectContentProps#search|search} prop into a normalized object with default values for
  * placeholder and emptyMessage. Returns null if search is false.
  */
-const normalizeSearchProp = (search: MultiSelectContentProps["search"]) => {
+const normalizeSearchProp = (
+  search: MultiSelectContentProps["search"],
+  t: GroveTranslator,
+) => {
   const defaultSearchParams = {
-    placeholder: "Search...",
-    emptyMessage: "No results found.",
+    placeholder: t("multiSelect.searchPlaceholder"),
+    emptyMessage: t("multiSelect.empty"),
   };
 
   if (isUndefined(search)) return defaultSearchParams;
@@ -409,7 +416,8 @@ export const MultiSelectContent = ({
   children,
   ...props
 }: MultiSelectContentProps) => {
-  const searchObject = normalizeSearchProp(search);
+  const t = useGroveTranslations();
+  const searchObject = normalizeSearchProp(search, t);
   return (
     <>
       {/* Render a hidden list of children, so the useEffect on the MultiSelectItem fires */}

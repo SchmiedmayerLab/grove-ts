@@ -14,6 +14,7 @@ import {
   StateContainer,
   type StateContainerProps,
 } from "@/components/StateContainer";
+import { useGroveTranslations } from "@/messages/messages";
 import { EmptyState, type EmptyStateProps } from "../EmptyState";
 
 /**
@@ -172,7 +173,7 @@ export interface AsyncProps extends Pick<
  * ```
  */
 export const Async = ({
-  entityName = "data",
+  entityName: entityNameProp,
   empty: emptyProp,
   error: errorProp,
   loading,
@@ -182,6 +183,8 @@ export const Async = ({
   className,
   padding,
 }: AsyncProps) => {
+  const t = useGroveTranslations();
+  const entityName = entityNameProp ?? t("async.entityName");
   const error = parseError(errorProp);
   const empty = parseEmpty(emptyProp);
 

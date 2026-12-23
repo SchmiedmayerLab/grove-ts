@@ -8,6 +8,7 @@
 
 import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react";
 import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { Button, type ButtonProps } from "../Button";
 
@@ -15,15 +16,18 @@ import { Button, type ButtonProps } from "../Button";
  * Primitives to build your Pagination.
  * If you're looking for batteries-included components, see `ButtonPagination` and `LinkPagination`.
  */
-export const Pagination = ({ className, ...props }: ComponentProps<"nav">) => (
-  <nav
-    data-slot="pagination"
-    role="navigation"
-    aria-label="pagination"
-    className={cn("flex justify-center", className)}
-    {...props}
-  />
-);
+export const Pagination = ({ className, ...props }: ComponentProps<"nav">) => {
+  const t = useGroveTranslations();
+  return (
+    <nav
+      data-slot="pagination"
+      role="navigation"
+      aria-label={t("pagination.label")}
+      className={cn("flex justify-center", className)}
+      {...props}
+    />
+  );
+};
 
 /**
  * Container for pagination items.
@@ -131,11 +135,14 @@ export const PaginationPreviousIcon = () => (
 export const PaginationPrevious = ({
   children,
   ...props
-}: ComponentProps<typeof PaginationItem>) => (
-  <PaginationItem aria-label="Go to previous page" {...props}>
-    {children ?? <PaginationPreviousIcon />}
-  </PaginationItem>
-);
+}: ComponentProps<typeof PaginationItem>) => {
+  const t = useGroveTranslations();
+  return (
+    <PaginationItem aria-label={t("pagination.previous")} {...props}>
+      {children ?? <PaginationPreviousIcon />}
+    </PaginationItem>
+  );
+};
 
 /**
  * Icon component for the next page navigation button. Displays a chevron that points to the end of the line, mirrored in right-to-left text.
@@ -163,11 +170,14 @@ export const PaginationNextIcon = () => (
 export const PaginationNext = ({
   children,
   ...props
-}: ComponentProps<typeof PaginationItem>) => (
-  <PaginationItem aria-label="Go to next page" {...props}>
-    {children ?? <PaginationNextIcon />}
-  </PaginationItem>
-);
+}: ComponentProps<typeof PaginationItem>) => {
+  const t = useGroveTranslations();
+  return (
+    <PaginationItem aria-label={t("pagination.next")} {...props}>
+      {children ?? <PaginationNextIcon />}
+    </PaginationItem>
+  );
+};
 
 /**
  * Ellipsis component for pagination.
@@ -186,14 +196,17 @@ export const PaginationNext = ({
 export const PaginationEllipsis = ({
   className,
   ...props
-}: ComponentProps<"span">) => (
-  <span
-    data-slot="pagination-ellipsis"
-    aria-hidden
-    className={cn("flex items-center justify-center size-9", className)}
-    {...props}
-  >
-    <Ellipsis className="size-4" />
-    <span className="sr-only">More pages</span>
-  </span>
-);
+}: ComponentProps<"span">) => {
+  const t = useGroveTranslations();
+  return (
+    <span
+      data-slot="pagination-ellipsis"
+      aria-hidden
+      className={cn("flex items-center justify-center size-9", className)}
+      {...props}
+    >
+      <Ellipsis className="size-4" />
+      <span className="sr-only">{t("pagination.morePages")}</span>
+    </span>
+  );
+};

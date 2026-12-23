@@ -89,4 +89,29 @@ describe("EmailPasswordForm", () => {
       screen.getByText("Provided credentials are wrong. Please try again."),
     ).toBeInTheDocument();
   });
+
+  it.each([
+    {
+      name: "other Firebase errors",
+      error: new FirebaseError("auth/too-many-requests", "Too many requests"),
+      message: "Sign in error: auth/too-many-requests. Please try again.",
+    },
+    {
+      name: "unknown errors",
+      error: new Error("Network error"),
+      message: "Unknown error. Please try again.",
+    },
+  ])("handles $name", async ({ error, message }) => {
+    signInWithEmailAndPasswordMock.mockRejectedValue(error);
+    renderWithProviders(
+      <EmailPasswordForm
+        signInWithEmailAndPassword={signInWithEmailAndPasswordMock}
+        auth={authMock}
+      />,
+    );
+
+    await signIn();
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+  });
 });

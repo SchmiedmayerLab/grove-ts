@@ -7,8 +7,10 @@
 //
 
 import { format, isDate } from "date-fns";
+import { enUS } from "date-fns/locale/en-US";
 import { Calendar as CalendarIcon } from "lucide-react";
 import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { Button } from "../Button";
 import { Calendar } from "../Calendar";
@@ -20,13 +22,16 @@ export type DatePickerProps = ComponentProps<typeof Calendar>;
  * {@link Calendar} component displayed within a popover triggered by input-like button.
  */
 export const DatePicker = (props: DatePickerProps) => {
+  const t = useGroveTranslations();
   const { showTimePicker } = props;
   const selected = props.mode !== undefined ? props.selected : null;
   const timeFormat = showTimePicker ? " - p" : "";
   const displayValue =
     selected && isDate(selected)
-      ? format(selected, `PPP${timeFormat}`)
-      : "Pick a date";
+      ? format(selected, `PPP${timeFormat}`, {
+          locale: { ...enUS, ...props.locale },
+        })
+      : t("datePicker.placeholder");
   return (
     <PopoverRoot>
       <PopoverTrigger asChild>

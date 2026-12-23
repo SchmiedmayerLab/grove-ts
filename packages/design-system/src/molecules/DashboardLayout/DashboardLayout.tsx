@@ -8,6 +8,7 @@
 
 import { Menu } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import {
   DashboardContext,
   type DashboardContextValue,
@@ -73,6 +74,7 @@ export const DashboardLayout = ({
   mobile,
   shrinkable = true,
 }: DashboardLayoutProps) => {
+  const t = useGroveTranslations();
   const menu = useOpenState();
   const contextValue = useMemo(() => ({ shrinkable }), [shrinkable]);
 
@@ -98,7 +100,11 @@ export const DashboardLayout = ({
             {actions}
             <Button
               onClick={menu.toggle}
-              aria-label={`${menu.isOpen ? "Close" : "Open"} menu`}
+              aria-label={
+                menu.isOpen
+                  ? t("dashboardLayout.closeMenu")
+                  : t("dashboardLayout.openMenu")
+              }
               className="ml-4 lg:hidden"
             >
               <Menu />

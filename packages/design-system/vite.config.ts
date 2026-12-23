@@ -24,6 +24,7 @@ const entries: Array<readonly [string, string]> = [
   ["index", "src/index.ts"],
   ["GroveProvider", "src/GroveProvider.tsx"],
   ["forms", "src/forms/index.tsx"],
+  ["messages", "src/messages/index.ts"],
   ...fs
     .readdirSync(path.resolve(import.meta.dirname, `src/components`))
     .map((name): readonly [string, string] => [

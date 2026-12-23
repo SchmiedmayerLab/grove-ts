@@ -8,6 +8,7 @@
 
 import { Loader2 } from "lucide-react";
 import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 
 export interface SpinnerProps extends ComponentProps<typeof Loader2> {}
@@ -15,13 +16,16 @@ export interface SpinnerProps extends ComponentProps<typeof Loader2> {}
 /**
  * Loading indicator icon, shows infinite spinning animation.
  */
-export const Spinner = ({ className, ...props }: SpinnerProps) => (
-  <Loader2
-    data-slot="spinner"
-    className={cn("text-muted-foreground animate-spin", className)}
-    aria-label="Loading..."
-    aria-live="polite"
-    role="status"
-    {...props}
-  />
-);
+export const Spinner = ({ className, ...props }: SpinnerProps) => {
+  const t = useGroveTranslations();
+  return (
+    <Loader2
+      data-slot="spinner"
+      className={cn("text-muted-foreground animate-spin", className)}
+      aria-label={t("spinner.label")}
+      aria-live="polite"
+      role="status"
+      {...props}
+    />
+  );
+};

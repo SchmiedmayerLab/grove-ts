@@ -18,6 +18,7 @@ import {
   type UseFormSetError,
 } from "react-hook-form";
 import type { z } from "zod";
+import { useGroveTranslations } from "@/messages/messages";
 import { parseUnknownError } from "@/utils/query";
 
 type FieldValues = Record<string, unknown>;
@@ -86,6 +87,7 @@ export const useForm = <
 }: UseFormProps<Input, Context, Output> & {
   formSchema: z.ZodType<Output, Input>;
 }): UseFormResult<Input, Context, Output> => {
+  const t = useGroveTranslations();
   const form = useFormHook<Input, Context, Output>({
     resolver: zodResolver<Input, Context, Output>(formSchema),
     ...props,
@@ -122,11 +124,11 @@ export const useForm = <
   const setFormError = useCallback(
     (error: unknown, options?: Parameters<typeof setError>[2]) => {
       const errorValue = {
-        message: parseUnknownError(error),
+        message: parseUnknownError(error, t("form.unknownError")),
       };
       setError("root", errorValue, options);
     },
-    [setError],
+    [setError, t],
   );
 
   /**

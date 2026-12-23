@@ -7,6 +7,7 @@
 //
 
 import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import {
   Select,
@@ -87,10 +88,11 @@ export const TimeSelect = ({
   id,
   value,
   onChange,
-  placeholder = "Select time",
+  placeholder,
   className,
   ...props
 }: TimeSelectProps) => {
+  const t = useGroveTranslations();
   const handleValueChange = (nextValue: string) => {
     const [hoursPart, minutesPart] = nextValue.split(":");
     if (hoursPart == null || minutesPart == null) return;
@@ -134,7 +136,7 @@ export const TimeSelect = ({
       {...props}
     >
       <SelectTrigger id={id} className={cn("w-full", className)}>
-        <SelectValue placeholder={placeholder} />
+        <SelectValue placeholder={placeholder ?? t("timeSelect.placeholder")} />
       </SelectTrigger>
       <SelectContent>
         {timeOptions.map((option) => (

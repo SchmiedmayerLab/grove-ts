@@ -7,6 +7,7 @@
 //
 
 import { useDebounce } from "use-debounce";
+import { useGroveTranslations } from "@/messages/messages";
 import { Input } from "../../Input";
 import { IconGrid, type IconGridProps } from "../IconGrid";
 
@@ -37,17 +38,18 @@ export interface IconSearchGridProps extends Omit<IconGridProps, "searchTerm"> {
  * ```
  */
 export const IconSearchGrid = ({
-  searchPlaceholder = "Search for an icon...",
+  searchPlaceholder,
   ...iconGridProps
 }: IconSearchGridProps) => {
+  const t = useGroveTranslations();
   const [searchTerm, setSearchTerm] = useDebounce("", 200);
   return (
     <div data-slot="icon-search-grid" className="flex flex-col gap-4">
       <div className="pr-2">
         <Input
           type="search"
-          aria-label="Search icons"
-          placeholder={searchPlaceholder}
+          aria-label={t("iconGrid.searchLabel")}
+          placeholder={searchPlaceholder ?? t("iconGrid.searchPlaceholder")}
           onChange={(event) => setSearchTerm(event.target.value)}
           className="[&::-webkit-search-cancel-button]:appearance-none"
         />

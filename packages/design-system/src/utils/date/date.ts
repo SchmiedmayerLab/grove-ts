@@ -70,6 +70,22 @@ export const formatDateTime = (value: DateInput) => {
 export const formatNilDateTime = (value: Nil<DateInput>) =>
   value === "" || isNil(value) ? null : formatDateTime(value);
 
+export interface DateRangeLabels {
+  /**
+   * Formats a range that has only the start date.
+   */
+  start: (date: string) => string;
+  /**
+   * Formats a range that has only the end date.
+   */
+  end: (date: string) => string;
+}
+
+const defaultDateRangeLabels: DateRangeLabels = {
+  start: (date) => `from ${date}`,
+  end: (date) => `ending ${date}`,
+};
+
 /**
  * Formats a date range into a human-readable string using locale-aware formatting.
  *
@@ -108,15 +124,16 @@ export const formatDateRange = (
     month: "numeric",
     day: "numeric",
   }),
+  labels = defaultDateRangeLabels,
 ) => {
   if (dateRange.start && !dateRange.end) {
     const formattedDate = formatter.format(new Date(dateRange.start));
-    return `from ${formattedDate}`;
+    return labels.start(formattedDate);
   }
 
   if (dateRange.end && !dateRange.start) {
     const formattedDate = formatter.format(new Date(dateRange.end));
-    return `ending ${formattedDate}`;
+    return labels.end(formattedDate);
   }
 
   if (dateRange.start && dateRange.end) {
@@ -151,4 +168,5 @@ export const formatNilDateRange = (
     month: "numeric",
     day: "numeric",
   }),
-) => (isNil(dateRange) ? null : formatDateRange(dateRange, formatter));
+  labels = defaultDateRangeLabels,
+) => (isNil(dateRange) ? null : formatDateRange(dateRange, formatter, labels));

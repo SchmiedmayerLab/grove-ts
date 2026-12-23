@@ -8,6 +8,7 @@
 
 import { Info } from "lucide-react";
 import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 
 /**
@@ -24,17 +25,20 @@ import { cn } from "@/utils/className";
 export const InfoButton = ({
   className,
   ...props
-}: ComponentProps<"button">) => (
-  <button
-    data-slot="info-button"
-    type="button"
-    className={cn(
-      "interactive-opacity text-muted-foreground size-4 rounded-md",
-      className,
-    )}
-    aria-label="More information"
-    {...props}
-  >
-    <Info className="size-full" />
-  </button>
-);
+}: ComponentProps<"button">) => {
+  const t = useGroveTranslations();
+  return (
+    <button
+      data-slot="info-button"
+      type="button"
+      className={cn(
+        "interactive-opacity text-muted-foreground size-4 rounded-md",
+        className,
+      )}
+      aria-label={t("infoButton.label")}
+      {...props}
+    >
+      <Info className="size-full" />
+    </button>
+  );
+};

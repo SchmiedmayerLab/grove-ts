@@ -8,6 +8,7 @@
 
 import { CircleAlert } from "lucide-react";
 import { type ComponentProps, type ReactNode, useEffect } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { Button } from "../Button";
 import {
   Dialog,
@@ -97,12 +98,18 @@ export const NavigationBlocker = ({
   reset,
   enableBeforeUnload = false,
   shouldBlock = false,
-  title = "Leave this page?",
-  description = "You have unsaved changes that will be lost.",
-  stayLabel = "Stay",
-  leaveLabel = "Leave anyway",
+  title,
+  description: descriptionProp,
+  stayLabel,
+  leaveLabel,
   ...dialogProps
 }: NavigationBlockerProps) => {
+  const t = useGroveTranslations();
+  // Passing null hides the description, so only undefined falls back to the default.
+  const description =
+    descriptionProp === undefined
+      ? t("navigationBlocker.description")
+      : descriptionProp;
   const shouldEnableBeforeUnload = enableBeforeUnload && shouldBlock;
 
   useEffect(() => {
@@ -127,7 +134,7 @@ export const NavigationBlocker = ({
               <CircleAlert className="text-muted-foreground size-4" />
             </div>
           </div>
-          <DialogTitle>{title}</DialogTitle>
+          <DialogTitle>{title ?? t("navigationBlocker.title")}</DialogTitle>
           {description ? (
             <DialogDescription>{description}</DialogDescription>
           ) : null}
@@ -139,7 +146,7 @@ export const NavigationBlocker = ({
             size="sm"
             className="sm:flex-1"
           >
-            {stayLabel}
+            {stayLabel ?? t("navigationBlocker.stay")}
           </Button>
           <Button
             onClick={proceed}
@@ -147,7 +154,7 @@ export const NavigationBlocker = ({
             size="sm"
             className="sm:flex-1"
           >
-            {leaveLabel}
+            {leaveLabel ?? t("navigationBlocker.leave")}
           </Button>
         </DialogFooter>
       </DialogContent>

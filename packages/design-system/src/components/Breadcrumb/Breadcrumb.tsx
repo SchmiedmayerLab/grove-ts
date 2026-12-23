@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/DropdownMenu";
 import { useGroveContext } from "@/GroveProvider";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import type { AsChildProp } from "@/utils/misc";
 
@@ -27,9 +28,12 @@ const defaultBreadcrumbSeparator = <ChevronRight />;
  * Can be used to construct complete Breadcrums UI.
  * For batteries-included Breadcrumbs component - use {@link Breadcrumbs} instead.
  */
-export const BreadcrumbsRoot = ({ ...props }: ComponentProps<"nav">) => (
-  <nav data-slot="breadcrumb" aria-label="breadcrumb" {...props} />
-);
+export const BreadcrumbsRoot = ({ ...props }: ComponentProps<"nav">) => {
+  const t = useGroveTranslations();
+  return (
+    <nav data-slot="breadcrumb" aria-label={t("breadcrumb.label")} {...props} />
+  );
+};
 
 /**
  * List wrapper for breadcrumb items.
@@ -151,18 +155,21 @@ export const BreadcrumbSeparator = ({
 export const BreadcrumbEllipsis = ({
   className,
   ...props
-}: ComponentProps<"span">) => (
-  <span
-    data-slot="breadcrumb-ellipsis"
-    role="presentation"
-    aria-hidden="true"
-    className={cn("flex items-center justify-center size-4", className)}
-    {...props}
-  >
-    <MoreHorizontal className="size-4" />
-    <span className="sr-only">More</span>
-  </span>
-);
+}: ComponentProps<"span">) => {
+  const t = useGroveTranslations();
+  return (
+    <span
+      data-slot="breadcrumb-ellipsis"
+      role="presentation"
+      aria-hidden="true"
+      className={cn("flex items-center justify-center size-4", className)}
+      {...props}
+    >
+      <MoreHorizontal className="size-4" />
+      <span className="sr-only">{t("breadcrumb.more")}</span>
+    </span>
+  );
+};
 
 interface BreadcrumbCompleteItemProps {
   isActive: boolean;
@@ -242,6 +249,7 @@ export const Breadcrumbs = ({
   breadcrumbs,
   maxToDisplay = 3,
 }: BreadcrumbsProps) => {
+  const t = useGroveTranslations();
   const {
     router: { Link },
   } = useGroveContext();
@@ -265,7 +273,7 @@ export const Breadcrumbs = ({
             <BreadcrumbItem>
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  aria-label="Toggle menu"
+                  aria-label={t("breadcrumb.toggleMenu")}
                   className="focus-ring rounded-sm"
                 >
                   <BreadcrumbEllipsis />

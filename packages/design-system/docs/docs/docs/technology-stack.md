@@ -24,6 +24,7 @@ Our choices prioritize simplicity, performance, accessibility, and developer exp
 - **[Zod](https://zod.dev/)** - TypeScript-first schema validation
 - **[TanStack Table](https://tanstack.com/table)** - Headless table utilities for DataTable component
 - **[Firebase](https://firebase.google.com/)** - Authentication utilities and patterns
+- **[use-intl](https://next-intl.dev/docs/environments/core-library)** - Translatable component texts with ICU message syntax
 - **[date-fns](https://date-fns.org/)** - Date manipulation and formatting
 - **[ES-Toolkit](https://es-toolkit.slash.page/)** - Modern utility library for efficient JavaScript operations
 

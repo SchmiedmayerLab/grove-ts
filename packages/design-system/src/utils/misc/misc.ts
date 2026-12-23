@@ -7,6 +7,7 @@
 //
 
 import { isNil, isString } from "es-toolkit";
+import { enMessages } from "@/messages/en";
 import { toast } from "../../components/Toaster";
 
 /**
@@ -90,13 +91,24 @@ export type RequiredSome<T, K extends keyof T> = Partial<Omit<T, K>> &
  */
 export type Prettify<T> = { [K in keyof T]: T[K] } & {};
 
+interface CopyToClipboardOptions {
+  /**
+   * Text of the confirmation toast.
+   * @default "Copied to clipboard"
+   */
+  successMessage?: string;
+}
+
 /**
  * Handles copying to clipboard and show confirmation toast.
  */
-export const copyToClipboard = async (value: string) => {
+export const copyToClipboard = async (
+  value: string,
+  { successMessage = enMessages.copyText.copied }: CopyToClipboardOptions = {},
+) => {
   try {
     await navigator.clipboard.writeText(value);
-    toast("Copied to clipboard");
+    toast(successMessage);
   } catch {
     console.info("Copying failed");
   }

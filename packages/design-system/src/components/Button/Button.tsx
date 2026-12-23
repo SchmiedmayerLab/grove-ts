@@ -9,6 +9,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import type { AsChildProp } from "@/utils/misc";
 import { ButtonPending } from "./ButtonPending";
@@ -127,6 +128,7 @@ export const Button = ({
   children,
   ...props
 }: ButtonProps) => {
+  const t = useGroveTranslations();
   const Comp = asChild ? Slot.Root : "button";
   return (
     <Comp
@@ -135,7 +137,7 @@ export const Button = ({
       data-size={size}
       className={cn(buttonVariance({ variant, size }), className)}
       type={type}
-      aria-label={isPending ? "Loading" : undefined}
+      aria-label={isPending ? t("button.loading") : undefined}
       {...props}
     >
       {isPending !== undefined ? (

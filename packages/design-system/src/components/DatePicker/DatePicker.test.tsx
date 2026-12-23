@@ -7,6 +7,7 @@
 //
 
 import { fireEvent, render, screen } from "@testing-library/react";
+import { pl } from "react-day-picker/locale";
 import { vitest } from "vitest";
 import { DatePicker } from ".";
 
@@ -28,5 +29,15 @@ describe("DatePicker", () => {
     fireEvent.click(trigger);
 
     expect(queryGoToPrevMonth()).toBeInTheDocument();
+  });
+
+  it("formats the selected date in the provided locale", () => {
+    render(
+      <DatePicker mode="single" selected={new Date(2025, 0, 15)} locale={pl} />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "15 stycznia 2025" }),
+    ).toBeInTheDocument();
   });
 });

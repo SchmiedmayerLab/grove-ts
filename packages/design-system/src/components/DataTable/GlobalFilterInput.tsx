@@ -8,6 +8,7 @@
 
 import { Search } from "lucide-react";
 import type { ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { Input, type InputProps } from "../Input";
 
@@ -45,7 +46,10 @@ export const GlobalFilterInputInput = ({
   className,
   ...props
 }: GlobalFilterInputInputProps) => {
-  const placeholder = entityName ? `Search ${entityName}...` : "Search...";
+  const t = useGroveTranslations();
+  const placeholder = entityName
+    ? t("dataTable.searchEntity", { entityName })
+    : t("dataTable.search");
   return (
     <Input
       placeholder={placeholder}

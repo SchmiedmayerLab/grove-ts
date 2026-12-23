@@ -8,6 +8,7 @@
 
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
 import { useCallback, useState, type ComponentProps } from "react";
+import { useGroveTranslations } from "@/messages/messages";
 import { upperFirst } from "@/utils/misc";
 import { useOpenState } from "@/utils/useOpenState";
 import { Button } from "../Button";
@@ -78,7 +79,7 @@ export const IconPicker = ({
   defaultOpen = false,
   modal = false,
   // Icon search grid props
-  searchPlaceholder = "Search for an icon...",
+  searchPlaceholder,
   icons,
   onValueChange,
   columns,
@@ -88,10 +89,11 @@ export const IconPicker = ({
   // Trigger props
   value,
   defaultValue,
-  triggerPlaceholder = "Select an icon",
+  triggerPlaceholder,
   children,
   ...props
 }: IconPickerProps) => {
+  const t = useGroveTranslations();
   const [selectedIcon, setSelectedIcon] = useState<IconName | undefined>(
     defaultValue,
   );
@@ -142,7 +144,7 @@ export const IconPicker = ({
                 {upperFirst(currentIcon.split("-").join(" "))}
               </>
             ) : (
-              triggerPlaceholder
+              (triggerPlaceholder ?? t("iconPicker.placeholder"))
             )}
           </Button>
         )}

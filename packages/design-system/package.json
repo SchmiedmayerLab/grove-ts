@@ -279,6 +279,10 @@
       "types": "./dist/forms.d.ts",
       "default": "./dist/forms.js"
     },
+    "./messages": {
+      "types": "./dist/messages.d.ts",
+      "default": "./dist/messages.js"
+    },
     "./modules/auth": {
       "types": "./dist/modules/auth.d.ts",
       "default": "./dist/modules/auth.js"
@@ -389,6 +393,7 @@
     "tailwind-merge": "^3.7.3",
     "tw-animate-css": "^1.5.0",
     "use-debounce": "^10.1.1",
+    "use-intl": "^4.13.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -411,7 +416,6 @@
     "eslint-plugin-jsdoc": "^65.8.3",
     "firebase": "^13.5.1",
     "jsdom": "^31.3.0",
-    "next": "^16.5.2",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2009",
     "postcss": "^8.5.35",
@@ -427,7 +431,6 @@
   "peerDependencies": {
     "@tanstack/react-query": "^5",
     "firebase": "^13.5.0",
-    "next-intl": "^4",
     "react": "^19",
     "react-dom": "^19"
   },
