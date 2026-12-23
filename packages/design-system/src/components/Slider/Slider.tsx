@@ -66,11 +66,11 @@ export const Slider = ({
     >
       <SliderPrimitive.Track
         data-slot="slider-track"
-        className="bg-input relative grow overflow-hidden rounded-full data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:w-1.5"
+        className="bg-input relative grow overflow-hidden rounded-full data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:w-1.5 forced-colors:border forced-colors:border-[CanvasText]"
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
-          className="bg-primary absolute data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full"
+          className="bg-primary absolute data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
         />
       </SliderPrimitive.Track>
       {Array.from({ length: thumbs }, (_, index) => (

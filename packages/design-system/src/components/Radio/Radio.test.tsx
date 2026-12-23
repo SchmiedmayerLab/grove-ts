@@ -54,6 +54,9 @@ describe("Radio", () => {
     const b = screen.getByTestId("b");
     expect(b).toBeEmptyDOMElement();
     expect(b).toHaveClass("data-[state=checked]:after:bg-primary");
+    expect(b).toHaveClass(
+      "forced-colors:data-[state=checked]:after:bg-[Highlight]",
+    );
     expect(b).toHaveAttribute("data-state", "unchecked");
 
     fireEvent.click(b);

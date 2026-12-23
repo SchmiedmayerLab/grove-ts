@@ -33,6 +33,9 @@ describe("Checkbox", () => {
     const box = screen.getByRole("checkbox", { name: "Agree" });
     expect(box).toBeEmptyDOMElement();
     expect(box).toHaveClass("data-[state=checked]:after:bg-primary");
+    expect(box).toHaveClass(
+      "forced-colors:data-[state=checked]:after:bg-[Highlight]",
+    );
 
     fireEvent.click(box);
 

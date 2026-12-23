@@ -42,6 +42,8 @@ export const Checkbox = ({ className, ...props }: CheckboxProps) => (
       "focus-ring flex items-center justify-center border-input peer size-4 shrink-0 rounded-sm border disabled:cursor-not-allowed disabled:opacity-50",
       // The mark is a pseudo-element, so checking a box changes a color and no layout.
       "after:size-2.5 after:rounded-xs data-[state=checked]:after:bg-primary data-[state=indeterminate]:after:bg-primary",
+      // In forced colors, a system color keeps the mark visible.
+      "forced-colors:after:forced-color-adjust-none forced-colors:data-[state=checked]:after:bg-[Highlight] forced-colors:data-[state=indeterminate]:after:bg-[Highlight]",
       className,
     )}
     {...props}
