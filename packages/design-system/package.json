@@ -75,6 +75,10 @@
       "types": "./dist/components/Card.d.ts",
       "default": "./dist/components/Card.js"
     },
+    "./components/ContextMenu": {
+      "types": "./dist/components/ContextMenu.d.ts",
+      "default": "./dist/components/ContextMenu.js"
+    },
     "./components/Command": {
       "types": "./dist/components/Command.d.ts",
       "default": "./dist/components/Command.js"
@@ -134,6 +138,10 @@
     "./components/MultiSelect": {
       "types": "./dist/components/MultiSelect.d.ts",
       "default": "./dist/components/MultiSelect.js"
+    },
+    "./components/NativeSelect": {
+      "types": "./dist/components/NativeSelect.d.ts",
+      "default": "./dist/components/NativeSelect.js"
     },
     "./components/Pagination": {
       "types": "./dist/components/Pagination.d.ts",
