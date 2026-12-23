@@ -227,6 +227,10 @@
       "types": "./dist/components/StateContainer.d.ts",
       "default": "./dist/components/StateContainer.js"
     },
+    "./components/Slider": {
+      "types": "./dist/components/Slider.d.ts",
+      "default": "./dist/components/Slider.js"
+    },
     "./components/Spinner": {
       "types": "./dist/components/Spinner.d.ts",
       "default": "./dist/components/Spinner.js"

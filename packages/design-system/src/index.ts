@@ -48,6 +48,7 @@ export * from "./components/Separator";
 export * from "./components/Sheet";
 export * from "./components/SideLabel";
 export * from "./components/Skeleton";
+export * from "./components/Slider";
 export * from "./components/Spinner";
 export * from "./components/StateContainer";
 export * from "./components/StatusDot";
