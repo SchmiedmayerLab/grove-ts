@@ -9,7 +9,6 @@
 import { Check, ChevronRight, Circle } from "lucide-react";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
 import type { ComponentProps, MouseEvent } from "react";
-import { usePortalContainer } from "@/GroveProvider";
 import { cn } from "@/utils/className";
 import { menuClasses } from "../DropdownMenu/menuClasses";
 
@@ -61,20 +60,9 @@ export const ContextMenuSub = ContextMenuPrimitive.Sub;
 export const ContextMenuRadioGroup = ContextMenuPrimitive.RadioGroup;
 
 /**
- * Portal for menu content, rendering into the themed portal container of the nearest `GroveProvider`.
+ * Portal for menu content, rendered into `document.body` unless a `container` is given.
  */
-export const ContextMenuPortal = ({
-  container,
-  ...props
-}: ComponentProps<typeof ContextMenuPrimitive.Portal>) => {
-  const defaultContainer = usePortalContainer();
-  return (
-    <ContextMenuPrimitive.Portal
-      container={container ?? defaultContainer}
-      {...props}
-    />
-  );
-};
+export const ContextMenuPortal = ContextMenuPrimitive.Portal;
 
 /**
  * Keeps a right-click inside an open menu from reaching the trigger, which React would
@@ -92,8 +80,7 @@ type ContextMenuContentProps = ComponentProps<
   typeof ContextMenuPrimitive.Content
 > & {
   /**
-   * Controls the portal's container.
-   * Defaults to the portal container of the nearest themed `GroveProvider`, or `document.body`.
+   * Controls the portal's container, `document.body` by default.
    * Pass `null` to render the menu in place.
    */
   container?: HTMLElement | null;
