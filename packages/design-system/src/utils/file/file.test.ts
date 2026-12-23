@@ -9,32 +9,33 @@
 import { base64ToBlob, downloadFile } from "./file";
 
 describe("downloadFile", () => {
-  it("clicks a download link and releases its URL", () => {
-    // jsdom does not implement object URLs.
-    const createObjectURL = vi.fn(() => "blob:report");
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it("clicks a download link in the document and releases the URL afterwards", () => {
+    vi.useFakeTimers();
+    const createObjectURL = vi.fn(() => "blob:file");
     const revokeObjectURL = vi.fn();
     vi.stubGlobal(
       "URL",
       Object.assign(class extends URL {}, { createObjectURL, revokeObjectURL }),
     );
-    const clickedLinks: Array<{ href: string; download: string }> = [];
-    const click = vi
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(function (this: HTMLAnchorElement) {
-        expect(revokeObjectURL).not.toHaveBeenCalled();
-        clickedLinks.push({ href: this.href, download: this.download });
-      });
-    const file = new Blob(["content"]);
+    const clicked: Array<{ download: string; connected: boolean }> = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicked.push({ download: this.download, connected: this.isConnected });
+    });
 
-    downloadFile(file, "report.txt");
+    downloadFile(new Blob(["{}"]), "data.json");
 
-    expect(createObjectURL).toHaveBeenCalledExactlyOnceWith(file);
-    expect(clickedLinks).toEqual([
-      { href: "blob:report", download: "report.txt" },
-    ]);
-    expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith("blob:report");
-
-    click.mockRestore();
+    expect(clicked).toEqual([{ download: "data.json", connected: true }]);
+    expect(document.querySelector("a[download]")).toBeNull();
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1000);
+    expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith("blob:file");
     vi.unstubAllGlobals();
   });
 });
