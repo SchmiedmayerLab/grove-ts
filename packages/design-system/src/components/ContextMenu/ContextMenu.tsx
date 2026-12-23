@@ -6,22 +6,17 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Circle } from "lucide-react";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
 import type { ComponentProps, MouseEvent } from "react";
 import { usePortalContainer } from "@/GroveProvider";
 import { cn } from "@/utils/className";
-
-// The same surface and row styles as DropdownMenu; the content also scrolls within the available height.
-const menuSurface =
-  "animate-entrance-fade-slide bg-popover text-popover-foreground z-50 max-h-(--radix-context-menu-content-available-height) min-w-32 overflow-x-hidden overflow-y-auto rounded-md border p-1 shadow-md";
-
-const menuRow =
-  "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-xs px-2 py-1.5 text-sm outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 **:[svg]:size-4 **:[svg]:shrink-0";
+import { menuClasses } from "../DropdownMenu/menuClasses";
 
 /**
  * Root of a context menu: a menu that opens at the pointer on a right click,
  * or at the focused element with the context menu key or Shift+F10.
+ * It shares its styles with {@link DropdownMenu}.
  *
  * Built on top of [Radix UI Context Menu](https://www.radix-ui.com/primitives/docs/components/context-menu).
  *
@@ -61,6 +56,11 @@ export const ContextMenuGroup = ContextMenuPrimitive.Group;
 export const ContextMenuSub = ContextMenuPrimitive.Sub;
 
 /**
+ * Container for radio items. Allows one selection among its items.
+ */
+export const ContextMenuRadioGroup = ContextMenuPrimitive.RadioGroup;
+
+/**
  * Portal for menu content, rendering into the themed portal container of the nearest `GroveProvider`.
  */
 export const ContextMenuPortal = ({
@@ -88,23 +88,44 @@ const containContextMenu =
     event.stopPropagation();
   };
 
+type ContextMenuContentProps = ComponentProps<
+  typeof ContextMenuPrimitive.Content
+> & {
+  /**
+   * Controls the portal's container.
+   * Defaults to the portal container of the nearest themed `GroveProvider`, or `document.body`.
+   * Pass `null` to render the menu in place.
+   */
+  container?: HTMLElement | null;
+};
+
 /**
- * The menu itself, rendered in a portal.
+ * The menu itself. It scrolls when it is taller than the space available.
  */
 export const ContextMenuContent = ({
   className,
+  container,
   onContextMenu,
   ...props
-}: ComponentProps<typeof ContextMenuPrimitive.Content>) => (
-  <ContextMenuPortal>
+}: ContextMenuContentProps) => {
+  const content = (
     <ContextMenuPrimitive.Content
       data-slot="context-menu-content"
-      className={cn(menuSurface, className)}
+      className={cn(
+        menuClasses.content,
+        "max-h-(--radix-context-menu-content-available-height)",
+        className,
+      )}
       onContextMenu={containContextMenu(onContextMenu)}
       {...props}
     />
-  </ContextMenuPortal>
-);
+  );
+  return container === null ? (
+    content
+  ) : (
+    <ContextMenuPortal container={container}>{content}</ContextMenuPortal>
+  );
+};
 
 export interface ContextMenuItemProps extends ComponentProps<
   typeof ContextMenuPrimitive.Item
@@ -115,6 +136,10 @@ export interface ContextMenuItemProps extends ComponentProps<
    * @default "default"
    */
   variant?: "default" | "destructive";
+  /**
+   * Indents the item to line up with checkbox and radio items.
+   */
+  inset?: boolean;
 }
 
 /**
@@ -123,15 +148,16 @@ export interface ContextMenuItemProps extends ComponentProps<
 export const ContextMenuItem = ({
   className,
   variant = "default",
+  inset,
   ...props
 }: ContextMenuItemProps) => (
   <ContextMenuPrimitive.Item
     data-slot="context-menu-item"
     data-variant={variant}
     className={cn(
-      menuRow,
-      variant === "destructive" &&
-        "text-destructive focus:text-destructive **:[svg]:text-destructive",
+      menuClasses.item,
+      variant === "destructive" && menuClasses.destructiveItem,
+      inset && menuClasses.inset,
       className,
     )}
     {...props}
@@ -139,16 +165,67 @@ export const ContextMenuItem = ({
 );
 
 /**
+ * A menu entry with a checkmark that toggles.
+ */
+export const ContextMenuCheckboxItem = ({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof ContextMenuPrimitive.CheckboxItem>) => (
+  <ContextMenuPrimitive.CheckboxItem
+    data-slot="context-menu-checkbox-item"
+    className={cn(menuClasses.indicatorItem, className)}
+    {...props}
+  >
+    <span className={menuClasses.indicator}>
+      <ContextMenuPrimitive.ItemIndicator>
+        <Check className="size-4" />
+      </ContextMenuPrimitive.ItemIndicator>
+    </span>
+    {children}
+  </ContextMenuPrimitive.CheckboxItem>
+);
+
+/**
+ * A menu entry with a dot, one of a {@link ContextMenuRadioGroup}.
+ */
+export const ContextMenuRadioItem = ({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof ContextMenuPrimitive.RadioItem>) => (
+  <ContextMenuPrimitive.RadioItem
+    data-slot="context-menu-radio-item"
+    className={cn(menuClasses.indicatorItem, className)}
+    {...props}
+  >
+    <span className={menuClasses.indicator}>
+      <ContextMenuPrimitive.ItemIndicator>
+        <Circle className="size-2 fill-current" />
+      </ContextMenuPrimitive.ItemIndicator>
+    </span>
+    {children}
+  </ContextMenuPrimitive.RadioItem>
+);
+
+/**
  * Entry that opens a submenu. Shows a chevron after its content.
  */
 export const ContextMenuSubTrigger = ({
   className,
+  inset,
   children,
   ...props
-}: ComponentProps<typeof ContextMenuPrimitive.SubTrigger>) => (
+}: ComponentProps<typeof ContextMenuPrimitive.SubTrigger> & {
+  inset?: boolean;
+}) => (
   <ContextMenuPrimitive.SubTrigger
     data-slot="context-menu-sub-trigger"
-    className={cn(menuRow, "data-[state=open]:bg-accent", className)}
+    className={cn(
+      menuClasses.subTrigger,
+      inset && menuClasses.inset,
+      className,
+    )}
     {...props}
   >
     {children}
@@ -167,7 +244,11 @@ export const ContextMenuSubContent = ({
   <ContextMenuPortal>
     <ContextMenuPrimitive.SubContent
       data-slot="context-menu-sub-content"
-      className={cn(menuSurface, className)}
+      className={cn(
+        menuClasses.content,
+        "max-h-(--radix-context-menu-content-available-height)",
+        className,
+      )}
       onContextMenu={containContextMenu(onContextMenu)}
       {...props}
     />
@@ -179,14 +260,14 @@ export const ContextMenuSubContent = ({
  */
 export const ContextMenuLabel = ({
   className,
+  inset,
   ...props
-}: ComponentProps<typeof ContextMenuPrimitive.Label>) => (
+}: ComponentProps<typeof ContextMenuPrimitive.Label> & {
+  inset?: boolean;
+}) => (
   <ContextMenuPrimitive.Label
     data-slot="context-menu-label"
-    className={cn(
-      "text-muted-foreground px-2 py-1.5 text-xs font-semibold",
-      className,
-    )}
+    className={cn(menuClasses.label, inset && menuClasses.inset, className)}
     {...props}
   />
 );
@@ -200,7 +281,7 @@ export const ContextMenuSeparator = ({
 }: ComponentProps<typeof ContextMenuPrimitive.Separator>) => (
   <ContextMenuPrimitive.Separator
     data-slot="context-menu-separator"
-    className={cn("bg-border -mx-1 my-1 h-px", className)}
+    className={cn(menuClasses.separator, className)}
     {...props}
   />
 );
@@ -214,7 +295,7 @@ export const ContextMenuShortcut = ({
 }: ComponentProps<"span">) => (
   <span
     data-slot="context-menu-shortcut"
-    className={cn("text-muted-foreground ml-auto pl-4 text-xs", className)}
+    className={cn(menuClasses.shortcut, className)}
     {...props}
   />
 );

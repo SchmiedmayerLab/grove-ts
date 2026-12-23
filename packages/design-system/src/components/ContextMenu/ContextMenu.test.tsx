@@ -6,13 +6,17 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { vitest } from "vitest";
 import {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
   ContextMenuSeparator,
   ContextMenuShortcut,
   ContextMenuSub,
@@ -97,5 +101,103 @@ describe("ContextMenu", () => {
     fireEvent.keyDown(add, { key: "ArrowRight" });
 
     expect(screen.getByRole("menuitem", { name: "Text" })).toBeInTheDocument();
+  });
+
+  it("skips disabled items and does not run them", () => {
+    const onSelect = vitest.fn();
+    render(
+      <ContextMenu>
+        <ContextMenuTrigger>Area</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem disabled onSelect={onSelect}>
+            Move up
+          </ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>,
+    );
+    fireEvent.contextMenu(screen.getByText("Area"));
+    const item = screen.getByRole("menuitem", { name: "Move up" });
+    expect(item).toHaveAttribute("aria-disabled", "true");
+
+    fireEvent.click(item);
+
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
+  it("closes on Escape and gives the focus back to the trigger", async () => {
+    render(
+      <ContextMenu>
+        <ContextMenuTrigger asChild>
+          <button type="button">Row</button>
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem>Duplicate</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>,
+    );
+    const row = screen.getByRole("button", { name: "Row" });
+    row.focus();
+    fireEvent.contextMenu(row);
+    const menu = screen.getByRole("menu");
+    expect(menu).toContainElement(document.activeElement as HTMLElement);
+
+    fireEvent.keyDown(menu, { key: "Escape" });
+
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    // Radix restores the focus after the menu has unmounted.
+    await waitFor(() => expect(row).toHaveFocus());
+  });
+
+  it("toggles checkbox items and picks one radio item", () => {
+    const Example = () => {
+      const [wrap, setWrap] = useState(false);
+      const [size, setSize] = useState("small");
+      return (
+        <ContextMenu>
+          <ContextMenuTrigger>Area</ContextMenuTrigger>
+          <ContextMenuContent>
+            <ContextMenuCheckboxItem checked={wrap} onCheckedChange={setWrap}>
+              Wrap
+            </ContextMenuCheckboxItem>
+            <ContextMenuRadioGroup value={size} onValueChange={setSize}>
+              <ContextMenuRadioItem value="small">Small</ContextMenuRadioItem>
+              <ContextMenuRadioItem value="large">Large</ContextMenuRadioItem>
+            </ContextMenuRadioGroup>
+          </ContextMenuContent>
+        </ContextMenu>
+      );
+    };
+    render(<Example />);
+    fireEvent.contextMenu(screen.getByText("Area"));
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: "Wrap" }));
+    fireEvent.contextMenu(screen.getByText("Area"));
+    expect(
+      screen.getByRole("menuitemcheckbox", { name: "Wrap" }),
+    ).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Large" }));
+    fireEvent.contextMenu(screen.getByText("Area"));
+    expect(
+      screen.getByRole("menuitemradio", { name: "Large" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      screen.getByRole("menuitemradio", { name: "Small" }),
+    ).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("renders in place without a portal when the container is null", () => {
+    const { container } = render(
+      <ContextMenu>
+        <ContextMenuTrigger>Area</ContextMenuTrigger>
+        <ContextMenuContent container={null}>
+          <ContextMenuItem inset>Duplicate</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>,
+    );
+    fireEvent.contextMenu(screen.getByText("Area"));
+    expect(container).toContainElement(screen.getByRole("menu"));
+    expect(screen.getByRole("menuitem", { name: "Duplicate" })).toHaveClass(
+      "pl-8",
+    );
   });
 });
