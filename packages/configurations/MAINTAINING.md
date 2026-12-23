@@ -31,7 +31,7 @@ Users only need the [README](README.md).
 | `src/typeAwareRules.ts`      | @eslint-react rules that run in ESLint                                                                            |
 | `src/oxfmt.ts`               | oxfmt configuration                                                                                               |
 | `global-types.d.ts`          | Global types entry, published as `./global-types`                                                                 |
-| `tsdown.config.ts`           | Build of the entry points, with declarations from TypeScript 7                                                    |
+| `tsdown.config.ts`           | Build of the entry points and their declarations                                                                  |
 | `test/compatibility.test.ts` | Pins the ESLint and Prettier configurations                                                                       |
 | `test/oxc.test.ts`           | Checks the oxlint and oxfmt configurations                                                                        |
 
@@ -119,9 +119,7 @@ The oxlint TypeScript rules follow typescript-eslint's presets, which `tsdown.co
 After a typescript-eslint update, the next build picks up the new preset rules.
 publint and attw in `pack:lint` check that every export points at a built file.
 The declaration plugin of tsdown picks its compiler by the `typescript` package, which is TypeScript 6 here for typescript-eslint.
-The configuration therefore points its TypeScript 7 generator at the `typescript7` package, which emits the same declarations faster.
-tsdown warns that this generator is experimental.
-Once `typescript` is TypeScript 7, the plugin picks it by itself and the explicit path can go.
+Once `typescript` is TypeScript 7.1 or newer, the plugin picks its declaration API by itself.
 
 ## Global Types
 

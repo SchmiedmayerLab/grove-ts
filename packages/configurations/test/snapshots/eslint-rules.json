@@ -241,6 +241,7 @@
     "import-x/no-mutable-exports": "error",
     "import-x/no-named-as-default": "warn",
     "import-x/no-named-as-default-member": "warn",
+    "import-x/no-self-import": "warn",
     "import-x/no-unresolved": "error",
     "import-x/order": [
       "error",
@@ -265,6 +266,7 @@
         },
         "distinctGroup": true,
         "sortTypesGroup": false,
+        "forceFix": false,
         "named": false,
         "warnOnUnassignedImports": false
       }
@@ -753,6 +755,7 @@
     "import-x/no-mutable-exports": "error",
     "import-x/no-named-as-default": "warn",
     "import-x/no-named-as-default-member": "warn",
+    "import-x/no-self-import": "warn",
     "import-x/no-unresolved": "error",
     "import-x/order": [
       "error",
@@ -777,6 +780,7 @@
         },
         "distinctGroup": true,
         "sortTypesGroup": false,
+        "forceFix": false,
         "named": false,
         "warnOnUnassignedImports": false
       }
@@ -1268,6 +1272,7 @@
     "import-x/no-duplicates": "warn",
     "import-x/no-named-as-default": "warn",
     "import-x/no-named-as-default-member": "warn",
+    "import-x/no-self-import": "warn",
     "import-x/no-unresolved": "error",
     "no-async-promise-executor": "error",
     "no-case-declarations": "error",
@@ -1689,6 +1694,7 @@
     "import-x/no-mutable-exports": "error",
     "import-x/no-named-as-default": "warn",
     "import-x/no-named-as-default-member": "warn",
+    "import-x/no-self-import": "warn",
     "import-x/no-unresolved": "error",
     "import-x/order": [
       "error",
@@ -1713,6 +1719,7 @@
         },
         "distinctGroup": true,
         "sortTypesGroup": false,
+        "forceFix": false,
         "named": false,
         "warnOnUnassignedImports": false
       }
@@ -2485,6 +2492,7 @@
     "import-x/no-mutable-exports": "error",
     "import-x/no-named-as-default": "warn",
     "import-x/no-named-as-default-member": "warn",
+    "import-x/no-self-import": "warn",
     "import-x/no-unresolved": "error",
     "import-x/order": [
       "error",
@@ -2509,6 +2517,7 @@
         },
         "distinctGroup": true,
         "sortTypesGroup": false,
+        "forceFix": false,
         "named": false,
         "warnOnUnassignedImports": false
       }
@@ -3280,6 +3289,7 @@
     "import-x/no-mutable-exports": "error",
     "import-x/no-named-as-default": "warn",
     "import-x/no-named-as-default-member": "warn",
+    "import-x/no-self-import": "warn",
     "import-x/no-unresolved": "error",
     "import-x/order": [
       "error",
@@ -3304,6 +3314,7 @@
         },
         "distinctGroup": true,
         "sortTypesGroup": false,
+        "forceFix": false,
         "named": false,
         "warnOnUnassignedImports": false
       }

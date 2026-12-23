@@ -39,8 +39,5 @@ const config: StorybookConfig = {
     ...viteConfig,
     plugins: withoutLibraryBuildPlugins(viteConfig.plugins ?? []),
   }),
-  typescript: {
-    reactDocgen: "react-docgen-typescript",
-  },
 };
 export default config;

@@ -18,10 +18,7 @@ import {
   type ConfigWithExtends,
 } from "typescript-eslint";
 import { getSonarRuleSet, type SonarjsPlugin } from "../sonarjsRules";
-import {
-  typeAwareReactRules,
-  typeAwareTypeScriptEslintRules,
-} from "../typeAwareRules";
+import { typeAwareReactRules } from "../typeAwareRules";
 import { loadInstalledReactPlugin, loadReactPlugin } from "./reactPlugin";
 import { defineTypedConfig, getIgnoredDirs } from "./shared";
 
@@ -79,14 +76,9 @@ const getTypeAwareConfig = (
         parser,
         parserOptions: { projectService: true, tsconfigRootDir },
       },
-      rules: {
-        ...getSonarRuleSet(sonarjsPlugin as unknown as SonarjsPlugin, {
-          typeAware: true,
-        }),
-        ...Object.fromEntries(
-          typeAwareTypeScriptEslintRules.map((name) => [name, "error"]),
-        ),
-      },
+      rules: getSonarRuleSet(sonarjsPlugin as unknown as SonarjsPlugin, {
+        typeAware: true,
+      }),
     },
     ...(reactStrictConfig
       ? [

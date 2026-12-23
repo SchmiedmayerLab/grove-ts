@@ -221,6 +221,7 @@ export const typeAwareTypeScriptRules = [
   "typescript/no-unsafe-argument",
   "typescript/no-unsafe-assignment",
   "typescript/no-unsafe-call",
+  "typescript/no-unsafe-class-instance-assignment",
   "typescript/no-unsafe-enum-assignment",
   "typescript/no-unsafe-enum-comparison",
   "typescript/no-unsafe-member-access",
