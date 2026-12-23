@@ -13,7 +13,8 @@ type CustomClassGroup =
   | "focus-ring"
   | "no-scrollbar"
   | "interactive-opacity"
-  | "hide-all-hidden";
+  | "hide-all-hidden"
+  | "hover-darken";
 
 /**
  * tailwind-merge that knows the custom utilities defined in tailwind.css.
@@ -35,6 +36,7 @@ const twMerge = extendTailwindMerge<CustomClassGroup>({
       "no-scrollbar": ["no-scrollbar"],
       "interactive-opacity": ["interactive-opacity"],
       "hide-all-hidden": ["hide-all-hidden"],
+      "hover-darken": ["hover-darken"],
     },
   },
 });

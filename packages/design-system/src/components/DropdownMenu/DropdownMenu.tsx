@@ -363,7 +363,10 @@ export const DropdownMenuShortcut = ({
 }: ComponentProps<"span">) => (
   <span
     data-slot="dropdown-menu-shortcut"
-    className={cn("ml-auto text-xs tracking-widest opacity-60", className)}
+    className={cn(
+      "text-muted-foreground ml-auto text-xs tracking-widest",
+      className,
+    )}
     {...props}
   />
 );

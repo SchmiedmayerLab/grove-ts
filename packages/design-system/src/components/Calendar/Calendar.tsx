@@ -165,7 +165,7 @@ export const Calendar = (props: CalendarProps) => {
           day: cn(
             buttonVariance({ variant: "ghost" }),
             "size-9 p-0 text-sm",
-            "data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover:bg-primary/80",
+            "data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover-darken",
           ),
           day_button: "size-full",
           today:

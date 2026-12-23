@@ -51,6 +51,12 @@ describe("cn", () => {
     );
   });
 
+  it("keeps hover-darken next to fill and background image classes", () => {
+    expect(cn("bg-primary bg-linear-to-r", "hover-darken")).toBe(
+      "bg-primary bg-linear-to-r hover-darken",
+    );
+  });
+
   it.each(customUtilities)("knows the %s utility from tailwind.css", (name) => {
     expect(cn(name, name)).toBe(name);
   });
