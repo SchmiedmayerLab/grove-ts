@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   type ExternalToast,
   Toaster as ToasterBase,
@@ -18,18 +18,39 @@ import { useGroveTranslations } from "@/messages/messages";
 interface ToasterProps extends ToasterPropsBase {}
 
 /**
- * Toaster context provider.
+ * Sonner's color variables mapped to the Grove theme tokens,
+ * so toasts follow the light or dark theme of the nearest `GroveProvider`.
  */
-export const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
+const themeStyle = {
+  "--normal-bg": "var(--color-popover)",
+  "--normal-bg-hover": "var(--color-accent)",
+  "--normal-text": "var(--color-popover-foreground)",
+  "--normal-border": "var(--color-border)",
+  "--normal-border-hover": "var(--color-input)",
+  "--gray2": "var(--color-accent)",
+  "--gray5": "var(--color-input)",
+  fontFamily: "inherit",
+} as CSSProperties;
+
+/**
+ * Toaster context provider.
+ * Toasts use the Grove theme tokens and the font of the surrounding page.
+ */
+export const Toaster = ({ style, toastOptions, ...props }: ToasterProps) => {
   const t = useGroveTranslations();
   return (
     <ToasterBase
       data-slot="toaster"
       position="bottom-center"
       containerAriaLabel={t("toaster.label")}
+      style={{ ...themeStyle, ...style }}
       toastOptions={{
         closeButtonAriaLabel: t("toaster.close"),
         ...toastOptions,
+        classNames: {
+          description: "text-muted-foreground!",
+          ...toastOptions?.classNames,
+        },
       }}
       {...props}
     />

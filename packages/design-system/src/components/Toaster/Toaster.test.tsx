@@ -29,6 +29,19 @@ describe("Toaster", () => {
     expect(toastVisible).toBeInTheDocument();
   });
 
+  it("colors toasts with the Grove theme tokens", async () => {
+    render(<Toaster />);
+    toast("Themed");
+    await screen.findByText("Themed");
+    const list = document.querySelector<HTMLElement>("[data-sonner-toaster]");
+    expect(list?.style.getPropertyValue("--normal-bg")).toBe(
+      "var(--color-popover)",
+    );
+    expect(list?.style.getPropertyValue("--normal-text")).toBe(
+      "var(--color-popover-foreground)",
+    );
+  });
+
   it("calls toast error with default duration 5000ms", () => {
     const spy = vi.spyOn(sonner.toast, "error");
 
