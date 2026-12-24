@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 import { IntlProvider, useTranslations } from "use-intl";
 import { z } from "zod";
 import { ToggleSortButton } from "@/components/DataTable/ToggleSortButton";
+import { Slider } from "@/components/Slider";
 import {
   Async,
   BreadcrumbsRoot,
@@ -169,6 +170,16 @@ const renderSignInForm = (error: Error) => {
 };
 
 const testCases: TestCase[] = [
+  {
+    name: "Slider",
+    node: (
+      <>
+        <Slider defaultValue={[1, 2]} />
+        <Slider defaultValue={[1, 2, 3]} />
+      </>
+    ),
+    keys: ["slider.minimum", "slider.maximum", "slider.thumb"],
+  },
   {
     name: "Async",
     node: <Async error>content</Async>,

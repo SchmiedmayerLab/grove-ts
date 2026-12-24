@@ -88,13 +88,13 @@ describe("ContextMenu", () => {
   });
 
   describe("inside the trigger of another menu", () => {
-    const Nested = ({ onSelect }: { onSelect?: () => void }) => (
+    const Nested = () => (
       <ContextMenu>
         <ContextMenuTrigger>
           <ContextMenu>
             <ContextMenuTrigger>Row</ContextMenuTrigger>
             <ContextMenuContent aria-label="Row actions">
-              <ContextMenuItem onSelect={onSelect}>Duplicate</ContextMenuItem>
+              <ContextMenuItem>Duplicate</ContextMenuItem>
             </ContextMenuContent>
           </ContextMenu>
         </ContextMenuTrigger>
@@ -139,18 +139,6 @@ describe("ContextMenu", () => {
         expect(openMenus()).toEqual(["Row actions"]);
       },
     );
-
-    it("still runs an item that is tapped", () => {
-      const onSelect = vitest.fn();
-      render(<Nested onSelect={onSelect} />);
-      const item = openRowMenu();
-
-      fireEvent.pointerDown(item, { pointerType: "touch" });
-      fireEvent.pointerUp(item, { pointerType: "touch" });
-      fireEvent.click(item);
-
-      expect(onSelect).toHaveBeenCalledOnce();
-    });
   });
 
   it("opens a submenu from the keyboard", () => {

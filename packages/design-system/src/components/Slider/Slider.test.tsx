@@ -63,6 +63,11 @@ describe("Slider", () => {
     expect(
       screen.getAllByRole("slider").map((thumb) => thumb.ariaLabel),
     ).toEqual(["Lowest price", "Highest price"]);
+
+    rerender(<Slider value={[20]} thumbLabels={["Lowest price"]} />);
+    expect(
+      screen.getByRole("slider", { name: "Lowest price" }),
+    ).toBeInTheDocument();
   });
 
   it("takes its name from the label of a Field", () => {

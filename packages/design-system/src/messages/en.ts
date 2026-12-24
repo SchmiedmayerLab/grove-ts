@@ -153,6 +153,11 @@ export const enMessages = {
     firebaseError: "Sign in error: {code}. Please try again.",
     unknownError: "Unknown error. Please try again.",
   },
+  slider: {
+    minimum: "Minimum",
+    maximum: "Maximum",
+    thumb: "Value {position} of {count}",
+  },
   spinner: {
     label: "Loading...",
   },
