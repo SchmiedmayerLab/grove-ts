@@ -308,6 +308,23 @@ test("ignores members it does not know", async () => {
   expect(extended).toEqual(known);
 });
 
+test.each<[string, object]>([
+  ["constructor", { name: nameOf("constructor") }],
+  ["constructor", { name: nameOf("constructor"), constructor: {} }],
+  ["altitude", { name: nameOf("altitude"), altitude: {} }],
+  ["altitude", { dataSource: {}, altitude: {} }],
+])("omits %s, which the guide does not name", async (type, point) => {
+  const result = await convertDataPoint(point, {
+    ...(await context()),
+    importKey: "point-1",
+  });
+  expect(result).toEqual({
+    id: "point-1",
+    sourceToken: type,
+    omissions: [{ element: type, reason: "not-admitted" }],
+  });
+});
+
 test("identifies a data point by the last segment of its name", async () => {
   const versions = await Promise.all(
     [

@@ -197,6 +197,17 @@ describe("convertMeasureGroup", () => {
     ]);
   });
 
+  test("reports what disqualifies a group before its missing measures", async () => {
+    const [result] = await convertMeasureGroup(
+      { ...group, category: 2, measures: [] },
+      zone,
+      await context(),
+    );
+    expect(result?.omissions).toEqual([
+      { element: "category", reason: "not-admitted" },
+    ]);
+  });
+
   test("reports a group without measures", async () => {
     expect(await convertMeasures()).toEqual([
       {

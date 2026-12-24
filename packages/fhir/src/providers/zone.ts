@@ -117,6 +117,10 @@ export class Zone {
         : (this.#instant(at + hour * 3_600_000) ??
           refuse(`has no ${hour}:00 in ${this.#path}.`));
     const start = boundary(midnight);
+    // Local mean time, before a place had a zone, has an offset FHIR cannot state.
+    if ((this.#wall(start) - start) % 60_000 !== 0) {
+      return refuse(`has no offset in whole minutes in ${this.#path}.`);
+    }
     if (this.#wall(start) >= midnight + DAY) {
       return refuse(`does not exist in ${this.#path}.`);
     }

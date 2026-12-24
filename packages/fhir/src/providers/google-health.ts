@@ -50,7 +50,8 @@ export interface GoogleHealthContext extends ConversionContext {
   readonly importKey?: string;
 }
 
-const { tokens } = sources["google-health-api"];
+/** The source rows by token; a map, because a payload names the token. */
+const tokens = new Map(Object.entries(sources["google-health-api"].tokens));
 
 const sample = z.object({
   sampleTime: z.object({ physicalTime: z.string(), utcOffset: z.string() }),
@@ -161,7 +162,7 @@ const convertSleep = async (
       "must state each type once.",
     );
   }
-  const admitted = new Set((tokens.sleep ?? []).map(({ path }) => path));
+  const admitted = new Set((tokens.get("sleep") ?? []).map(({ path }) => path));
   const values = new Map<string, Decimal | undefined>();
   const omissions: Omission[] = [];
   const state = (
@@ -215,7 +216,7 @@ const tokenOf = (member: string): string =>
  * Converts one data point of the Google Health API, as `dataPoints.list` returns it.
  *
  * The member that holds the data, such as `weight`, selects the conversion. A type the guide does
- * not name is omitted under the type of its `name`.
+ * not name is omitted.
  */
 export const convertDataPoint = async (
   point: unknown,
@@ -225,10 +226,13 @@ export const convertDataPoint = async (
     z.looseObject({ name: z.string().nullish() }),
     point,
   );
-  const [member, ...others] = Object.keys(members).filter(
-    (key) => tokenOf(key) in tokens,
+  const [member, ...others] = Object.keys(members).filter((key) =>
+    tokens.has(tokenOf(key)),
   );
-  const token = member ? tokenOf(member) : NAME.exec(name ?? "")?.[1];
+  // Without a member the guide knows, `name` states the type, or else the member itself.
+  const [unknown] = Object.keys(members).filter((key) => key !== "dataSource");
+  const type = NAME.exec(name ?? "")?.[1] ?? (unknown && tokenOf(unknown));
+  const token = member ? tokenOf(member) : type;
   if (token === undefined || others.length > 0) {
     throw new ConversionError(
       "invalid-payload",
@@ -242,7 +246,7 @@ export const convertDataPoint = async (
     id: nativeId(name, token, context.importKey),
     scope: requireScope("account", context.account),
   };
-  const [first] = tokens[token] ?? [];
+  const [first] = tokens.get(token) ?? [];
   if (member === undefined || first === undefined) {
     return omitted(source, token, "not-admitted");
   }
