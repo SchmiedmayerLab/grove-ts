@@ -235,20 +235,55 @@ describe("ContextMenu", () => {
     ).toHaveAttribute("aria-checked", "false");
   });
 
+  it("lines up inset entries with checkbox and radio items", () => {
+    render(
+      <ContextMenu>
+        <ContextMenuTrigger>Area</ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuLabel inset>Edit</ContextMenuLabel>
+          <ContextMenuItem inset>Duplicate</ContextMenuItem>
+          <ContextMenuSub>
+            <ContextMenuSubTrigger inset>Add</ContextMenuSubTrigger>
+          </ContextMenuSub>
+        </ContextMenuContent>
+      </ContextMenu>,
+    );
+    fireEvent.contextMenu(screen.getByText("Area"));
+    for (const text of ["Edit", "Duplicate", "Add"])
+      expect(screen.getByText(text)).toHaveClass("pl-8");
+  });
+
+  it("leaves a mouse press on the menu to the browser", () => {
+    const onPointerDown = vitest.fn();
+    render(
+      <ContextMenu>
+        <ContextMenuTrigger>Area</ContextMenuTrigger>
+        <ContextMenuContent onPointerDown={onPointerDown}>
+          <ContextMenuItem>Duplicate</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>,
+    );
+    fireEvent.contextMenu(screen.getByText("Area"));
+
+    const allowed = fireEvent.pointerDown(screen.getByRole("menuitem"), {
+      pointerType: "mouse",
+    });
+
+    expect(allowed).toBe(true);
+    expect(onPointerDown).toHaveBeenCalledOnce();
+  });
+
   it("renders in place without a portal when the container is null", () => {
     const { container } = render(
       <ContextMenu>
         <ContextMenuTrigger>Area</ContextMenuTrigger>
         <ContextMenuContent container={null}>
-          <ContextMenuItem inset>Duplicate</ContextMenuItem>
+          <ContextMenuItem>Duplicate</ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>,
     );
     fireEvent.contextMenu(screen.getByText("Area"));
     expect(container).toContainElement(screen.getByRole("menu"));
-    expect(screen.getByRole("menuitem", { name: "Duplicate" })).toHaveClass(
-      "pl-8",
-    );
   });
 
   it.each([
