@@ -265,10 +265,16 @@ test.each([
     },
   ],
   [
-    "exercise.interval",
-    "not-yet-implemented",
+    "exercise.exerciseType",
+    "not-admitted",
     "exercise",
-    { exercise: { interval, exerciseType: "RUNNING" } },
+    { exercise: { interval, exerciseType: "EXERCISE_TYPE_UNSPECIFIED" } },
+  ],
+  [
+    "exercise.exerciseType",
+    "missing-required-evidence",
+    "exercise",
+    { exercise: { interval } },
   ],
   ["payload", "not-yet-implemented", "heart-rate", { heartRate: {} }],
   ["altitude", "not-admitted", "altitude", { altitude: {} }],
@@ -399,5 +405,30 @@ test.each<[string, object]>([
   await expect(convertDataPoint(point, await context())).rejects.toMatchObject({
     code: "invalid-payload",
     path,
+  });
+});
+
+test.each([
+  ["WEIGHTLIFTING", ["strength-training", "WEIGHTLIFTING"], undefined],
+  ["OTHER", ["other", "OTHER"], undefined],
+  ["EXERCISE_TYPE_FROM_LATER", ["other"], "EXERCISE_TYPE_FROM_LATER"],
+  // A name every object inherits.
+  ["constructor", ["other"], "constructor"],
+])("converts an exercise of the type %s", async (exerciseType, codes, text) => {
+  const result = await convertDataPoint(
+    { name: nameOf("exercise"), exercise: { interval, exerciseType } },
+    await context(),
+  );
+  const systems = [
+    "https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity",
+    "https://grovealliance.org/fhir/google-health/CodeSystem/google-health-exercise-type",
+  ];
+  const [observation] = observations(result);
+  expect(observation?.effectivePeriod).toMatchObject({
+    start: "2026-08-19T23:00:00-07:00",
+  });
+  expect(observation?.valueCodeableConcept).toStrictEqual({
+    coding: codes.map((code, index) => ({ system: systems[index], code })),
+    ...(text !== undefined && { text }),
   });
 });

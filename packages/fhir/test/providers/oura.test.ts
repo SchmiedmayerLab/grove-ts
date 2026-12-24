@@ -13,6 +13,7 @@ import {
   convertDailySpo2,
   convertSleep,
   convertVo2Max,
+  convertWorkout,
 } from "../../src/providers/oura.js";
 import { observations, producer, recordedAt } from "./support.js";
 
@@ -212,4 +213,51 @@ test("requires the participant's zone and a key space", async () => {
     code: "invalid-configuration",
     path: "documentKeySpace.system",
   });
+});
+
+describe("convertWorkout", () => {
+  const workout = {
+    id: "workout-one",
+    activity: "walking",
+    day: "2026-08-20",
+    start_datetime: "2026-08-20T07:00:00.000-07:00",
+    end_datetime: "2026-08-20T07:45:00.000-07:00",
+    intensity: "moderate",
+    source: "confirmed",
+  };
+
+  test("keeps the activity as text and derives none from it", async () => {
+    const result = await convertWorkout(workout, await context());
+    expect(result.sourceToken).toBe("workout");
+    expect(observations(result)[0]).toMatchObject({
+      effectivePeriod: {
+        start: workout.start_datetime,
+        end: workout.end_datetime,
+      },
+    });
+    expect(observations(result)[0]?.valueCodeableConcept).toStrictEqual({
+      coding: [
+        {
+          system:
+            "https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity",
+          code: "other",
+        },
+      ],
+      text: "walking",
+    });
+  });
+
+  test.each([undefined, null, "", " "])(
+    "omits the activity %o",
+    async (activity) => {
+      const result = await convertWorkout(
+        { ...workout, activity },
+        await context(),
+      );
+      expect(result.record).toBeUndefined();
+      expect(result.omissions).toEqual([
+        { element: "activity", reason: "missing-required-evidence" },
+      ]);
+    },
+  );
 });

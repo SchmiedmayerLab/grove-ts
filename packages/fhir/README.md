@@ -191,7 +191,8 @@ const point = await convertDataPoint(dataPoint, {
   The application assigns one key to each such record, not to a batch, and keeps it.
 
 A result has a `record` with its Bundle, or `omissions` that name each element left out and the reason.
-Workouts and native heart rate series are omitted.
+A workout states a shared activity beside the provider's own type; Oura documents no types, so its text is kept instead.
+Native heart rate series are omitted.
 A `ConversionError` names the faulty member in `path`: `invalid-payload` is a fault in this record, including its `recordedAt`, `timeZone` or `importKey`, and `invalid-configuration` one that every record would repeat.
 The [Grove FHIR notice](GROVE-FHIR-NOTICE.md) covers the identifiers of the providers.
 

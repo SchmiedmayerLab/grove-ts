@@ -12,6 +12,7 @@ import type { BusinessIdentifier } from "../exchange/identity.js";
 import { sources } from "./contract.generated.js";
 import {
   convertSource,
+  convertWorkout as convertActivityType,
   omitted,
   parsePayload,
   readMembers,
@@ -45,20 +46,21 @@ const identifier = z
   .union([z.int().min(0), z.string().regex(/^(?:0|[1-9]\d*)$/u)])
   .transform(String);
 
+const measure = z.object({ value: z.int(), type: z.int(), unit: z.int() });
 const measureGroup = z.object({
   grpid: identifier,
   attrib: z.int(),
   category: z.int(),
   date: epoch,
   modified: epoch.nullish(),
-  measures: z.array(z.object({ value: z.int(), type: z.int(), unit: z.int() })),
+  measures: z.array(measure),
 });
 const activity = z.object({
   date: z.string(),
   timezone: z.string(),
   modified: epoch.nullish(),
 });
-const sleepSummary = z.object({
+const session = z.object({
   id: identifier,
   timezone: z.string(),
   startdate: epoch,
@@ -66,15 +68,26 @@ const sleepSummary = z.object({
   modified: epoch.nullish(),
 });
 
+const workout = z.object({
+  attrib: z.int().nullish(),
+  category: z.int().nullish(),
+});
+
 const { tokens } = sources.withings;
 const VALUE = "measure.value*10^unit";
 
-/**
- * Types the guide admits without the evidence to convert them: Withings states no unit for the
- * ECG intervals (135 to 138), the guide records no encoding for the atrial fibrillation results
- * (130, 139), and type 196 is a score, not the skin conductance the guide maps it to.
- */
-const WITHOUT_EVIDENCE = new Set([130, 135, 136, 137, 138, 139, 196]);
+/** The ECG intervals, which the guide admits although Withings states no unit for them. */
+const WITHOUT_EVIDENCE = new Set([135, 136, 137, 138]);
+/** The ECG classification, whose value is a code. */
+const CLASSIFICATION = 130;
+
+const scaled = (
+  stated: z.output<typeof measure> | undefined,
+): Decimal | undefined => {
+  const read = stated && decimal(stated.value);
+  // Withings states heights in metres, the measurement in centimetres.
+  return read && scale(read, stated.type === 4 ? stated.unit + 2 : stated.unit);
+};
 
 const source = (
   token: string,
@@ -105,14 +118,12 @@ export const convertMeasureGroup = async (
   );
   requireRecordedAfter(context.recordedAt, modified);
   const effective = instantIn(new Zone(timezone, "timezone"), date * 1000);
-  const values = new Map<number, Decimal | undefined>();
-  const repeated = new Set<number>();
-  for (const { type, value, unit } of measures) {
-    if (values.has(type)) repeated.add(type);
-    const read = decimal(value);
-    // Withings states heights in metres, the measurement in centimetres.
-    values.set(type, read && scale(read, type === 4 ? unit + 2 : unit));
-  }
+  const values = new Map(measures.map((stated) => [stated.type, stated]));
+  const repeated = new Set(
+    measures
+      .filter((stated) => values.get(stated.type) !== stated)
+      .map(({ type }) => type),
+  );
   const convert = async (
     token: string,
     path: string,
@@ -138,21 +149,23 @@ export const convertMeasureGroup = async (
       convert(
         "getmeas:9+10",
         "measure-group",
-        { diastolic: values.get(9), systolic: values.get(10) },
+        { diastolic: scaled(values.get(9)), systolic: scaled(values.get(10)) },
         pair ? undefined : "missing-required-evidence",
       ),
     );
   }
-  for (const [type, value] of [...values].toSorted(([a], [b]) => a - b)) {
+  for (const [type, stated] of [...values].toSorted(([a], [b]) => a - b)) {
     if (type === 9 || type === 10) continue;
     const token = `getmeas:${type}`;
-    const [element = { omission: "not-admitted" as const }] =
+    const [element = { path: VALUE, omission: "not-admitted" as const }] =
       tokens[token] ?? [];
     results.push(
       convert(
         token,
-        VALUE,
-        value,
+        element.path,
+        type === CLASSIFICATION
+          ? { code: String(stated.value) }
+          : scaled(stated),
         WITHOUT_EVIDENCE.has(type) || (!element.omission && repeated.has(type))
           ? "missing-required-evidence"
           : element.omission,
@@ -215,16 +228,13 @@ export const convertActivity = async (
   );
 };
 
-/** Converts one row of a sleep `getsummary` response, one result for each stage or average. */
-export const convertSleepSummary = async (
-  row: unknown,
-  context: WithingsContext,
-): Promise<ConversionResult[]> => {
+/** The identifier and the period of a row, in its own time zone. */
+const sessionOf = (row: unknown, { recordedAt }: WithingsContext) => {
   const { id, timezone, startdate, enddate, modified } = parsePayload(
-    sleepSummary,
+    session,
     row,
   );
-  requireRecordedAfter(context.recordedAt, modified);
+  requireRecordedAfter(recordedAt, modified);
   if (enddate <= startdate) {
     throw new ConversionError(
       "invalid-payload",
@@ -232,16 +242,40 @@ export const convertSleepSummary = async (
       "must be after startdate.",
     );
   }
-  const session = [startdate * 1000, enddate * 1000] as const;
-  return convertRow(
-    "getsummary",
+  const bounds = [startdate * 1000, enddate * 1000] as const;
+  return {
     id,
-    row,
-    context,
-    periodIn(new Zone(timezone, "timezone"), session, true),
-    (value, path) =>
-      path.endsWith("duration")
-        ? duration(Number(value), 60, Number(value) <= enddate - startdate)
-        : decimal(value),
+    seconds: enddate - startdate,
+    effective: periodIn(new Zone(timezone, "timezone"), bounds, true),
+  };
+};
+
+/** Converts one row of a sleep `getsummary` response, one result for each stage or average. */
+export const convertSleepSummary = async (
+  row: unknown,
+  context: WithingsContext,
+): Promise<ConversionResult[]> => {
+  const { id, seconds, effective } = sessionOf(row, context);
+  return convertRow("getsummary", id, row, context, effective, (value, path) =>
+    path.endsWith("duration")
+      ? duration(Number(value), 60, Number(value) <= seconds)
+      : decimal(value),
   );
+};
+
+/**
+ * Converts one row of a `getworkouts` response with its activity.
+ *
+ * A workout that may belong to another user (`attrib` 1) is omitted.
+ */
+export const convertWorkout = async (
+  row: unknown,
+  context: WithingsContext,
+): Promise<ConversionResult> => {
+  const { id, effective } = sessionOf(row, context);
+  const { attrib, category } = parsePayload(workout, row);
+  const record = source("getworkouts:interval", id, context);
+  return attrib === 1
+    ? omitted(record, "attrib", "not-admitted")
+    : convertActivityType(record, context, effective, category?.toString());
 };

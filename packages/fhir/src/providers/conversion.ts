@@ -8,7 +8,7 @@
 
 import type * as R4 from "fhir/r4.js";
 import type { z } from "zod";
-import { ConversionError } from "../exchange/error.js";
+import { ConversionError, requireText } from "../exchange/error.js";
 import {
   requireIdentifier,
   type BusinessIdentifier,
@@ -46,7 +46,7 @@ export type OmissionReason =
   | "not-admitted"
   /** The source record lacks evidence the conversion requires. */
   | "missing-required-evidence"
-  /** The value is outside the measurement's domain, or a JSON number cannot state it. */
+  /** The measurement does not admit the value, or a JSON number cannot state it. */
   | "invalid-value";
 
 /** A source element without an output, and why. */
@@ -75,8 +75,16 @@ export interface Source {
 export type Effective = Partial<R4.Observation> &
   Pick<R4.Observation, "effectiveDateTime" | "effectivePeriod">;
 
+/** A coded result, with the provider's own code or text beside the shared one. */
+interface Result {
+  readonly code: string;
+  readonly exact?: R4.Coding;
+  readonly text?: string;
+}
+
 /** A stated value, one for each component of a panel, or `undefined` if it cannot be stated. */
 export type Value =
+  | Result
   | Decimal
   | Readonly<Record<"diastolic" | "systolic", Decimal | undefined>>
   | undefined;
@@ -153,14 +161,13 @@ export const requireRecordedAfter = (
 
 const quantity = (
   value: Decimal | undefined,
-  { unit, minimum, maximum, integer }: QuantityContract,
+  { unit, minimum, maximum }: QuantityContract,
 ): R4.Quantity | undefined => {
   const number = value && jsonNumber(value);
   if (
     number === undefined ||
     (minimum !== undefined && number < minimum) ||
-    (maximum !== undefined && number > maximum) ||
-    (integer === true && !Number.isInteger(number))
+    (maximum !== undefined && number > maximum)
   ) {
     return undefined;
   }
@@ -171,8 +178,21 @@ const quantity = (
 const result = (
   value: Value,
   measurement: Measurement,
-): Pick<R4.Observation, "component" | "valueQuantity"> | undefined => {
+):
+  | Pick<R4.Observation, "component" | "valueCodeableConcept" | "valueQuantity">
+  | undefined => {
   if (value === undefined) return undefined;
+  if ("code" in value) {
+    const { code, exact, text } = value;
+    if (!measurement.result?.codes.includes(code)) return undefined;
+    const shared = { system: measurement.result.system, code };
+    return {
+      valueCodeableConcept: {
+        coding: exact ? [shared, exact] : [shared],
+        ...(text !== undefined && { text }),
+      },
+    };
+  }
   if ("coefficient" in value) {
     const valueQuantity =
       measurement.quantity && quantity(value, measurement.quantity);
@@ -196,7 +216,13 @@ const observation = (
 ): RecordOutput | undefined => {
   const stated = result(value, measurement);
   if (stated === undefined) return undefined;
-  const method = measurement.method ?? (chosen && { code: chosen });
+  const method =
+    measurement.method ??
+    (chosen && {
+      system:
+        "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+      code: chosen,
+    });
   return {
     role: role ?? id,
     resource: {
@@ -209,17 +235,7 @@ const observation = (
       code: { coding: [...measurement.codes] },
       ...effective,
       ...stated,
-      ...(method && {
-        method: {
-          coding: [
-            {
-              ...method,
-              system:
-                "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
-            },
-          ],
-        },
-      }),
+      ...(method && { method: { coding: [method] } }),
     },
   };
 };
@@ -293,6 +309,36 @@ export const convertSource = async (
     outputs,
   });
   return { id, sourceToken: token, record, omissions };
+};
+
+/**
+ * Converts a workout with the provider's type of its activity.
+ *
+ * A type the guide's release does not list keeps its text beside the shared activity `other`. The
+ * activity is never read from a text.
+ */
+export const convertWorkout = async (
+  source: Source,
+  context: ConversionContext,
+  effective: Effective,
+  type: string | null | undefined,
+): Promise<ConversionResult> => {
+  const [element] = sources[source.provider].tokens[source.token] ?? [];
+  if (!element?.activity) throw new Error(`${source.token} is no workout.`);
+  const { path, system, types } = element.activity;
+  if (!type?.trim()) return omitted(source, path, "missing-required-evidence");
+  const code = Object.hasOwn(types, type) ? types[type] : undefined;
+  if (code === null) return omitted(source, path, "not-admitted");
+  const value: Result =
+    code === undefined
+      ? { code: "other", text: requireText("invalid-payload", path, type) }
+      : { code, exact: { system, code: type } };
+  return convertSource(
+    source,
+    context,
+    effective,
+    new Map([[element.path, value]]),
+  );
 };
 
 /** The key space of a provider's records, under the name of the member that states it. */
