@@ -37,6 +37,14 @@
       "types": "./dist/exchange/index.d.ts",
       "default": "./dist/exchange/index.js"
     },
+    "./google-health": {
+      "types": "./dist/providers/google-health.d.ts",
+      "default": "./dist/providers/google-health.js"
+    },
+    "./oura": {
+      "types": "./dist/providers/oura.d.ts",
+      "default": "./dist/providers/oura.js"
+    },
     "./withings": {
       "types": "./dist/providers/withings.d.ts",
       "default": "./dist/providers/withings.js"

@@ -32,6 +32,7 @@ export interface IdentityOptions {
 const ROLES = {
   "provider-record": "source-record",
   "provider-output": "source-output",
+  "provider-artifact": "source-artifact",
   "device-snapshot": "device-snapshot",
   "record-version": "record-version",
 } as const;
