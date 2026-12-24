@@ -15,12 +15,9 @@ import {
   type IdentityKind,
 } from "../src/exchange/identity.js";
 import { createProducer, type ProducerOptions } from "../src/exchange/index.js";
+import { utcInstant } from "../src/exchange/instant.js";
 import { producerWith } from "../src/exchange/producer.js";
-import {
-  assembleRecord,
-  utcInstant,
-  type RecordDraft,
-} from "../src/exchange/record.js";
+import { assembleRecord, type RecordDraft } from "../src/exchange/record.js";
 import { bundleSchema } from "../src/index.js";
 import vectors from "./resources/exchange-protocol.json" with { type: "json" };
 import golden from "./resources/exchange-records.json" with { type: "json" };

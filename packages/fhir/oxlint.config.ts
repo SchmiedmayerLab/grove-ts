@@ -16,6 +16,7 @@ export default defineConfig({
       files: [
         "src/exchange/record.ts",
         "src/modules/*.custom.ts",
+        "src/providers/*.ts",
         "src/questionnaire-authoring/data.generated.ts",
         "test/exchange.test.ts",
         "test/helpers.test.ts",
