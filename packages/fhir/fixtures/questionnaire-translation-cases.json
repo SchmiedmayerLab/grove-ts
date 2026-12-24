@@ -1283,6 +1283,202 @@
           "Questionnaire.item[4].answerOption[1].valueCoding.display"
         ]
       }
+    },
+    {
+      "name": "leaves UCUM out of answerValueSets and lists a coding without a system",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "contained": [
+          {
+            "resourceType": "ValueSet",
+            "id": "intervals",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "http://unitsofmeasure.org",
+                  "concept": [
+                    { "code": "h", "display": "h" },
+                    { "code": "d", "display": "d" }
+                  ]
+                },
+                {
+                  "system": "https://example.org/fhir/CodeSystem/durations",
+                  "concept": [{ "code": "shift", "display": "shifts" }]
+                }
+              ]
+            }
+          },
+          {
+            "resourceType": "ValueSet",
+            "id": "spans",
+            "status": "active",
+            "expansion": {
+              "timestamp": "2026-01-01",
+              "contains": [
+                {
+                  "system": "http://unitsofmeasure.org",
+                  "code": "wk",
+                  "display": "wk"
+                },
+                {
+                  "system": "https://example.org/fhir/CodeSystem/durations",
+                  "code": "term",
+                  "display": "school terms",
+                  "_display": {
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                        "extension": [
+                          { "url": "lang", "valueCode": "de" },
+                          { "url": "content", "valueString": "Schulhalbjahre" }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "interval",
+            "text": "Interval",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Abstand" }
+                  ]
+                }
+              ]
+            },
+            "type": "choice",
+            "answerValueSet": "#intervals"
+          },
+          {
+            "linkId": "span",
+            "text": "Span",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Zeitraum" }
+                  ]
+                }
+              ]
+            },
+            "type": "open-choice",
+            "answerValueSet": "#spans"
+          },
+          {
+            "linkId": "glasses",
+            "text": "Glasses per day",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Gläser pro Tag" }
+                  ]
+                }
+              ]
+            },
+            "type": "integer",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+                "valueCoding": { "display": "glasses" }
+              }
+            ]
+          },
+          {
+            "linkId": "amount",
+            "text": "Amount",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Menge" }
+                  ]
+                }
+              ]
+            },
+            "type": "quantity",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+                "valueCoding": { "code": "cup", "display": "cups" }
+              }
+            ]
+          },
+          {
+            "linkId": "size",
+            "text": "Size",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Größe" }
+                  ]
+                }
+              ]
+            },
+            "type": "choice",
+            "answerOption": [
+              { "valueCoding": { "code": "small", "display": "Small" } }
+            ]
+          }
+        ]
+      },
+      "texts": [
+        { "path": "Questionnaire.item[0].text", "source": "Interval" },
+        { "path": "Questionnaire.item[1].text", "source": "Span" },
+        { "path": "Questionnaire.item[2].text", "source": "Glasses per day" },
+        { "path": "Questionnaire.item[3].text", "source": "Amount" },
+        { "path": "Questionnaire.item[4].text", "source": "Size" },
+        {
+          "path": "Questionnaire.contained[0].compose.include[1].concept[0].display",
+          "source": "shifts"
+        },
+        {
+          "path": "Questionnaire.contained[1].expansion.contains[1].display",
+          "source": "school terms"
+        },
+        {
+          "path": "Questionnaire.item[2].extension[0].valueCoding.display",
+          "source": "glasses"
+        },
+        {
+          "path": "Questionnaire.item[3].extension[0].valueCoding.display",
+          "source": "cups"
+        },
+        {
+          "path": "Questionnaire.item[4].answerOption[0].valueCoding.display",
+          "source": "Small"
+        }
+      ],
+      "languages": ["en", "de"],
+      "untranslated": {
+        "de": [
+          "Questionnaire.contained[0].compose.include[1].concept[0].display",
+          "Questionnaire.item[2].extension[0].valueCoding.display",
+          "Questionnaire.item[3].extension[0].valueCoding.display",
+          "Questionnaire.item[4].answerOption[0].valueCoding.display"
+        ]
+      }
     }
   ]
 }
