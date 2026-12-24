@@ -1,0 +1,1288 @@
+{
+  "description": "Shared cases for catalog/questionnaire-translatable-texts.json. texts and untranslated compare as sets; languages compare without regard to case, with the base language first.",
+  "cases": [
+    {
+      "name": "lists every text a participant sees, through nested items and answerValueSet, and no other, also not an unreferenced ValueSet",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "title": "Check-in",
+        "_title": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                { "url": "lang", "valueCode": "de" },
+                { "url": "content", "valueString": "Befragung" }
+              ]
+            }
+          ]
+        },
+        "description": "Weekly",
+        "purpose": "Not shown",
+        "_purpose": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                { "url": "lang", "valueCode": "fr" },
+                { "url": "content", "valueString": "Pas affiché" }
+              ]
+            }
+          ]
+        },
+        "useContext": [
+          {
+            "code": {
+              "system": "http://terminology.hl7.org/CodeSystem/usage-context-type",
+              "code": "focus",
+              "display": "Not shown"
+            },
+            "valueCodeableConcept": { "text": "Not shown" }
+          }
+        ],
+        "contained": [
+          {
+            "resourceType": "ValueSet",
+            "id": "drinks",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "https://example.org/drinks",
+                  "concept": [
+                    {
+                      "code": "tea",
+                      "display": "Tea",
+                      "_display": {
+                        "extension": [
+                          {
+                            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                            "extension": [
+                              { "url": "lang", "valueCode": "de" },
+                              { "url": "content", "valueString": "Tee" }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    { "code": "water" }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "resourceType": "ValueSet",
+            "id": "moods",
+            "status": "active",
+            "expansion": {
+              "timestamp": "2026-01-01",
+              "contains": [
+                {
+                  "system": "https://example.org/moods",
+                  "code": "good",
+                  "display": "Good"
+                }
+              ]
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "section",
+            "type": "group",
+            "text": "Section",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Abschnitt" }
+                  ]
+                }
+              ]
+            },
+            "code": [
+              {
+                "system": "http://loinc.org",
+                "code": "0000-0",
+                "display": "Not shown"
+              }
+            ],
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-shortText",
+                "valueString": "Sec"
+              },
+              {
+                "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-observation-extract-category",
+                "valueCodeableConcept": { "text": "Not shown" }
+              }
+            ],
+            "item": [
+              {
+                "linkId": "drink",
+                "prefix": "1.",
+                "type": "open-choice",
+                "text": "What did you drink?",
+                "_text": {
+                  "extension": [
+                    {
+                      "url": "http://hl7.org/fhir/StructureDefinition/rendering-markdown",
+                      "valueMarkdown": "What did you **drink**?"
+                    }
+                  ]
+                },
+                "extension": [
+                  {
+                    "url": "https://example.org/note",
+                    "valueString": "Not shown"
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-openLabel",
+                    "valueString": "Something else"
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/targetConstraint",
+                    "extension": [
+                      { "url": "key", "valueId": "one" },
+                      { "url": "human", "valueString": "Choose one" }
+                    ]
+                  },
+                  {
+                    "url": "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-itemMedia",
+                    "valueAttachment": {
+                      "contentType": "image/png",
+                      "data": "iVBORw0KGgo=",
+                      "title": "A cup"
+                    }
+                  }
+                ],
+                "answerValueSet": "#drinks"
+              },
+              {
+                "linkId": "choice",
+                "type": "choice",
+                "text": "Pick",
+                "answerOption": [
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/drinks",
+                      "code": "coffee",
+                      "display": "Coffee"
+                    },
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-optionPrefix",
+                        "valueString": "a)"
+                      }
+                    ]
+                  },
+                  {
+                    "valueCoding": {
+                      "system": "https://example.org/drinks",
+                      "code": "milk"
+                    }
+                  },
+                  { "valueString": "Juice" },
+                  { "valueInteger": 3 }
+                ],
+                "item": [
+                  {
+                    "linkId": "why",
+                    "type": "string",
+                    "text": "Why?",
+                    "_text": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                          "extension": [
+                            { "url": "lang", "valueCode": "de" },
+                            { "url": "content", "valueString": "Warum?" }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "linkId": "weight",
+                "type": "quantity",
+                "text": "Weight",
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+                    "valueCoding": {
+                      "system": "http://unitsofmeasure.org",
+                      "code": "kg",
+                      "display": "kg"
+                    }
+                  }
+                ]
+              },
+              {
+                "linkId": "height",
+                "text": "Height",
+                "type": "decimal",
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+                    "valueCoding": {
+                      "system": "http://unitsofmeasure.org",
+                      "code": "cm",
+                      "display": "cm"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "linkId": "name",
+            "type": "string",
+            "text": "Name",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/entryFormat",
+                "valueString": "First and last"
+              }
+            ]
+          }
+        ]
+      },
+      "texts": [
+        { "path": "Questionnaire.title", "source": "Check-in" },
+        { "path": "Questionnaire.description", "source": "Weekly" },
+        { "path": "Questionnaire.item[0].text", "source": "Section" },
+        {
+          "path": "Questionnaire.item[0].extension[0].valueString",
+          "source": "Sec"
+        },
+        {
+          "path": "Questionnaire.item[0].item[0].text",
+          "source": "What did you drink?"
+        },
+        {
+          "path": "Questionnaire.item[0].item[0].text.extension[0].valueMarkdown",
+          "source": "What did you **drink**?"
+        },
+        { "path": "Questionnaire.item[0].item[0].prefix", "source": "1." },
+        {
+          "path": "Questionnaire.item[0].item[0].extension[1].valueString",
+          "source": "Something else"
+        },
+        {
+          "path": "Questionnaire.item[0].item[0].extension[2].extension[1].valueString",
+          "source": "Choose one"
+        },
+        {
+          "path": "Questionnaire.item[0].item[0].extension[3].valueAttachment.title",
+          "source": "A cup"
+        },
+        { "path": "Questionnaire.item[0].item[2].text", "source": "Weight" },
+        { "path": "Questionnaire.item[1].text", "source": "Name" },
+        {
+          "path": "Questionnaire.item[1].extension[0].valueString",
+          "source": "First and last"
+        },
+        {
+          "path": "Questionnaire.contained[0].compose.include[0].concept[0].display",
+          "source": "Tea"
+        },
+        { "path": "Questionnaire.item[0].item[1].text", "source": "Pick" },
+        {
+          "path": "Questionnaire.item[0].item[1].answerOption[0].valueCoding.display",
+          "source": "Coffee"
+        },
+        {
+          "path": "Questionnaire.item[0].item[1].answerOption[0].extension[0].valueString",
+          "source": "a)"
+        },
+        {
+          "path": "Questionnaire.item[0].item[1].answerOption[2].valueString",
+          "source": "Juice"
+        },
+        {
+          "path": "Questionnaire.item[0].item[1].item[0].text",
+          "source": "Why?"
+        },
+        { "path": "Questionnaire.item[0].item[3].text", "source": "Height" }
+      ],
+      "languages": ["en", "de"],
+      "untranslated": {
+        "de": [
+          "Questionnaire.description",
+          "Questionnaire.item[0].extension[0].valueString",
+          "Questionnaire.item[0].item[0].text",
+          "Questionnaire.item[0].item[0].text.extension[0].valueMarkdown",
+          "Questionnaire.item[0].item[0].prefix",
+          "Questionnaire.item[0].item[0].extension[1].valueString",
+          "Questionnaire.item[0].item[0].extension[2].extension[1].valueString",
+          "Questionnaire.item[0].item[0].extension[3].valueAttachment.title",
+          "Questionnaire.item[0].item[2].text",
+          "Questionnaire.item[1].text",
+          "Questionnaire.item[1].extension[0].valueString",
+          "Questionnaire.item[0].item[1].text",
+          "Questionnaire.item[0].item[1].answerOption[0].valueCoding.display",
+          "Questionnaire.item[0].item[1].answerOption[0].extension[0].valueString",
+          "Questionnaire.item[0].item[1].answerOption[2].valueString",
+          "Questionnaire.item[0].item[3].text"
+        ]
+      }
+    },
+    {
+      "name": "compares language tags without regard to case",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "title": "One",
+        "_title": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                { "url": "lang", "valueCode": "de-DE" },
+                { "url": "content", "valueString": "Eins" }
+              ]
+            }
+          ]
+        },
+        "description": "Two",
+        "_description": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                { "url": "lang", "valueCode": "de-de" },
+                { "url": "content", "valueString": "Zwei" }
+              ]
+            }
+          ]
+        }
+      },
+      "texts": [
+        { "path": "Questionnaire.title", "source": "One" },
+        { "path": "Questionnaire.description", "source": "Two" }
+      ],
+      "languages": ["en", "de-DE"],
+      "untranslated": {
+        "DE-de": [],
+        "de": ["Questionnaire.title", "Questionnaire.description"]
+      }
+    },
+    {
+      "name": "leaves the base language out of the translation languages",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en-US",
+        "title": "One",
+        "_title": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                { "url": "lang", "valueCode": "EN-us" },
+                { "url": "content", "valueString": "One" }
+              ]
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                { "url": "lang", "valueCode": "fr" },
+                { "url": "content", "valueString": "Un" }
+              ]
+            }
+          ]
+        }
+      },
+      "texts": [{ "path": "Questionnaire.title", "source": "One" }],
+      "languages": ["en-US", "fr"],
+      "untranslated": { "fr": [] }
+    },
+    {
+      "name": "needs a translation with content",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "title": "One",
+        "_title": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                { "url": "lang", "valueCode": "de" },
+                { "url": "content", "valueString": " " }
+              ]
+            }
+          ]
+        },
+        "description": "Two",
+        "_description": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [{ "url": "lang", "valueCode": "de" }]
+            }
+          ]
+        }
+      },
+      "texts": [
+        { "path": "Questionnaire.title", "source": "One" },
+        { "path": "Questionnaire.description", "source": "Two" }
+      ],
+      "languages": ["en"],
+      "untranslated": {
+        "de": ["Questionnaire.title", "Questionnaire.description"]
+      }
+    },
+    {
+      "name": "needs no translation of a blank text",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "title": " ",
+        "item": [{ "linkId": "a", "type": "display", "text": "A" }]
+      },
+      "texts": [{ "path": "Questionnaire.item[0].text", "source": "A" }],
+      "languages": ["en"],
+      "untranslated": { "de": ["Questionnaire.item[0].text"] }
+    },
+    {
+      "name": "offers only languages that a listed text carries",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "title": "One",
+        "purpose": "Two",
+        "_purpose": {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/translation",
+              "extension": [
+                { "url": "lang", "valueCode": "ar" },
+                { "url": "content", "valueString": "اثنان" }
+              ]
+            }
+          ]
+        }
+      },
+      "texts": [{ "path": "Questionnaire.title", "source": "One" }],
+      "languages": ["en"],
+      "untranslated": { "ar": ["Questionnaire.title"] }
+    },
+    {
+      "name": "accepts Markdown content",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "item": [
+          {
+            "linkId": "a",
+            "type": "display",
+            "text": "A",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueMarkdown": "**A**" }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "texts": [{ "path": "Questionnaire.item[0].text", "source": "A" }],
+      "languages": ["en", "de"],
+      "untranslated": { "de": [] }
+    },
+    {
+      "name": "ignores a translation of a code display",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "item": [
+          {
+            "linkId": "a",
+            "type": "boolean",
+            "text": "A",
+            "code": [
+              {
+                "system": "http://loinc.org",
+                "code": "0000-0",
+                "display": "Code",
+                "_display": {
+                  "extension": [
+                    {
+                      "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                      "extension": [
+                        { "url": "lang", "valueCode": "fr" },
+                        { "url": "content", "valueString": "Code" }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "texts": [{ "path": "Questionnaire.item[0].text", "source": "A" }],
+      "languages": ["en"],
+      "untranslated": { "fr": ["Questionnaire.item[0].text"] }
+    },
+    {
+      "name": "reads a constraint message at the root",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "extension": [
+          {
+            "url": "http://hl7.org/fhir/StructureDefinition/targetConstraint",
+            "extension": [
+              { "url": "key", "valueId": "total" },
+              { "url": "severity", "valueCode": "error" },
+              {
+                "url": "expression",
+                "valueExpression": {
+                  "language": "text/fhirpath",
+                  "expression": "true"
+                }
+              },
+              {
+                "url": "human",
+                "valueString": "Check your answers.",
+                "_valueString": {
+                  "extension": [
+                    {
+                      "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                      "extension": [
+                        { "url": "lang", "valueCode": "es" },
+                        {
+                          "url": "content",
+                          "valueString": "Revise sus respuestas."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "item": [{ "linkId": "a", "text": "Answer", "type": "string" }]
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.extension[0].extension[3].valueString",
+          "source": "Check your answers."
+        },
+        { "path": "Questionnaire.item[0].text", "source": "Answer" }
+      ],
+      "languages": ["en", "es"],
+      "untranslated": { "es": ["Questionnaire.item[0].text"] }
+    },
+    {
+      "name": "reads a referenced ValueSet's expansion, nested levels included, once, and a support link label",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "contained": [
+          {
+            "resourceType": "ValueSet",
+            "id": "times",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "https://example.org/times",
+                  "concept": [
+                    { "code": "morning", "display": "Morning, as composed" }
+                  ]
+                }
+              ]
+            },
+            "expansion": {
+              "timestamp": "2026-01-01",
+              "contains": [
+                {
+                  "system": "https://example.org/times",
+                  "code": "morning",
+                  "display": "Morning",
+                  "_display": {
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                        "extension": [
+                          { "url": "lang", "valueCode": "de" },
+                          { "url": "content", "valueString": "Morgen" }
+                        ]
+                      }
+                    ]
+                  },
+                  "contains": [
+                    {
+                      "system": "https://example.org/times",
+                      "code": "early",
+                      "display": "Early morning"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "time",
+            "text": "When?",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Wann?" }
+                  ]
+                }
+              ]
+            },
+            "type": "choice",
+            "answerValueSet": "#times",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-supportHyperlink",
+                "extension": [
+                  {
+                    "url": "label",
+                    "valueString": "Why we ask",
+                    "_valueString": {
+                      "extension": [
+                        {
+                          "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                          "extension": [
+                            { "url": "lang", "valueCode": "de" },
+                            {
+                              "url": "content",
+                              "valueString": "Warum wir fragen"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  { "url": "link", "valueUri": "https://example.org/why" }
+                ]
+              }
+            ]
+          },
+          {
+            "linkId": "time-again",
+            "text": "And later?",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Und später?" }
+                  ]
+                }
+              ]
+            },
+            "type": "choice",
+            "answerValueSet": "#times"
+          }
+        ]
+      },
+      "texts": [
+        { "path": "Questionnaire.item[0].text", "source": "When?" },
+        { "path": "Questionnaire.item[1].text", "source": "And later?" },
+        {
+          "path": "Questionnaire.item[0].extension[0].extension[0].valueString",
+          "source": "Why we ask"
+        },
+        {
+          "path": "Questionnaire.contained[0].expansion.contains[0].display",
+          "source": "Morning"
+        },
+        {
+          "path": "Questionnaire.contained[0].expansion.contains[0].contains[0].display",
+          "source": "Early morning"
+        }
+      ],
+      "languages": ["en", "de"],
+      "untranslated": {
+        "de": [
+          "Questionnaire.contained[0].expansion.contains[0].contains[0].display"
+        ]
+      }
+    },
+    {
+      "name": "resolves answerValueSet by url and version, and not a version the contained ValueSet lacks",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "contained": [
+          {
+            "resourceType": "ValueSet",
+            "id": "old",
+            "url": "https://example.org/fhir/ValueSet/sizes",
+            "version": "1.0.0",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "https://example.org/sizes",
+                  "concept": [{ "code": "s", "display": "Small" }]
+                }
+              ]
+            }
+          },
+          {
+            "resourceType": "ValueSet",
+            "id": "colours",
+            "url": "https://example.org/fhir/ValueSet/colours",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "https://example.org/colours",
+                  "concept": [{ "code": "red", "display": "Red" }]
+                }
+              ]
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "size",
+            "text": "Size",
+            "type": "choice",
+            "answerValueSet": "https://example.org/fhir/ValueSet/sizes|2.0.0"
+          },
+          {
+            "linkId": "colour",
+            "text": "Colour",
+            "type": "choice",
+            "answerValueSet": "https://example.org/fhir/ValueSet/colours"
+          }
+        ]
+      },
+      "texts": [
+        { "path": "Questionnaire.item[0].text", "source": "Size" },
+        { "path": "Questionnaire.item[1].text", "source": "Colour" },
+        {
+          "path": "Questionnaire.contained[1].compose.include[0].concept[0].display",
+          "source": "Red"
+        }
+      ],
+      "languages": ["en"],
+      "untranslated": {}
+    },
+    {
+      "name": "leaves out a hidden item and everything beneath it",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "item": [
+          {
+            "linkId": "shown",
+            "text": "Shown",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Gezeigt" }
+                  ]
+                }
+              ]
+            },
+            "type": "string"
+          },
+          {
+            "linkId": "score",
+            "text": "Score",
+            "type": "group",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden",
+                "valueBoolean": true
+              }
+            ],
+            "item": [{ "linkId": "total", "text": "Total", "type": "integer" }]
+          },
+          {
+            "linkId": "visible",
+            "text": "Visible",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Sichtbar" }
+                  ]
+                }
+              ]
+            },
+            "type": "string",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-hidden",
+                "valueBoolean": false
+              }
+            ]
+          }
+        ]
+      },
+      "texts": [
+        { "path": "Questionnaire.item[0].text", "source": "Shown" },
+        { "path": "Questionnaire.item[2].text", "source": "Visible" }
+      ],
+      "languages": ["en", "de"],
+      "untranslated": { "de": [] }
+    },
+    {
+      "name": "leaves out the UCUM units of a contained unitValueSet, and a language only they are translated into",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "contained": [
+          {
+            "resourceType": "ValueSet",
+            "id": "mass",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "http://unitsofmeasure.org",
+                  "concept": [
+                    {
+                      "code": "kg",
+                      "display": "kg",
+                      "_display": {
+                        "extension": [
+                          {
+                            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                            "extension": [
+                              { "url": "lang", "valueCode": "fr" },
+                              { "url": "content", "valueString": "Kilogramm" }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    { "code": "[lb_av]", "display": "[lb_av]" }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "weight",
+            "text": "Weight",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Gewicht" }
+                  ]
+                }
+              ]
+            },
+            "type": "quantity",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+                "valueCanonical": "#mass"
+              }
+            ]
+          }
+        ]
+      },
+      "texts": [{ "path": "Questionnaire.item[0].text", "source": "Weight" }],
+      "languages": ["en", "de"],
+      "untranslated": { "de": [] }
+    },
+    {
+      "name": "leaves out the UCUM units of a contained unitValueSet's expansion, but not a level without a system",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "contained": [
+          {
+            "resourceType": "ValueSet",
+            "id": "length",
+            "url": "https://example.org/fhir/ValueSet/length",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "http://unitsofmeasure.org",
+                  "concept": [{ "code": "m", "display": "m" }]
+                }
+              ]
+            },
+            "expansion": {
+              "timestamp": "2026-01-01",
+              "contains": [
+                {
+                  "abstract": true,
+                  "display": "Metric",
+                  "_display": {
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                        "extension": [
+                          { "url": "lang", "valueCode": "de" },
+                          { "url": "content", "valueString": "Metrisch" }
+                        ]
+                      }
+                    ]
+                  },
+                  "contains": [
+                    {
+                      "system": "http://unitsofmeasure.org",
+                      "code": "cm",
+                      "display": "cm",
+                      "_display": {
+                        "extension": [
+                          {
+                            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                            "extension": [
+                              { "url": "lang", "valueCode": "de" },
+                              { "url": "content", "valueString": "Zentimeter" }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "system": "http://unitsofmeasure.org",
+                      "code": "m",
+                      "display": "m"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "height",
+            "text": "Height",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Größe" }
+                  ]
+                }
+              ]
+            },
+            "type": "quantity",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+                "valueCanonical": "https://example.org/fhir/ValueSet/length"
+              }
+            ]
+          }
+        ]
+      },
+      "texts": [
+        { "path": "Questionnaire.item[0].text", "source": "Height" },
+        {
+          "path": "Questionnaire.contained[0].expansion.contains[0].display",
+          "source": "Metric"
+        }
+      ],
+      "languages": ["en", "de"],
+      "untranslated": { "de": [] }
+    },
+    {
+      "name": "lists units outside UCUM and leaves out the UCUM codings beside them",
+      "questionnaire": {
+        "resourceType": "Questionnaire",
+        "status": "draft",
+        "language": "en",
+        "contained": [
+          {
+            "resourceType": "ValueSet",
+            "id": "doses",
+            "status": "active",
+            "compose": {
+              "include": [
+                {
+                  "system": "https://example.org/fhir/CodeSystem/dose-units",
+                  "concept": [
+                    {
+                      "code": "tablet",
+                      "display": "tablets",
+                      "_display": {
+                        "extension": [
+                          {
+                            "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                            "extension": [
+                              { "url": "lang", "valueCode": "de" },
+                              { "url": "content", "valueString": "Tabletten" }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "system": "http://unitsofmeasure.org",
+                  "concept": [{ "code": "mg", "display": "mg" }]
+                }
+              ]
+            }
+          },
+          {
+            "resourceType": "ValueSet",
+            "id": "drops",
+            "status": "active",
+            "expansion": {
+              "timestamp": "2026-01-01",
+              "contains": [
+                {
+                  "system": "http://unitsofmeasure.org",
+                  "code": "mL",
+                  "display": "mL",
+                  "contains": [
+                    {
+                      "system": "https://example.org/fhir/CodeSystem/dose-units",
+                      "code": "drop",
+                      "display": "drops"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "item": [
+          {
+            "linkId": "cigarettes",
+            "text": "Cigarettes per day",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Zigaretten pro Tag" }
+                  ]
+                }
+              ]
+            },
+            "type": "integer",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unit",
+                "valueCoding": {
+                  "system": "https://example.org/fhir/CodeSystem/dose-units",
+                  "code": "cigarette",
+                  "display": "cigarettes"
+                }
+              }
+            ]
+          },
+          {
+            "linkId": "dose",
+            "text": "Dose",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Dosis" }
+                  ]
+                }
+              ]
+            },
+            "type": "quantity",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+                "valueCoding": {
+                  "system": "https://example.org/fhir/CodeSystem/dose-units",
+                  "code": "puff",
+                  "display": "puffs",
+                  "_display": {
+                    "extension": [
+                      {
+                        "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                        "extension": [
+                          { "url": "lang", "valueCode": "de" },
+                          { "url": "content", "valueString": "Hübe" }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitOption",
+                "valueCoding": {
+                  "system": "http://unitsofmeasure.org",
+                  "code": "ug",
+                  "display": "ug"
+                }
+              }
+            ]
+          },
+          {
+            "linkId": "oral",
+            "text": "Oral dose",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Orale Dosis" }
+                  ]
+                }
+              ]
+            },
+            "type": "quantity",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+                "valueCanonical": "#doses"
+              }
+            ]
+          },
+          {
+            "linkId": "eye",
+            "text": "Eye drops",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Augentropfen" }
+                  ]
+                }
+              ]
+            },
+            "type": "quantity",
+            "extension": [
+              {
+                "url": "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+                "valueCanonical": "#drops"
+              }
+            ]
+          },
+          {
+            "linkId": "interval",
+            "text": "Unit of the interval",
+            "_text": {
+              "extension": [
+                {
+                  "url": "http://hl7.org/fhir/StructureDefinition/translation",
+                  "extension": [
+                    { "url": "lang", "valueCode": "de" },
+                    { "url": "content", "valueString": "Einheit des Abstands" }
+                  ]
+                }
+              ]
+            },
+            "type": "choice",
+            "answerOption": [
+              {
+                "valueCoding": {
+                  "system": "http://unitsofmeasure.org",
+                  "code": "h",
+                  "display": "h"
+                }
+              },
+              {
+                "valueCoding": {
+                  "system": "https://example.org/fhir/CodeSystem/dose-units",
+                  "code": "meal",
+                  "display": "meals"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "texts": [
+        {
+          "path": "Questionnaire.item[0].text",
+          "source": "Cigarettes per day"
+        },
+        { "path": "Questionnaire.item[1].text", "source": "Dose" },
+        { "path": "Questionnaire.item[2].text", "source": "Oral dose" },
+        { "path": "Questionnaire.item[3].text", "source": "Eye drops" },
+        {
+          "path": "Questionnaire.item[4].text",
+          "source": "Unit of the interval"
+        },
+        {
+          "path": "Questionnaire.item[0].extension[0].valueCoding.display",
+          "source": "cigarettes"
+        },
+        {
+          "path": "Questionnaire.item[1].extension[0].valueCoding.display",
+          "source": "puffs"
+        },
+        {
+          "path": "Questionnaire.contained[0].compose.include[0].concept[0].display",
+          "source": "tablets"
+        },
+        {
+          "path": "Questionnaire.contained[1].expansion.contains[0].contains[0].display",
+          "source": "drops"
+        },
+        {
+          "path": "Questionnaire.item[4].answerOption[1].valueCoding.display",
+          "source": "meals"
+        }
+      ],
+      "languages": ["en", "de"],
+      "untranslated": {
+        "de": [
+          "Questionnaire.item[0].extension[0].valueCoding.display",
+          "Questionnaire.contained[1].expansion.contains[0].contains[0].display",
+          "Questionnaire.item[4].answerOption[1].valueCoding.display"
+        ]
+      }
+    }
+  ]
+}

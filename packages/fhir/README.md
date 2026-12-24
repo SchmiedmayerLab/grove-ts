@@ -106,6 +106,25 @@ A `unitOption` Coding displays its UCUM code; `quantity.unit` is the unit label 
 `@schmiedmayerlab/grove-fhir/questionnaire-authoring/schemas` has the Zod schemas of the data.
 The [Grove FHIR notice](GROVE-FHIR-NOTICE.md) covers the LOINC, UCUM and FHIR content.
 
+## Questionnaire Translations
+
+`@schmiedmayerlab/grove-fhir/questionnaire-translation` reads the texts of a FHIR Questionnaire that a participant sees, from the catalog the Grove FHIR Questionnaire guide keeps of them.
+
+```typescript
+import {
+  questionnaireLanguages,
+  translatableTexts,
+  untranslatedTexts,
+} from "@schmiedmayerlab/grove-fhir/questionnaire-translation";
+
+questionnaireLanguages(questionnaire); // ["en", "de"]
+translatableTexts(questionnaire)[0]?.path; // "Questionnaire.title"
+untranslatedTexts(questionnaire, "de"); // ["Questionnaire.description"]
+```
+
+Language tags compare without regard to case, and blank texts and translations do not count.
+The guide's shared cases are published as `@schmiedmayerlab/grove-fhir/questionnaire-translation-cases.json`.
+
 ## Validation Rules
 
 The schemas check what a StructureDefinition states structurally:
@@ -135,6 +154,8 @@ A hand-written `src/modules/<name>.custom.ts` adds functions to a module; it may
 
 `scripts/generate-questionnaire-authoring.mjs` writes the authoring data from the Grove FHIR release that `grove-fhir.json` pins by version, source commit and SHA-256 digests.
 
+`scripts/generate-questionnaire-translation.mjs` writes the catalog of translatable texts and the shared cases from the Grove FHIR files that `grove-fhir.json` pins by commit and SHA-256 digests.
+
 ```sh
 pnpm run generate:zod       # rewrite the generated schemas
 pnpm run check:zod          # fail if they differ from a fresh generation
@@ -142,6 +163,8 @@ pnpm run generate:modules   # rewrite the helper modules and subpath exports
 pnpm run check:modules      # fail if they differ from a fresh generation
 pnpm run generate:authoring # rewrite the authoring data from the pinned release
 pnpm run check:authoring    # fail if it differs from a fresh generation
+pnpm run generate:translation # rewrite the translatable texts and shared cases
+pnpm run check:translation    # fail if they differ from a fresh generation
 ```
 
 Generation fails when the release states one of the implemented invariants with an expression other than the one its implementation was written for.

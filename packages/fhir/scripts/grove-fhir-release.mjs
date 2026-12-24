@@ -7,7 +7,8 @@
 //
 
 // Reads the assets of the Grove FHIR release that `grove-fhir.json` pins by version, source
-// commit and SHA-256. Every asset is checked against its digest each time it is read.
+// commit and SHA-256, and the files it pins at a commit no release contains. Every file is
+// checked against its digest each time it is read.
 
 import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
@@ -18,27 +19,23 @@ import { pid } from "node:process";
 import { fileURLToPath } from "node:url";
 
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const RELEASES =
-  "https://github.com/SchmiedmayerLab/grove-fhir/releases/download";
+const REPOSITORY = "https://github.com/SchmiedmayerLab/grove-fhir";
 
 export const pin = JSON.parse(
   await readFile(join(PACKAGE_ROOT, "grove-fhir.json"), "utf8"),
 );
-const cache = join(PACKAGE_ROOT, ".fhir-cache", `grove-fhir#${pin.version}`);
+const CACHE = join(PACKAGE_ROOT, ".fhir-cache");
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-/** Downloads a pinned release asset once and returns its path in the cache. */
-const asset = async (name) => {
-  const expected = pin.assets[name];
+/** Downloads a file once into the cache and returns its path; `expected` is its SHA-256. */
+const download = async (url, path, expected) => {
   if (typeof expected !== "string" || !/^[\da-f]{64}$/u.test(expected)) {
-    throw new Error(`grove-fhir.json pins no SHA-256 digest for ${name}.`);
+    throw new Error(`grove-fhir.json pins no SHA-256 digest for ${url}.`);
   }
-  const path = join(cache, name);
   const cached = await readFile(path).catch(() => undefined);
   if (cached !== undefined && sha256(cached) === expected) return path;
 
-  const url = `${RELEASES}/${pin.version}/${name}`;
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`Could not fetch ${url}: ${response.status}`);
@@ -47,13 +44,31 @@ const asset = async (name) => {
   const actual = sha256(bytes);
   if (actual !== expected) {
     throw new Error(
-      `${name} does not match its pinned digest.\n  expected ${expected}\n  actual   ${actual}`,
+      `${url} does not match its pinned digest.\n  expected ${expected}\n  actual   ${actual}`,
     );
   }
-  await mkdir(cache, { recursive: true });
+  await mkdir(dirname(path), { recursive: true });
   await writeFile(`${path}.${pid}`, bytes);
   await rename(`${path}.${pid}`, path);
   return path;
+};
+
+const asset = (name) =>
+  download(
+    `${REPOSITORY}/releases/download/${pin.version}/${name}`,
+    join(CACHE, `grove-fhir#${pin.version}`, name),
+    pin.assets[name],
+  );
+
+/** A JSON file at the pinned commit that no release contains. */
+export const unreleased = async (path) => {
+  const { commit, files } = pin.unreleased;
+  const file = await download(
+    `${REPOSITORY}/raw/${commit}/${path}`,
+    join(CACHE, `grove-fhir@${commit}`, path),
+    files[path],
+  );
+  return JSON.parse(await readFile(file, "utf8"));
 };
 
 const archiveMember = async (name, member) => {
