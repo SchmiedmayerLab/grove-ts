@@ -79,6 +79,7 @@ export const translatableTexts = (
   questionnaire: unknown,
 ): TranslatableText[] => {
   const found = new Map<string, TranslatableText>();
+  const visited = new Set<string>();
   const contained = entries(
     isObject(questionnaire) ? questionnaire.contained : undefined,
   );
@@ -106,8 +107,13 @@ export const translatableTexts = (
     path: string,
   ): void => {
     if ("resolve" in first) {
-      for (const index of resolve(node[first.resolve]))
+      for (const index of resolve(node[first.resolve])) {
+        // Items can share a ValueSet; its texts are the same for each of them.
+        const visit = `${id} ${index}`;
+        if (visited.has(visit)) continue;
+        visited.add(visit);
         walk(id, contained[index], rest, `Questionnaire.contained[${index}]`);
+      }
       return;
     }
     if ("unless" in first) {
@@ -127,13 +133,14 @@ export const translatableTexts = (
       });
       return;
     }
-    const key = "extension" in first ? "extension" : "contained";
-    const wanted = "extension" in first ? first.extension : first.contained;
+    if (!("extension" in first) && !("contained" in first))
+      throw new Error(`Unknown step ${JSON.stringify(first)} of ${id}.`);
+    const [key, discriminator, wanted] =
+      "extension" in first
+        ? ["extension", "url", first.extension]
+        : ["contained", "resourceType", first.contained];
     entries(node[key]).forEach((entry, index) => {
-      if (
-        isObject(entry) &&
-        entry[key === "extension" ? "url" : "resourceType"] === wanted
-      )
+      if (isObject(entry) && entry[discriminator] === wanted)
         walk(id, entry, rest, `${path}.${key}[${index}]`);
     });
   };
@@ -152,7 +159,7 @@ export const translatableTexts = (
     if (rest.length === 0) {
       const value = node[first];
       const textPath = `${path}.${first}`;
-      // Two items that name one ValueSet report its texts once.
+      // An answer and a unit ValueSet can be the same one, which reports its texts once.
       if (typeof value === "string" && !isBlank(value) && !found.has(textPath))
         found.set(textPath, {
           id,
@@ -238,16 +245,16 @@ export const questionnaireLanguages = (questionnaire: unknown): string[] => {
       : undefined;
   const seen = new Set(base === undefined ? [] : [base.toLowerCase()]);
   const found: string[] = [];
-  for (const { holder, member } of translatableTexts(questionnaire)) {
-    for (const { language, content } of textTranslations(holder, member)) {
-      // A translation without content offers no language.
-      if (isBlank(content) || seen.has(language.toLowerCase())) continue;
+  for (const text of translatableTexts(questionnaire)) {
+    for (const { language } of textTranslations(text.holder, text.member)) {
+      if (seen.has(language.toLowerCase()) || !isTranslated(text, language))
+        continue;
       seen.add(language.toLowerCase());
       found.push(language);
     }
   }
   found.sort((left, right) =>
-    left.toLowerCase().localeCompare(right.toLowerCase(), "en"),
+    left.toLowerCase() < right.toLowerCase() ? -1 : 1,
   );
   return base === undefined ? found : [base, ...found];
 };

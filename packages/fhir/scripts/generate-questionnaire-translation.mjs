@@ -19,13 +19,16 @@ import { dirname, join, resolve } from "node:path";
 import process, { argv, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 import { formatSource } from "./format-source.mjs";
-import { unreleased } from "./grove-fhir-release.mjs";
+import { pin, unreleased } from "./grove-fhir-release.mjs";
+import { requireKnownCatalog } from "./translatable-texts-catalog.mjs";
 
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-const { version, translationExtension, skippedItems, texts } = await unreleased(
+const source = await unreleased(
   "catalog/questionnaire-translatable-texts.json",
 );
+requireKnownCatalog(source, pin.version);
+const { version, translationExtension, skippedItems, texts } = source;
 const cases = await unreleased("questionnaire/fixtures/translation/cases.json");
 
 const catalog = `//
@@ -64,9 +67,9 @@ const outputs = [
   ["src/questionnaire-translation/catalog.generated.ts", catalog],
   ["fixtures/questionnaire-translation-cases.json", JSON.stringify(cases)],
 ];
-for (const [name, source] of outputs) {
+for (const [name, content] of outputs) {
   const path = join(PACKAGE_ROOT, name);
-  const formatted = await formatSource(path, source);
+  const formatted = await formatSource(path, content);
   if (!argv.includes("--check")) {
     await writeFile(path, formatted);
     stdout.write(`Wrote ${name}\n`);

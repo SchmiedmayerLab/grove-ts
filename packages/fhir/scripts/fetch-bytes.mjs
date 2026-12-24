@@ -11,9 +11,11 @@ import { setTimeout } from "node:timers/promises";
 
 const ATTEMPTS = 3;
 
-const attemptFetch = async (url) => {
+const attemptFetch = async (url, timeout) => {
   try {
-    const response = await globalThis.fetch(url);
+    const response = await globalThis.fetch(url, {
+      signal: AbortSignal.timeout(timeout),
+    });
     if (response.ok)
       return { bytes: Buffer.from(await response.arrayBuffer()) };
     return {
@@ -28,10 +30,16 @@ const attemptFetch = async (url) => {
   }
 };
 
-/** The bytes at a URL. A failed connection, 429 or server error is tried again after a pause. */
-export const fetchBytes = async (url, pause = 2000) => {
+/**
+ * The bytes at a URL. A failed or stalled connection, 429 or server error is tried again after
+ * a pause. Both times are in milliseconds, and the timeout applies to each attempt.
+ */
+export const fetchBytes = async (
+  url,
+  { pause = 2000, timeout = 45_000 } = {},
+) => {
   for (let attempt = 1; ; attempt += 1) {
-    const { bytes, error, temporary } = await attemptFetch(url);
+    const { bytes, error, temporary } = await attemptFetch(url, timeout);
     if (bytes !== undefined) return bytes;
     if (!temporary || attempt === ATTEMPTS) throw error;
     await setTimeout(pause * attempt);

@@ -58,6 +58,9 @@ const asset = (name) =>
 
 /** A JSON file at the pinned commit that no release contains. */
 export const unreleased = async (path) => {
+  if (pin.unreleased === undefined) {
+    throw new Error(`grove-fhir.json pins no unreleased commit for ${path}.`);
+  }
   const { commit, files } = pin.unreleased;
   const file = await download(
     `${REPOSITORY}/raw/${commit}/${path}`,
