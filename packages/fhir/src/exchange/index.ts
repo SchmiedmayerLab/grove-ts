@@ -14,6 +14,5 @@ export {
   type HostOptions,
   type Producer,
   type ProducerOptions,
-  type StudyEnrollment,
 } from "./producer.js";
 export type { ExchangeRecord } from "./record.js";

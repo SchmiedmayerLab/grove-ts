@@ -15,7 +15,7 @@ import {
   requireIdentifier,
   type BusinessIdentifier,
 } from "./identity.js";
-import type { Producer } from "./producer.js";
+import { SHARED, type Producer } from "./producer.js";
 
 const PROVIDERS = "https://grovealliance.org/fhir/providers";
 
@@ -25,7 +25,10 @@ export type ProviderCode = "google-health-api" | "oura" | "withings";
 export interface RecordOutput {
   /** The output role of the guide's catalog, such as `step-count`. */
   readonly role: string;
-  readonly resource: R4.Observation;
+  readonly resource: Omit<
+    R4.Observation,
+    "extension" | "id" | "identifier" | "subject"
+  >;
 }
 
 export interface RecordDraft {
@@ -49,10 +52,10 @@ export interface ExchangeRecord {
 
 /** The instant in UTC at millisecond precision, without trailing fraction zeros. */
 export const utcInstant = (date: Date): string => {
-  const year = date.getUTCFullYear();
+  const year = date instanceof Date ? date.getUTCFullYear() : Number.NaN;
   if (!(year >= 1 && year <= 9999)) {
     throw new ConversionError(
-      "invalid-configuration",
+      "invalid-payload",
       "recordedAt",
       "must be a valid date in the years 1 to 9999.",
     );
@@ -112,7 +115,14 @@ export const assembleRecord = async (
   producer: Producer,
   draft: RecordDraft,
 ): Promise<ExchangeRecord> => {
-  const { mint } = producer;
+  const { mint, subject, applicationUrl, entries } = producer[SHARED];
+  if (draft.outputs.length === 0) {
+    throw new ConversionError(
+      "invalid-payload",
+      "outputs",
+      "must not be empty.",
+    );
+  }
   const instant = utcInstant(draft.recordedAt);
   const scope = requireIdentifier("scope", draft.scope);
   const components = [
@@ -133,12 +143,8 @@ export const assembleRecord = async (
       return keyedEntry(key, {
         ...resource,
         identifier: [sourceRecord, key],
-        subject: producer.subject,
+        subject,
         extension: [
-          ...producer.studyUrls.map((reference) => ({
-            url: "http://hl7.org/fhir/StructureDefinition/workflow-researchStudy",
-            valueReference: { reference, type: "ResearchStudy" },
-          })),
           {
             url: `${PROVIDERS}/StructureDefinition/provider`,
             valueCode: draft.provider,
@@ -154,7 +160,7 @@ export const assembleRecord = async (
   const provenance = conversionProvenance(
     sourceRecord,
     outputs.map((output) => output.fullUrl),
-    producer.applicationUrl,
+    applicationUrl,
     instant,
   );
   const version = await mint("record-version", [
@@ -168,7 +174,8 @@ export const assembleRecord = async (
   return {
     sourceRecord,
     version,
-    bundle: {
+    // A copy, so a caller that edits it changes neither the producer nor its later records.
+    bundle: structuredClone<R4.Bundle>({
       resourceType: "Bundle",
       meta: {
         profile: [`${MOBILE}/StructureDefinition/grove-mobile-exchange-bundle`],
@@ -177,7 +184,7 @@ export const assembleRecord = async (
       timestamp: instant,
       entry: [
         ...outputs,
-        ...producer.entries,
+        ...entries,
         await keyedEntry(version, {
           ...provenance,
           extension: [
@@ -188,6 +195,6 @@ export const assembleRecord = async (
           ],
         }),
       ],
-    },
+    }),
   };
 };
