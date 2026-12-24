@@ -19,6 +19,7 @@
   },
   "files": [
     "dist",
+    "fixtures",
     "README.md",
     "LICENSE",
     "GROVE-FHIR-NOTICE.md"
@@ -40,6 +41,11 @@
       "types": "./dist/questionnaire-authoring/schemas.d.ts",
       "default": "./dist/questionnaire-authoring/schemas.js"
     },
+    "./questionnaire-translation": {
+      "types": "./dist/questionnaire-translation/index.d.ts",
+      "default": "./dist/questionnaire-translation/index.js"
+    },
+    "./questionnaire-translation-cases.json": "./fixtures/questionnaire-translation-cases.json",
     "./activity-definition": {
       "types": "./dist/modules/activity-definition.d.ts",
       "default": "./dist/modules/activity-definition.js"
@@ -452,14 +458,16 @@
     "test": "vitest run --coverage",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "typecheck": "pnpm run check:zod && pnpm run check:modules && pnpm run check:authoring && tsc --noEmit && tsc -p test/tsconfig.json",
+    "typecheck": "pnpm run check:zod && pnpm run check:modules && pnpm run check:authoring && pnpm run check:translation && tsc --noEmit && tsc -p test/tsconfig.json",
     "prepublishOnly": "pnpm run clean && pnpm run build",
     "generate:zod": "node scripts/generate-zod-schemas.mjs --release r4",
     "check:zod": "node scripts/generate-zod-schemas.mjs --release r4 --check",
     "generate:modules": "node scripts/generate-modules.mjs",
     "check:modules": "node scripts/generate-modules.mjs --check",
     "generate:authoring": "node scripts/generate-questionnaire-authoring.mjs",
-    "check:authoring": "node scripts/generate-questionnaire-authoring.mjs --check"
+    "check:authoring": "node scripts/generate-questionnaire-authoring.mjs --check",
+    "generate:translation": "node scripts/generate-questionnaire-translation.mjs",
+    "check:translation": "node scripts/generate-questionnaire-translation.mjs --check"
   },
   "dependencies": {
     "@types/fhir": "^0.0.44"
