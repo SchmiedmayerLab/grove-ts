@@ -71,7 +71,7 @@ export type FieldProps<
  *
  * Features:
  * - Automatic error handling
- * - Label integration
+ * - Label integration; the label has the id `${field.id}-label` for controls that need `aria-labelledby`
  * - Tooltip support
  * - Accessibility attributes
  * - Empty state checking
@@ -121,7 +121,11 @@ export const Field = <
           <div className={className}>
             {tooltip || label ? (
               <LabelContainer>
-                {label ? <Label htmlFor={id}>{label}</Label> : null}
+                {label ? (
+                  <Label id={`${id}-label`} htmlFor={id}>
+                    {label}
+                  </Label>
+                ) : null}
                 {tooltip ? (
                   <FieldTooltip tooltip={tooltip} label={label} id={id} />
                 ) : null}

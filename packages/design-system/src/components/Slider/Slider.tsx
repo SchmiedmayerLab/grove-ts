@@ -13,17 +13,23 @@ import { cn } from "@/utils/className";
 export interface SliderProps extends ComponentProps<
   typeof SliderPrimitive.Root
 > {
-  /** Accessible name of each thumb, when no visible label names it. */
+  /** Accessible name when no visible label names the slider. */
   "aria-label"?: string;
-  /** Id of the element that labels each thumb, such as a question's label. */
+  /** Id of the element that labels the slider, such as a question's label. */
   "aria-labelledby"?: string;
-  /** Id of the element that describes each thumb. */
+  /** Id of the element that describes the slider. */
   "aria-describedby"?: string;
+  /**
+   * Accessible names of the thumbs of a range, in the order of the values.
+   * Two thumbs are "Minimum" and "Maximum" by default.
+   */
+  thumbLabels?: readonly string[];
 }
 
 /**
  * A slider for one value, or a range with one thumb per value.
- * The thumbs carry the `slider` role, so the accessible name goes to them.
+ * The thumb of a single value takes the accessible name.
+ * A range is a group with that name, and each of its thumbs has a name of its own.
  *
  * Built on top of [Radix UI Slider](https://www.radix-ui.com/primitives/docs/components/slider).
  *
@@ -31,11 +37,27 @@ export interface SliderProps extends ComponentProps<
  * ```tsx
  * <Slider
  *   aria-labelledby="mood-label"
- *   min={0}
  *   max={10}
- *   step={1}
  *   value={[mood]}
  *   onValueChange={([next]) => setMood(next)}
+ * />
+ * ```
+ *
+ * @example
+ * ```tsx
+ * // The label of a Field has the id `${field.id}-label`.
+ * <Field
+ *   control={form.control}
+ *   name="mood"
+ *   label="Mood"
+ *   render={({ field }) => (
+ *     <Slider
+ *       aria-labelledby={`${field.id}-label`}
+ *       value={[field.value]}
+ *       onValueChange={([next]) => field.onChange(next)}
+ *       onBlur={field.onBlur}
+ *     />
+ *   )}
  * />
  * ```
  */
@@ -43,14 +65,22 @@ export const Slider = ({
   className,
   value,
   defaultValue,
-  min = 0,
-  max = 100,
+  thumbLabels,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
   ...props
 }: SliderProps) => {
-  const thumbs = (value ?? defaultValue ?? [min]).length;
+  const thumbs = (value ?? defaultValue)?.length ?? 1;
+  const isRange = thumbs > 1;
+  // Radix names the thumbs of a range itself unless a label prop is present, even an undefined one.
+  const labels = {
+    ...(ariaLabel !== undefined && { "aria-label": ariaLabel }),
+    ...(ariaLabelledBy !== undefined && { "aria-labelledby": ariaLabelledBy }),
+    ...(ariaDescribedBy !== undefined && {
+      "aria-describedby": ariaDescribedBy,
+    }),
+  };
   return (
     <SliderPrimitive.Root
       data-slot="slider"
@@ -60,8 +90,7 @@ export const Slider = ({
       )}
       value={value}
       defaultValue={defaultValue}
-      min={min}
-      max={max}
+      {...(isRange && { role: "group", ...labels })}
       {...props}
     >
       <SliderPrimitive.Track
@@ -73,17 +102,21 @@ export const Slider = ({
           className="bg-primary absolute data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
         />
       </SliderPrimitive.Track>
-      {Array.from({ length: thumbs }, (_, index) => (
-        <SliderPrimitive.Thumb
-          // Thumbs have no identity besides their position.
-          key={index}
-          data-slot="slider-thumb"
-          aria-label={ariaLabel}
-          aria-labelledby={ariaLabelledBy}
-          aria-describedby={ariaDescribedBy}
-          className="focus-ring border-primary bg-surface-primary block size-4 shrink-0 rounded-full border-2 shadow-sm transition data-disabled:pointer-events-none"
-        />
-      ))}
+      {Array.from({ length: thumbs }, (_, index) => {
+        const thumbLabel = thumbLabels?.[index];
+        return (
+          <SliderPrimitive.Thumb
+            // Thumbs have no identity besides their position.
+            key={index}
+            data-slot="slider-thumb"
+            {...(isRange
+              ? thumbLabel !== undefined && { "aria-label": thumbLabel }
+              : labels)}
+            // The pseudo-element makes the 16 px thumb a 24 px target.
+            className="focus-ring border-primary bg-surface-primary relative block size-4 shrink-0 rounded-full border-2 shadow-sm transition before:absolute before:-inset-1.5 data-disabled:pointer-events-none"
+          />
+        );
+      })}
     </SliderPrimitive.Root>
   );
 };

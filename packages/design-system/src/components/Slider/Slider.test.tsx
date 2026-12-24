@@ -7,7 +7,9 @@
 //
 
 import { fireEvent, render, screen } from "@testing-library/react";
+import { useForm } from "react-hook-form";
 import { vitest } from "vitest";
+import { Field } from "@/forms/Field";
 import { Slider } from ".";
 
 describe("Slider", () => {
@@ -37,9 +39,57 @@ describe("Slider", () => {
     expect(thumb).toHaveAttribute("aria-valuenow", "6");
   });
 
-  it("renders one thumb per value for a range", () => {
-    render(<Slider aria-label="Price" defaultValue={[20, 80]} />);
-    expect(screen.getAllByRole("slider", { name: "Price" })).toHaveLength(2);
+  it("groups the thumbs of a range and names each one", () => {
+    const { rerender } = render(
+      <Slider aria-label="Price" defaultValue={[20, 80]} />,
+    );
+    expect(screen.getByRole("group", { name: "Price" })).toBeInTheDocument();
+    expect(screen.getByRole("slider", { name: "Minimum" })).toHaveAttribute(
+      "aria-valuenow",
+      "20",
+    );
+    expect(screen.getByRole("slider", { name: "Maximum" })).toHaveAttribute(
+      "aria-valuenow",
+      "80",
+    );
+
+    rerender(
+      <Slider
+        aria-label="Price"
+        defaultValue={[20, 80]}
+        thumbLabels={["Lowest price", "Highest price"]}
+      />,
+    );
+    expect(
+      screen.getAllByRole("slider").map((thumb) => thumb.ariaLabel),
+    ).toEqual(["Lowest price", "Highest price"]);
+  });
+
+  it("takes its name from the label of a Field", () => {
+    const Form = () => {
+      const form = useForm({ defaultValues: { mood: 4 } });
+      return (
+        <Field
+          control={form.control}
+          name="mood"
+          label="Mood"
+          render={({ field }) => (
+            <Slider
+              aria-labelledby={`${field.id}-label`}
+              max={10}
+              value={[field.value]}
+              onValueChange={([next]) => field.onChange(next)}
+            />
+          )}
+        />
+      );
+    };
+    render(<Form />);
+    const thumb = screen.getByRole("slider", { name: "Mood" });
+
+    fireEvent.keyDown(thumb, { key: "ArrowRight" });
+
+    expect(thumb).toHaveAttribute("aria-valuenow", "5");
   });
 
   it("does not move while disabled", () => {
