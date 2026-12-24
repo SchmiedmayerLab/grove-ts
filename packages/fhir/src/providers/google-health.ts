@@ -12,6 +12,7 @@ import type { BusinessIdentifier } from "../exchange/identity.js";
 import { measurements, sources } from "./contract.generated.js";
 import {
   convertSource,
+  convertWorkout,
   omitted,
   parsePayload,
   readMembers,
@@ -264,15 +265,24 @@ export const convertDataPoint = async (
       return omitted(source, "bloodGlucose.specimen", "not-admitted");
     }
   }
+  const effective = effectiveOf(
+    member,
+    data,
+    measurements[measurement ?? ""]?.effective,
+    context.timeZone,
+  );
+  if (member === "exercise") {
+    const { exerciseType } = payload(
+      member,
+      z.object({ exerciseType: z.string().nullish() }),
+      data,
+    );
+    return convertWorkout(source, context, effective, exerciseType);
+  }
   return convertSource(
     source,
     context,
-    effectiveOf(
-      member,
-      data,
-      measurements[measurement ?? ""]?.effective,
-      context.timeZone,
-    ),
+    effective,
     readMembers(source, point, read),
   );
 };

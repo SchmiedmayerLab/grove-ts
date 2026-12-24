@@ -14,6 +14,7 @@ import {
   convertActivity,
   convertMeasureGroup,
   convertSleepSummary,
+  convertWorkout,
 } from "../../src/providers/withings.js";
 import expected from "../resources/provider-records.json" with { type: "json" };
 import { account, observations, producer, recordedAt } from "./support.js";
@@ -59,6 +60,7 @@ const withings = async (): Promise<ConversionResult[]> => {
           ...types.map((type) => ({ type, value: 50, unit: 0 })),
           { type: 9, value: 80, unit: 0 },
           { type: 10, value: 120, unit: 0 },
+          { type: 130, value: 0, unit: 0 },
         ],
       },
       timeZone,
@@ -91,6 +93,16 @@ const withings = async (): Promise<ConversionResult[]> => {
       },
       context,
     )),
+    await convertWorkout(
+      {
+        id: 12_345,
+        category: 2,
+        timezone: timeZone,
+        startdate: END / 1000 - 1800,
+        enddate: END / 1000,
+      },
+      context,
+    ),
   ];
 };
 
@@ -136,6 +148,15 @@ const oura = async (): Promise<ConversionResult[]> => {
       context,
     ),
     Oura.convertDailyReadiness({ id: "readiness", day, score: 80 }, context),
+    Oura.convertWorkout(
+      {
+        id: "workout",
+        activity: "walking",
+        start_datetime: utc(END - 1_800_000),
+        end_datetime: utc(END),
+      },
+      context,
+    ),
   ]);
 };
 
@@ -172,6 +193,7 @@ const google = async (): Promise<ConversionResult[]> => {
     { coreBodyTemperature: { temperatureCelsius: 37, sampleTime } },
     { floors: { count: "3", interval } },
     { basalEnergyBurned: { kcal: 500, interval } },
+    { exercise: { exerciseType: "RUNNING", interval } },
     {
       sleep: {
         interval,
@@ -200,7 +222,6 @@ const WITHHELD = new Set([
   "getmeas:136",
   "getmeas:137",
   "getmeas:138",
-  "getmeas:196",
 ]);
 
 test.each([

@@ -29,7 +29,9 @@
       "getsummary:lightsleepduration": "v0:provider-test:1:KZmghUF39mg8EMr5v76FYlVP4FgjawKmQeI_wdgSj-A",
       "getsummary:wakeupduration": "v0:provider-test:1:xS6R7AfvyZBQ6CI4UnWaviOBQ8TpRmc-Q65ntzapWng",
       "getsummary:hr_average": "v0:provider-test:1:PRrnRpN7Tt7QYxi04kxJbCTDD8oYWogWiV5_8M2pkdM",
-      "getsummary:rr_average": "v0:provider-test:1:TplVLJqN3VVjLzEE6dU3T3cs4HbP3gtAVBbE2dqkJe4"
+      "getsummary:rr_average": "v0:provider-test:1:TplVLJqN3VVjLzEE6dU3T3cs4HbP3gtAVBbE2dqkJe4",
+      "getmeas:130": "v0:provider-test:1:TJl_NI9oAf3RhWlmGBIM27Kz4kPWjuOxph9uJXV2S_Y",
+      "getworkouts:interval": "v0:provider-test:1:09Dq798wZioTXCfBghMAZdlwZKjLuc-DHss55SV4zGk"
     },
     "golden": {
       "sourceToken": "getmeas:9+10",
@@ -416,7 +418,8 @@
       "daily_spo2": "v0:provider-test:1:46vPVwgVLEnDadiN8G8cIGMdSBHtdTTlX9rw7ao2k8o",
       "vO2_max": "v0:provider-test:1:F9Y5uZvqAf2tLVzdmdvD1JNVvpUhS_bo8dohmnyiqOw",
       "daily_cardiovascular_age": "v0:provider-test:1:OCFtK1EBYrEVgYxZFlIgeybyIz1NzYPhfChWDH4n2DM",
-      "daily_readiness": "v0:provider-test:1:C5SYGZuwTA9y2C27k3_tDf-YKL2ZpApkNq2YqEM62Qc"
+      "daily_readiness": "v0:provider-test:1:C5SYGZuwTA9y2C27k3_tDf-YKL2ZpApkNq2YqEM62Qc",
+      "workout": "v0:provider-test:1:avMPSgBNplwMb4lHb_GOCnaXjbpYzwm3GIayUqvrlqw"
     },
     "golden": {
       "sourceToken": "sleep",
@@ -1391,7 +1394,8 @@
       "core-body-temperature": "v0:provider-test:1:EsKp4yah0jUsEDX7A32OIS4epyS3VJvF7zkzbyHJzGA",
       "floors": "v0:provider-test:1:GOdwngCPz3o_WdXxZzKOtn3GLTmYyY6HuPt2jVW4Z4M",
       "basal-energy-burned": "v0:provider-test:1:_w3MVU5JJz_xrD9twc_40TVv8UiVvG1q5cta_7-j_Xg",
-      "sleep": "v0:provider-test:1:UmFaxXBWQIqH1wCYrzNWINBhgfLwB2x_Y9Tg9RpCgHQ"
+      "sleep": "v0:provider-test:1:UmFaxXBWQIqH1wCYrzNWINBhgfLwB2x_Y9Tg9RpCgHQ",
+      "exercise": "v0:provider-test:1:SSPEw_jQVTJcqqXCU78E_RzNDhixnxqXaK3ONenMk88"
     },
     "golden": {
       "sourceToken": "daily-oxygen-saturation",

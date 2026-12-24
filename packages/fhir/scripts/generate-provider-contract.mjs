@@ -53,11 +53,11 @@ const quantity = ({ system, code, unit, valueDomain }) => {
       throw new Error(`A bound of ${code} is not inclusive.`);
     }
   }
+  if (integerOnly) throw new Error(`${code} admits only integers.`);
   return {
     unit: { unit, system, code },
     ...(minimum && { minimum: minimum.value }),
     ...(maximum && { maximum: maximum.value }),
-    ...(integerOnly && { integer: true }),
   };
 };
 
@@ -65,6 +65,9 @@ const profileUrl = ({ owner = "mobile", profile }) => {
   const root = catalog.canonicalRoot.replace("/mobile/", "/" + owner + "/");
   return `${root}/${profile}`;
 };
+
+const AGGREGATION_METHODS =
+  "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method";
 
 /** The facts of a measurement an Observation states. */
 const measurement = (row) => ({
@@ -81,7 +84,10 @@ const measurement = (row) => ({
   effective: row.effective,
   ...(row.quantity && { quantity: quantity(row.quantity) }),
   ...(row.method && {
-    method: { code: row.method.code, display: row.method.display },
+    method: coding({ system: AGGREGATION_METHODS, ...row.method }),
+  }),
+  ...(row.valueKind === "codeableConcept" && {
+    result: { system: row.resultCodeSystem, codes: row.allowedValues },
   }),
   ...(row.valueKind === "components" && {
     components: row.components.map((component) => ({
@@ -99,9 +105,12 @@ const measurement = (row) => ({
 const SCALED = {
   "distance.millimeters": "millimetres divided by 1000 to UCUM m",
   "height.heightMillimeters": "millimetres divided by 10 to UCUM cm",
-  "sleep.summary.minutesAsleep": "minutes divided by 60 to UCUM h",
-  total_sleep_duration: "seconds divided by 3600 to UCUM h",
-  "weight.weightGrams": "grams divided by 1000 to UCUM kg",
+  "sleep.summary.minutesAsleep":
+    "minutes divided by 60 to UCUM h, rounded half to even to four decimal places",
+  total_sleep_duration:
+    "seconds divided by 3600 to UCUM h, rounded half to even to four decimal places",
+  "weight.weightGrams":
+    "grams divided by 1000 to UCUM kg by the shortest round-trip decimal, shifted and rounded once",
   "getmeas:4": "provider SI value to UCUM cm",
 };
 const UNSCALED = new Set([
@@ -121,6 +130,28 @@ const UNSCALED = new Set([
   "provider value to UCUM Cel",
   "unitless provider value to the dimensionless UCUM {score} annotation",
 ]);
+
+/**
+ * The shared activity of each type a provider documents, or `null` for a type without an output.
+ * A provider that documents no types has none, and its text stands for the type.
+ */
+const activity = ({
+  activityPath,
+  activityCodeSystem,
+  activityTypes = {},
+  activityMapping = {},
+  activityExclusions = [],
+}) => ({
+  path: activityPath,
+  ...(activityCodeSystem && { system: activityCodeSystem }),
+  types: Object.fromEntries([
+    ...Object.keys(activityTypes).map((type) => [
+      type,
+      activityMapping[type] ?? "other",
+    ]),
+    ...activityExclusions.map((type) => [type, null]),
+  ]),
+});
 
 const rows = new Map(catalog.measurements.map((row) => [row.id, row]));
 const used = new Set();
@@ -146,15 +177,17 @@ const element = (token, { path, status, ...facts }) => {
   }
   const [id] = measurementIds;
   const { valueKind } = rows.get(id);
-  if (valueKind === "codeableConcept") {
-    return { path, omission: "not-yet-implemented" };
-  }
-  if (valueKind !== "quantity" && valueKind !== "components") {
+  if (!["codeableConcept", "components", "quantity"].includes(valueKind)) {
     throw new Error(`${id} has the unknown value kind ${valueKind}.`);
   }
   used.add(id);
   const method = aggregationMethod[id];
-  return { path, measurement: id, ...(method && { method }) };
+  return {
+    path,
+    measurement: id,
+    ...(method && { method }),
+    ...(facts.activityPath && { activity: activity(facts) }),
+  };
 };
 
 const sources = Object.fromEntries(

@@ -10,6 +10,7 @@ import { z } from "zod";
 import type { BusinessIdentifier } from "../exchange/identity.js";
 import {
   convertSource,
+  convertWorkout as convertActivity,
   omitted,
   parsePayload,
   readMembers,
@@ -108,6 +109,30 @@ export const convertVo2Max: Convert<OuraContext> = async (
     context,
     { effectiveDateTime: text },
     readMembers(record, document),
+  );
+};
+
+/** Converts a `workout` document over its exact period, with Oura's `activity` as text. */
+export const convertWorkout: Convert<OuraContext> = async (
+  document,
+  context,
+) => {
+  const values = parsePayload(
+    z.object({
+      id,
+      activity: z.string().nullish(),
+      start_datetime: z.string(),
+      end_datetime: z.string(),
+    }),
+    document,
+  );
+  const start = timestamp(values.start_datetime, "start_datetime");
+  const end = timestamp(values.end_datetime, "end_datetime");
+  return convertActivity(
+    source("workout", values.id, context),
+    context,
+    { effectivePeriod: period(start, end, "end_datetime") },
+    values.activity,
   );
 };
 
