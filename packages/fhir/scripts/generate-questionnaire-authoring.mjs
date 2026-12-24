@@ -45,6 +45,9 @@ const HEADER = `//
 
 await verifyRelease();
 const { value: catalog, sha256: catalogDigest } = await contract(CATALOG);
+if (catalog.version !== pin.version) {
+  throw new Error(`${CATALOG} has the version ${catalog.version}.`);
+}
 const questionnaire = await guidePackage("questionnaire");
 const mobile = await guidePackage("mobile");
 for (const guide of [questionnaire, mobile]) {
@@ -88,36 +91,58 @@ if (
   throw new Error("The Questionnaire profile no longer fixes one subjectType.");
 }
 
+/** The Coding a slice fixes, the only kind of fixed value the data can carry. */
+const fixedValueCoding = (slice, url) => {
+  const coding = `${slice.id}.value[x]:valueCoding`;
+  const fixed = new Map(
+    questionnaireProfile.snapshot.element
+      .filter(({ id }) => id.startsWith(`${slice.id}.`))
+      .flatMap((element) =>
+        Object.entries(element)
+          .filter(([key]) => /^(?:fixed|pattern)[A-Z]/u.test(key))
+          .map(([key, value]) => [`${element.id} ${key}`, value]),
+      ),
+  );
+  const take = (key) => {
+    const value = fixed.get(key);
+    fixed.delete(key);
+    return value;
+  };
+  const system = take(`${coding}.system fixedUri`);
+  const code = take(`${coding}.code fixedCode`);
+  if (
+    (take(`${slice.id}.url fixedUri`) ?? url) !== url ||
+    fixed.size > 0 ||
+    (system === undefined) !== (code === undefined)
+  ) {
+    throw new Error(`${slice.id} fixes values the data cannot carry.`);
+  }
+  return code === undefined ? {} : { fixedValueCoding: { system, code } };
+};
+
 /** Every extension slice of the profile, also the ones it inherits, such as `hidden`. */
 const extensions = questionnaireProfile.snapshot.element
   .filter(
     (element) =>
       element.sliceName !== undefined && element.path.endsWith(".extension"),
   )
-  .flatMap((slice) => {
-    const coding = `${slice.id}.value[x]:valueCoding`;
-    const system = elementById(questionnaireProfile, `${coding}.system`);
-    const code = elementById(questionnaireProfile, `${coding}.code`);
-    const fixed =
-      system?.fixedUri !== undefined && code?.fixedCode !== undefined
-        ? {
-            fixedValueCoding: { system: system.fixedUri, code: code.fixedCode },
-          }
-        : {};
-    return slice.type.flatMap((type) =>
-      (type.profile ?? []).map((canonical) => {
-        const [url, version] = canonical.split("|");
-        return {
-          path: slice.path,
-          name: slice.sliceName,
-          url,
-          ...(version === undefined ? {} : { version }),
-          min: slice.min,
-          max: slice.max,
-          ...fixed,
-        };
-      }),
+  .map((slice) => {
+    const [canonical, ...others] = slice.type.flatMap(
+      (type) => type.profile ?? [],
     );
+    if (canonical === undefined || others.length > 0) {
+      throw new Error(`${slice.id} does not name exactly one extension.`);
+    }
+    const [url, version] = canonical.split("|");
+    return {
+      path: slice.path,
+      name: slice.sliceName,
+      url,
+      ...(version === undefined ? {} : { version }),
+      min: slice.min,
+      max: slice.max,
+      ...fixedValueCoding(slice, url),
+    };
   });
 
 /** The unit displays of the Home Vitals example's `unitOption` extensions, by system and code. */

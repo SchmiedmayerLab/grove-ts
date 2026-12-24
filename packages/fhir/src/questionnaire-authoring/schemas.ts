@@ -24,7 +24,10 @@ export const authoringQuantitySchema = z
     code: z.string().min(1),
     /** The unit label of the Observation's Quantity. */
     unit: z.string().min(1),
-    /** The display of the `unitOption` Coding, where the guide's Home Vitals example states one. */
+    /**
+     * The display of the `unitOption` Coding, where the guide's Home Vitals example states one.
+     * Without it, write no display: `unit` is no display the code system publishes.
+     */
     authoringDisplay: z.string().min(1).optional(),
   })
   .readonly();
