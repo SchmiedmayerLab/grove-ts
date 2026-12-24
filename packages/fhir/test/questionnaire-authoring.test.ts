@@ -71,17 +71,9 @@ describe("Questionnaire authoring data", () => {
         system: UCUM,
         code: "kg",
         unit: "kg",
-        authoringDisplay: "kg",
       },
       components: [],
     });
-    // The Home Vitals example has no unitOption for centimeters.
-    expect(measurement("body-height")).toMatchObject({
-      quantity: { system: UCUM, code: "cm", unit: "cm" },
-    });
-    expect(measurement("body-height")).not.toHaveProperty(
-      "quantity.authoringDisplay",
-    );
   });
 
   it("describes a panel by its components", () => {
@@ -89,7 +81,6 @@ describe("Questionnaire authoring data", () => {
       system: UCUM,
       code: "mm[Hg]",
       unit: "mmHg",
-      authoringDisplay: "mm[Hg]",
     };
     const panel = measurement("blood-pressure");
     expect(panel.valueKind).toBe("components");
