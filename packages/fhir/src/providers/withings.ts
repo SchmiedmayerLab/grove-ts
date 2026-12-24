@@ -14,15 +14,17 @@ import {
   convertSource,
   omitted,
   parsePayload,
+  readMembers,
   requireRecordedAfter,
   requireScope,
   type ConversionContext,
   type ConversionResult,
+  type Effective,
   type OmissionReason,
-  type Reading,
   type Source,
+  type Value,
 } from "./conversion.js";
-import { decimal, scale, type Decimal } from "./decimal.js";
+import { decimal, duration, scale, type Decimal } from "./decimal.js";
 import { instantIn, periodIn, Zone } from "./zone.js";
 
 export type {
@@ -39,64 +41,32 @@ export interface WithingsContext extends ConversionContext {
 /** Epoch seconds up to the end of the year 9999. */
 const epoch = z.int().min(0).max(253_402_300_799);
 /** An identifier; `JSON.parse` corrupts a number beyond the safe integers. */
-const identifier = z.union([z.int().min(0), z.string().regex(/^\d+$/u)]);
-const amount = z.number().nullish();
+const identifier = z
+  .union([z.int().min(0), z.string().regex(/^(?:0|[1-9]\d*)$/u)])
+  .transform(String);
 
-const measureGroups = z.object({
-  timezone: z.string(),
-  measuregrps: z.array(
-    z.object({
-      grpid: identifier,
-      attrib: z.int(),
-      category: z.int(),
-      date: epoch,
-      modified: epoch.nullish(),
-      measures: z.array(
-        z.object({ value: z.int(), type: z.int(), unit: z.int() }),
-      ),
-    }),
-  ),
+const measureGroup = z.object({
+  grpid: identifier,
+  attrib: z.int(),
+  category: z.int(),
+  date: epoch,
+  modified: epoch.nullish(),
+  measures: z.array(z.object({ value: z.int(), type: z.int(), unit: z.int() })),
 });
-
 const activity = z.object({
   date: z.string(),
   timezone: z.string(),
   modified: epoch.nullish(),
-  steps: amount,
-  distance: amount,
-  calories: amount,
 });
-
 const sleepSummary = z.object({
   id: identifier,
   timezone: z.string(),
   startdate: epoch,
   enddate: epoch,
   modified: epoch.nullish(),
-  data: z.object({
-    deepsleepduration: amount,
-    remsleepduration: amount,
-    lightsleepduration: amount,
-    wakeupduration: amount,
-    hr_average: amount,
-    rr_average: amount,
-  }),
 });
 
-export interface MeasureGroup {
-  readonly id: string;
-  /** Milliseconds since 1970. */
-  readonly epoch: number;
-  readonly measures: ReadonlyArray<{
-    readonly type: number;
-    readonly value: number;
-    readonly unit: number;
-  }>;
-  /** The member that disqualifies the group, if any. */
-  readonly disqualifiedBy?: string;
-}
-
-const tokens = sources.withings.tokens;
+const { tokens } = sources.withings;
 const VALUE = "measure.value*10^unit";
 
 /**
@@ -106,135 +76,127 @@ const VALUE = "measure.value*10^unit";
  */
 const WITHOUT_EVIDENCE = new Set([130, 135, 136, 137, 138, 139, 196]);
 
-const omissionReason = (type: number): OmissionReason | undefined => {
-  if (WITHOUT_EVIDENCE.has(type)) return "missing-required-evidence";
-  const [element] = tokens[`getmeas:${type}`] ?? [];
-  return element?.measurement === undefined ? "not-admitted" : undefined;
-};
+const source = (
+  token: string,
+  id: string,
+  { account }: WithingsContext,
+): Source => ({
+  provider: "withings",
+  token,
+  id,
+  scope: requireScope("account", account),
+});
 
-/** Converts a measure group whose members are read; the pressure pair is one record. */
-export const convertGroup = async (
-  { id, epoch: instant, measures, disqualifiedBy }: MeasureGroup,
-  zone: Zone,
+/**
+ * Converts one element of `measuregrps` in a `getmeas` response, one result for each source token.
+ *
+ * `timezone` is that of the response body. The pressure pair is one record. A type the group
+ * states twice is omitted, because nothing tells which value counts. So is a group that is no real
+ * measure (`category` other than 1) or may belong to another user (`attrib` 1).
+ */
+export const convertMeasureGroup = async (
+  group: unknown,
+  timezone: string,
   context: WithingsContext,
 ): Promise<ConversionResult[]> => {
-  const scope = requireScope("account", context.account);
-  const values = new Map(
-    measures.map(({ type, value, unit }) => {
-      const read = decimal(value);
-      // Withings states heights in metres, the measurement in centimetres.
-      return [type, read && scale(read, type === 4 ? unit + 2 : unit)] as const;
-    }),
+  const { grpid, attrib, category, date, modified, measures } = parsePayload(
+    measureGroup,
+    group,
   );
-  const effective = instantIn(zone, instant);
+  requireRecordedAfter(context.recordedAt, modified);
+  const effective = instantIn(new Zone(timezone, "timezone"), date * 1000);
+  const values = new Map<number, Decimal | undefined>();
+  const repeated = new Set<number>();
+  for (const { type, value, unit } of measures) {
+    if (values.has(type)) repeated.add(type);
+    const read = decimal(value);
+    // Withings states heights in metres, the measurement in centimetres.
+    values.set(type, read && scale(read, type === 4 ? unit + 2 : unit));
+  }
   const convert = async (
     token: string,
+    path: string,
+    value: Value,
     reason: OmissionReason | undefined,
-    reading: Reading,
   ): Promise<ConversionResult> => {
-    const source: Source = { provider: "withings", token, id, scope };
-    if (disqualifiedBy !== undefined) {
-      return omitted(source, disqualifiedBy, "not-admitted");
-    }
+    const record = source(token, grpid, context);
+    if (category !== 1) return omitted(record, "category", "not-admitted");
+    if (attrib === 1) return omitted(record, "attrib", "not-admitted");
     return reason === undefined
-      ? convertSource(source, context, effective, [reading])
-      : omitted(source, reading.path, reason);
+      ? convertSource(record, context, effective, new Map([[path, value]]))
+      : omitted(record, path, reason);
   };
+  if (values.size === 0) {
+    return [
+      omitted(
+        source("getmeas", grpid, context),
+        "measures",
+        "missing-required-evidence",
+      ),
+    ];
+  }
   const results: Array<Promise<ConversionResult>> = [];
   if (values.has(9) || values.has(10)) {
-    const pair = values.has(9) && values.has(10);
+    const pair =
+      values.has(9) && values.has(10) && !repeated.has(9) && !repeated.has(10);
     results.push(
-      convert("getmeas:9+10", pair ? undefined : "missing-required-evidence", {
-        path: "measure-group",
-        components: { diastolic: values.get(9), systolic: values.get(10) },
-      }),
+      convert(
+        "getmeas:9+10",
+        "measure-group",
+        { diastolic: values.get(9), systolic: values.get(10) },
+        pair ? undefined : "missing-required-evidence",
+      ),
     );
   }
   for (const [type, value] of [...values].toSorted(([a], [b]) => a - b)) {
     if (type === 9 || type === 10) continue;
+    const token = `getmeas:${type}`;
+    const [element = { omission: "not-admitted" as const }] =
+      tokens[token] ?? [];
     results.push(
-      convert(`getmeas:${type}`, omissionReason(type), {
-        path: VALUE,
+      convert(
+        token,
+        VALUE,
         value,
-      }),
+        WITHOUT_EVIDENCE.has(type) || (!element.omission && repeated.has(type))
+          ? "missing-required-evidence"
+          : element.omission,
+      ),
     );
   }
   return Promise.all(results);
 };
 
-/**
- * Converts the body of a `getmeas` response, one result for each distinct source token of a group.
- *
- * Only real measures of an unambiguous user convert: a group with another `category` than 1 or
- * with `attrib` 1 is omitted.
- */
-export const convertMeasureGroups = async (
-  body: unknown,
-  context: WithingsContext,
-): Promise<ConversionResult[]> => {
-  const { timezone, measuregrps } = parsePayload(measureGroups, body);
-  const zone = new Zone(timezone, "timezone");
-  const results = await Promise.all(
-    measuregrps.map(async (group, index) => {
-      const types = new Set(group.measures.map(({ type }) => type));
-      if (types.size < group.measures.length) {
-        throw new ConversionError(
-          "invalid-payload",
-          `measuregrps[${index}].measures`,
-          "must state each type once.",
-        );
-      }
-      requireRecordedAfter(context.recordedAt, group.modified);
-      let disqualifiedBy: string | undefined;
-      if (group.category !== 1) disqualifiedBy = "category";
-      else if (group.attrib === 1) disqualifiedBy = "attrib";
-      return convertGroup(
-        {
-          id: String(group.grpid),
-          epoch: group.date * 1000,
-          measures: group.measures,
-          ...(disqualifiedBy !== undefined && { disqualifiedBy }),
-        },
-        zone,
-        context,
-      );
-    }),
-  );
-  return results.flat();
-};
-
-/** Converts summary members, each a record of its own under the member's token. */
-const convertMembers = async (
+/** Converts the members of a row, each a record of its own under the member's token. */
+const convertRow = async (
   service: "getactivity" | "getsummary",
   id: string,
+  row: unknown,
   context: WithingsContext,
-  effective: ReturnType<typeof periodIn>,
-  readings: Readonly<Record<string, Reading | undefined>>,
+  effective: Effective,
+  convert?: (value: number | string, path: string) => Value,
 ): Promise<ConversionResult[]> => {
-  const scope = requireScope("account", context.account);
-  return Promise.all(
-    Object.entries(readings).flatMap(([member, reading]) =>
-      reading === undefined
-        ? []
-        : [
-            convertSource(
-              {
-                provider: "withings",
-                token: `${service}:${member}`,
-                id,
-                scope,
-              },
-              context,
-              effective,
-              [reading],
-            ),
-          ],
-    ),
-  );
+  const stated = Object.keys(tokens)
+    .filter((token) => token.startsWith(`${service}:`))
+    .map((token) => {
+      const record = source(token, id, context);
+      return [record, readMembers(record, row, convert)] as const;
+    })
+    .filter(([, values]) => values.size > 0);
+  return stated.length === 0
+    ? [
+        omitted(
+          source(service, id, context),
+          service,
+          "missing-required-evidence",
+        ),
+      ]
+    : Promise.all(
+        stated.map(async ([record, values]) =>
+          convertSource(record, context, effective, values),
+        ),
+      );
 };
-
-const read = (value: number | null | undefined): Decimal | undefined =>
-  typeof value === "number" ? decimal(value) : undefined;
 
 /**
  * Converts one row of a `getactivity` response over its civil day, one result for each total.
@@ -246,67 +208,15 @@ export const convertActivity = async (
   row: unknown,
   context: WithingsContext & { readonly importKey: string },
 ): Promise<ConversionResult[]> => {
-  const values = parsePayload(activity, row);
-  requireRecordedAfter(context.recordedAt, values.modified);
-  const zone = new Zone(values.timezone, "timezone");
-  const reading = (path: "calories" | "distance" | "steps") =>
-    typeof values[path] === "number"
-      ? { path, value: read(values[path]) }
-      : undefined;
-  return convertMembers(
+  const { date, timezone, modified } = parsePayload(activity, row);
+  requireRecordedAfter(context.recordedAt, modified);
+  const zone = new Zone(timezone, "timezone");
+  return convertRow(
     "getactivity",
     requireText("invalid-payload", "importKey", context.importKey),
+    row,
     context,
-    periodIn(zone, zone.day(values.date, "date"), true),
-    {
-      steps: reading("steps"),
-      distance: reading("distance"),
-      calories: reading("calories"),
-    },
-  );
-};
-
-export interface SleepSummary {
-  readonly id: string;
-  /** Milliseconds since 1970. */
-  readonly start: number;
-  readonly end: number;
-  readonly data: z.output<typeof sleepSummary>["data"];
-}
-
-/** Converts a sleep summary whose members are read. */
-export const convertSleep = async (
-  { id, start, end, data }: SleepSummary,
-  zone: Zone,
-  context: WithingsContext,
-): Promise<ConversionResult[]> => {
-  const stage = (member: keyof typeof data): Reading | undefined => {
-    const seconds = data[member];
-    return typeof seconds === "number"
-      ? {
-          path: `data.${member}`,
-          seconds,
-          fits: seconds >= 0 && seconds * 1000 <= end - start,
-        }
-      : undefined;
-  };
-  const average = (member: "hr_average" | "rr_average"): Reading | undefined =>
-    typeof data[member] === "number"
-      ? { path: `data.${member}`, value: read(data[member]) }
-      : undefined;
-  return convertMembers(
-    "getsummary",
-    id,
-    context,
-    periodIn(zone, [start, end], true),
-    {
-      deepsleepduration: stage("deepsleepduration"),
-      remsleepduration: stage("remsleepduration"),
-      lightsleepduration: stage("lightsleepduration"),
-      wakeupduration: stage("wakeupduration"),
-      hr_average: average("hr_average"),
-      rr_average: average("rr_average"),
-    },
+    periodIn(zone, zone.day(date, "date"), true),
   );
 };
 
@@ -315,23 +225,28 @@ export const convertSleepSummary = async (
   row: unknown,
   context: WithingsContext,
 ): Promise<ConversionResult[]> => {
-  const values = parsePayload(sleepSummary, row);
-  requireRecordedAfter(context.recordedAt, values.modified);
-  if (values.enddate <= values.startdate) {
+  const { id, timezone, startdate, enddate, modified } = parsePayload(
+    sleepSummary,
+    row,
+  );
+  requireRecordedAfter(context.recordedAt, modified);
+  if (enddate <= startdate) {
     throw new ConversionError(
       "invalid-payload",
       "enddate",
       "must be after startdate.",
     );
   }
-  return convertSleep(
-    {
-      id: String(values.id),
-      start: values.startdate * 1000,
-      end: values.enddate * 1000,
-      data: values.data,
-    },
-    new Zone(values.timezone, "timezone"),
+  const session = [startdate * 1000, enddate * 1000] as const;
+  return convertRow(
+    "getsummary",
+    id,
+    row,
     context,
+    periodIn(new Zone(timezone, "timezone"), session, true),
+    (value, path) =>
+      path.endsWith("duration")
+        ? duration(Number(value), 60, Number(value) <= enddate - startdate)
+        : decimal(value),
   );
 };

@@ -123,6 +123,7 @@ describe("convertSleep", () => {
   test.each([
     ["bedtime_start", "2026-11-01T01:30:00"],
     ["bedtime_start", "2026-02-30T01:30:00Z"],
+    ["bedtime_start", "0000-02-28T01:30:00Z"],
     ["bedtime_start", "2026-11-01T01:30:00-00:00"],
     ["bedtime_start", "2026-11-01T01:30:00.1234567890Z"],
     ["bedtime_start", "2026-11-01T01:30:00+15:00"],
@@ -138,7 +139,7 @@ test("converts the daily scores and the oxygen saturation", async () => {
   const day = { id: "one", day: "2026-08-20" };
   const results = [
     await convertDailySpo2(
-      { ...day, spo2_percentage: { average: 96.5 } },
+      { ...day, spo2_percentage: { average: 100 } },
       await context(),
     ),
     await convertDailyCardiovascularAge(
@@ -149,7 +150,7 @@ test("converts the daily scores and the oxygen saturation", async () => {
   ];
   expect(results.flatMap(observations)).toMatchObject([
     {
-      valueQuantity: { value: 96.5, code: "%" },
+      valueQuantity: { value: 100, code: "%" },
       method: { coding: [{ code: "daily-mean" }] },
       effectivePeriod: {
         start: "2026-08-20T00:00:00-07:00",
@@ -194,9 +195,14 @@ test("reports a document without its value", async () => {
 
 test("requires the participant's zone and a key space", async () => {
   const document = { id: "one", day: "2026-08-20", score: 80 };
-  await expect(
-    convertDailyReadiness(document, { ...(await context()), timeZone: "" }),
-  ).rejects.toMatchObject({ code: "invalid-payload", path: "timeZone" });
+  // A missing zone must not fall back to the zone of the process.
+  vi.stubEnv("TZ", "Asia/Tokyo");
+  for (const timeZone of ["", undefined, null] as unknown as string[]) {
+    await expect(
+      convertDailyReadiness(document, { ...(await context()), timeZone }),
+    ).rejects.toMatchObject({ code: "invalid-payload", path: "timeZone" });
+  }
+  vi.unstubAllEnvs();
   await expect(
     convertDailyReadiness(document, {
       ...(await context()),

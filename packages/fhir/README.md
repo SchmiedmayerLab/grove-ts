@@ -155,10 +155,11 @@ const producer = await createProducer({
 ```typescript
 import { convertDataPoint } from "@schmiedmayerlab/grove-fhir/google-health";
 import { convertDailyActivity } from "@schmiedmayerlab/grove-fhir/oura";
-import { convertMeasureGroups } from "@schmiedmayerlab/grove-fhir/withings";
+import { convertMeasureGroup } from "@schmiedmayerlab/grove-fhir/withings";
 
-// The body of a getmeas response: one result for each source token of each group.
-const measures = await convertMeasureGroups(response.body, {
+// One group of a getmeas response: one result for each source token of the group.
+const { measuregrps, timezone } = response.body;
+const measures = await convertMeasureGroup(measuregrps[0], timezone, {
   producer,
   account,
   recordedAt,
@@ -182,12 +183,15 @@ const point = await convertDataPoint(dataPoint, {
 ```
 
 - `account` is the deployment's pseudonym of the provider account, and `documentKeySpace` its name for Oura's global document identifiers.
-- `recordedAt` is persisted by the application: a retry with the same value repeats `record.version`, and changed content needs a later one.
+- `recordedAt` belongs to one source record and is stored with it.
+  Convert fetched data with the stored instant first: if `record.version` differs from the stored version, the content changed, so convert it again with a new, later `recordedAt`.
 - `timeZone` is the participant's zone on that day, from the device or the participant, never the server's.
-- Rows without an identifier, such as Withings activity, take an `importKey` that the application assigns once and keeps.
+- `importKey` identifies a source record that has no identifier of its own: a Withings activity row, or a Google Health data point without a `name`.
+  The application assigns one key to each such record, not to a batch, and keeps it.
 
 A result has a `record` with its Bundle, or `omissions` that name each element left out and the reason.
-A malformed payload or configuration throws a `ConversionError` whose `code` tells the two apart and whose `path` names the member.
+Workouts and native heart rate series are omitted.
+A `ConversionError` names the faulty member in `path`: `invalid-payload` is a fault in this record, including its `recordedAt`, `timeZone` or `importKey`, and `invalid-configuration` one that every record would repeat.
 
 ## Validation Rules
 

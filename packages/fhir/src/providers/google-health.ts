@@ -14,15 +14,21 @@ import {
   convertSource,
   omitted,
   parsePayload,
+  readMembers,
   requireScope,
   type ConversionContext,
   type ConversionResult,
   type Effective,
   type Omission,
-  type Reading,
   type Source,
 } from "./conversion.js";
-import { decimal, roundToDouble, scale, type Decimal } from "./decimal.js";
+import {
+  decimal,
+  duration,
+  roundToDouble,
+  scale,
+  type Decimal,
+} from "./decimal.js";
 import { fits, period, timestampAt, type Timestamp } from "./timestamp.js";
 import { periodIn, Zone } from "./zone.js";
 
@@ -46,9 +52,6 @@ export interface GoogleHealthContext extends ConversionContext {
 
 const { tokens } = sources["google-health-api"];
 
-/** An `int64` member is JSON text, a `double` a number. */
-const amount = z.union([z.number(), z.string().regex(/^-?\d+$/u)]).nullish();
-
 const sample = z.object({
   sampleTime: z.object({ physicalTime: z.string(), utcOffset: z.string() }),
 });
@@ -67,13 +70,12 @@ const daily = z.object({
     day: z.int().min(1).max(31),
   }),
 });
+const minutes = z.union([z.int(), z.string().regex(/^\d+$/u)]).nullish();
 const sleep = z.object({
   summary: z
     .object({
-      minutesAsleep: amount,
-      stagesSummary: z
-        .array(z.object({ type: z.string(), minutes: amount }))
-        .nullish(),
+      minutesAsleep: minutes,
+      stagesSummary: z.array(z.object({ type: z.string(), minutes })).nullish(),
     })
     .nullish(),
 });
@@ -85,7 +87,7 @@ const POWERS: Readonly<Record<string, number>> = {
   "weight.weightGrams": -3,
 };
 
-const read = (path: string, value: number | string): Decimal | undefined => {
+const read = (value: number | string, path: string): Decimal | undefined => {
   const exact = decimal(value);
   const scaled = exact && scale(exact, POWERS[path] ?? 0);
   // The weight is the one member that is a double and scaled.
@@ -107,25 +109,11 @@ const bounds = (
   member: string,
   data: unknown,
 ): readonly [start: Timestamp, end: Timestamp] => {
-  const { startTime, startUtcOffset, endTime, endUtcOffset } = payload(
-    member,
-    interval,
-    data,
-  ).interval;
+  const times = payload(member, interval, data).interval;
   const path = `${member}.interval`;
   return [
-    timestampAt(
-      startTime,
-      startUtcOffset,
-      `${path}.startTime`,
-      `${path}.startUtcOffset`,
-    ),
-    timestampAt(
-      endTime,
-      endUtcOffset,
-      `${path}.endTime`,
-      `${path}.endUtcOffset`,
-    ),
+    timestampAt(times, "startTime", "startUtcOffset", path),
+    timestampAt(times, "endTime", "endUtcOffset", path),
   ];
 };
 
@@ -142,23 +130,18 @@ const effectiveOf = (
       String(month).padStart(2, "0"),
       String(day).padStart(2, "0"),
     ].join("-");
-    const zone = new Zone(
-      requireText("invalid-payload", "timeZone", timeZone),
-      "timeZone",
-    );
+    const zone = new Zone(timeZone, "timeZone");
     return periodIn(zone, zone.day(date, `${member}.date`), false);
   }
   if (temporal === "Period") {
     const [start, end] = bounds(member, data);
     return { effectivePeriod: period(start, end, `${member}.interval`) };
   }
-  const { physicalTime, utcOffset } = payload(member, sample, data).sampleTime;
-  const path = `${member}.sampleTime`;
   const { text } = timestampAt(
-    physicalTime,
-    utcOffset,
-    `${path}.physicalTime`,
-    `${path}.utcOffset`,
+    payload(member, sample, data).sampleTime,
+    "physicalTime",
+    "utcOffset",
+    `${member}.sampleTime`,
   );
   return { effectiveDateTime: text };
 };
@@ -178,30 +161,29 @@ const convertSleep = async (
       "must state each type once.",
     );
   }
-  const stated = new Map<string, number | string>();
-  const state = (path: string, minutes: number | string | null | undefined) => {
-    if (minutes !== null && minutes !== undefined) stated.set(path, minutes);
+  const admitted = new Set((tokens.sleep ?? []).map(({ path }) => path));
+  const values = new Map<string, Decimal | undefined>();
+  const omissions: Omission[] = [];
+  const state = (
+    path: string,
+    value: number | string | null | undefined,
+    divisor: 60 | 3600,
+  ): void => {
+    if (value === null || value === undefined) return;
+    const seconds = Number(value) * 60;
+    if (admitted.has(path)) {
+      values.set(path, duration(seconds, divisor, fits(seconds, start, end)));
+    } else omissions.push({ element: path, reason: "not-admitted" });
   };
-  state("sleep.summary.minutesAsleep", summary?.minutesAsleep);
-  for (const { type, minutes } of stages) {
-    state(`sleep.summary.stagesSummary[type=${type}].minutes`, minutes);
+  state("sleep.summary.minutesAsleep", summary?.minutesAsleep, 3600);
+  for (const { type, minutes: stage } of stages) {
+    state(`sleep.summary.stagesSummary[type=${type}].minutes`, stage, 60);
   }
-  const admitted = (tokens.sleep ?? []).map(({ path }) => path);
-  const readings = admitted.flatMap((path): Reading[] => {
-    const minutes = stated.get(path);
-    const seconds = Number(minutes) * 60;
-    return stated.has(path)
-      ? [{ path, seconds, fits: fits(seconds, start, end) }]
-      : [];
-  });
-  const omissions = [...stated.keys()]
-    .filter((path) => !admitted.includes(path))
-    .map((element): Omission => ({ element, reason: "not-admitted" }));
   return convertSource(
     source,
     context,
     { effectivePeriod: period(start, end, "sleep.interval") },
-    readings,
+    values,
     omissions,
   );
 };
@@ -226,10 +208,14 @@ const nativeId = (
   return id;
 };
 
+const tokenOf = (member: string): string =>
+  member.replace(/[A-Z]/gu, (letter) => `-${letter.toLowerCase()}`);
+
 /**
  * Converts one data point of the Google Health API, as `dataPoints.list` returns it.
  *
- * The member that holds the data, such as `weight`, selects the conversion.
+ * The member that holds the data, such as `weight`, selects the conversion. A type the guide does
+ * not name is omitted under the type of its `name`.
  */
 export const convertDataPoint = async (
   point: unknown,
@@ -240,37 +226,30 @@ export const convertDataPoint = async (
     point,
   );
   const [member, ...others] = Object.keys(members).filter(
-    (key) => key !== "dataSource",
+    (key) => tokenOf(key) in tokens,
   );
-  if (member === undefined || others.length > 0) {
+  const token = member ? tokenOf(member) : NAME.exec(name ?? "")?.[1];
+  if (token === undefined || others.length > 0) {
     throw new ConversionError(
       "invalid-payload",
       "payload",
       "must carry the data of one type.",
     );
   }
-  const token = member.replace(
-    /[A-Z]/gu,
-    (letter) => `-${letter.toLowerCase()}`,
-  );
-  const data = members[member];
   const source: Source = {
     provider: "google-health-api",
     token,
     id: nativeId(name, token, context.importKey),
     scope: requireScope("account", context.account),
   };
-  if (member === "exercise") {
-    return omitted(source, "exercise", "not-yet-implemented");
+  const [first] = tokens[token] ?? [];
+  if (member === undefined || first === undefined) {
+    return omitted(source, token, "not-admitted");
   }
+  const { path, measurement, omission } = first;
+  if (omission) return omitted(source, path, omission);
+  const data = members[member];
   if (member === "sleep") return convertSleep(source, data, context);
-  const elements = (tokens[token] ?? []).filter(
-    ({ measurement }) => measurement !== undefined,
-  );
-  const [first] = elements;
-  if (first?.measurement === undefined) {
-    return omitted(source, member, "not-admitted");
-  }
   if (member === "bloodGlucose") {
     const { specimen } = payload(
       member,
@@ -281,26 +260,15 @@ export const convertDataPoint = async (
       return omitted(source, "bloodGlucose.specimen", "not-admitted");
     }
   }
-  const effective = effectiveOf(
-    member,
-    data,
-    measurements[first.measurement]?.effective,
-    context.timeZone,
-  );
-  const values = payload(
-    member,
-    z.object(
-      Object.fromEntries(
-        elements.map(({ path }) => [path.slice(member.length + 1), amount]),
-      ),
+  return convertSource(
+    source,
+    context,
+    effectiveOf(
+      member,
+      data,
+      measurements[measurement ?? ""]?.effective,
+      context.timeZone,
     ),
-    data,
+    readMembers(source, point, read),
   );
-  const readings = elements.flatMap(({ path }): Reading[] => {
-    const value = values[path.slice(member.length + 1)];
-    return value === null || value === undefined
-      ? []
-      : [{ path, value: read(path, value) }];
-  });
-  return convertSource(source, context, effective, readings);
 };

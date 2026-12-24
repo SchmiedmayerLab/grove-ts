@@ -8,11 +8,9 @@
 
 import {
   convertActivity,
-  convertGroup,
-  convertMeasureGroups,
+  convertMeasureGroup,
   convertSleepSummary,
 } from "../../src/providers/withings.js";
-import { Zone } from "../../src/providers/zone.js";
 import { account, observations, producer, recordedAt } from "./support.js";
 
 const context = async () => ({
@@ -31,21 +29,18 @@ const group = {
   deviceid: "synthetic-device",
   measures: [{ value: 72_501, type: 1, unit: -3 }],
 };
-const body = (...groups: object[]) => ({
-  updatetime: 1_787_245_201,
-  timezone: "America/Los_Angeles",
-  measuregrps: groups,
-});
+const zone = "America/Los_Angeles";
 const convertMeasures = async (...measures: number[][]) =>
-  convertMeasureGroups(
-    body({
+  convertMeasureGroup(
+    {
       ...group,
       measures: measures.map(([type, value, unit]) => ({ type, value, unit })),
-    }),
+    },
+    zone,
     await context(),
   );
 
-describe("convertMeasureGroups", () => {
+describe("convertMeasureGroup", () => {
   test("keeps a pressure pair and a pulse as separate records", async () => {
     const [pressure, pulse, ...rest] = await convertMeasures(
       [11, 72, 0],
@@ -142,8 +137,9 @@ describe("convertMeasureGroups", () => {
   ])(
     "converts only real measures of a certain user: %o",
     async (change, element) => {
-      const [result] = await convertMeasureGroups(
-        body({ ...group, ...change }),
+      const [result] = await convertMeasureGroup(
+        { ...group, ...change },
+        zone,
         await context(),
       );
       expect(result?.record === undefined).toBe(element !== undefined);
@@ -156,8 +152,9 @@ describe("convertMeasureGroups", () => {
   test.each(["Asia/Kolkata", "US/Pacific", "UTC"])(
     "states the zone %s as the payload spells it",
     async (timezone) => {
-      const [result] = await convertMeasureGroups(
-        { ...body(group), timezone },
+      const [result] = await convertMeasureGroup(
+        group,
+        timezone,
         await context(),
       );
       expect(result && observations(result)[0]).toMatchObject({
@@ -167,11 +164,49 @@ describe("convertMeasureGroups", () => {
   );
 
   test("gives one identity to an identifier read as number or text", async () => {
-    const [number, text] = await convertMeasureGroups(
-      body(group, { ...group, grpid: "4759723856" }),
+    const [number] = await convertMeasureGroup(group, zone, await context());
+    const [text] = await convertMeasureGroup(
+      { ...group, grpid: "4759723856" },
+      zone,
       await context(),
     );
     expect(text?.record?.version).toEqual(number?.record?.version);
+  });
+
+  test("omits a type stated twice and converts the rest", async () => {
+    const results = await convertMeasures(
+      [1, 80_000, -3],
+      [9, 80, 0],
+      [9, 81, 0],
+      [10, 120, 0],
+      [77, 382, -1],
+      [77, 383, -1],
+      [174, 3400, -3],
+      [174, 3500, -3],
+    );
+    expect(
+      results.map(({ sourceToken, omissions }) => [
+        sourceToken,
+        ...omissions.map(({ reason }) => reason),
+      ]),
+    ).toEqual([
+      ["getmeas:9+10", "missing-required-evidence"],
+      ["getmeas:1"],
+      ["getmeas:77", "missing-required-evidence"],
+      ["getmeas:174", "not-admitted"],
+    ]);
+  });
+
+  test("reports a group without measures", async () => {
+    expect(await convertMeasures()).toEqual([
+      {
+        id: "4759723856",
+        sourceToken: "getmeas",
+        omissions: [
+          { element: "measures", reason: "missing-required-evidence" },
+        ],
+      },
+    ]);
   });
 
   test("writes no undefined member, which some databases refuse", async () => {
@@ -182,23 +217,20 @@ describe("convertMeasureGroups", () => {
   });
 
   test.each([
-    ["measuregrps[0].grpid", { grpid: 2 ** 53 }],
-    ["measuregrps[0].date", { date: "2026-08-20" }],
-    [
-      "measuregrps[0].measures",
-      { measures: [...group.measures, ...group.measures] },
-    ],
-    ["measuregrps[0].measures[0].value", { measures: [{ type: 1, unit: 0 }] }],
+    ["grpid", { grpid: 2 ** 53 }],
+    ["grpid", { grpid: "007" }],
+    ["date", { date: "2026-08-20" }],
+    ["measures[0].value", { measures: [{ type: 1, unit: 0 }] }],
     ["recordedAt", { modified: recordedAt.getTime() / 1000 + 1 }],
   ])("refuses a faulty %s", async (path, change) => {
     await expect(
-      convertMeasureGroups(body({ ...group, ...change }), await context()),
+      convertMeasureGroup({ ...group, ...change }, zone, await context()),
     ).rejects.toMatchObject({ code: "invalid-payload", path });
   });
 
   test("refuses an account that is no complete identifier", async () => {
     await expect(
-      convertMeasureGroups(body(group), {
+      convertMeasureGroup(group, zone, {
         ...(await context()),
         account: { system: "withings", value: "1" },
       }),
@@ -250,6 +282,33 @@ describe("convertActivity", () => {
     ]);
   });
 
+  test("reports a row without totals", async () => {
+    const results = await convertActivity(
+      { ...row, steps: null, distance: null },
+      { ...(await context()), importKey: "import-1" },
+    );
+    expect(results).toMatchObject([
+      {
+        id: "import-1",
+        sourceToken: "getactivity",
+        omissions: [{ reason: "missing-required-evidence" }],
+      },
+    ]);
+  });
+
+  test("refuses text for a total and a stale conversion instant", async () => {
+    const complete = { ...(await context()), importKey: "import-1" };
+    await expect(
+      convertActivity({ ...row, steps: "many" }, complete),
+    ).rejects.toMatchObject({ code: "invalid-payload", path: "steps" });
+    await expect(
+      convertActivity(
+        { ...row, modified: recordedAt.getTime() / 1000 + 1 },
+        complete,
+      ),
+    ).rejects.toMatchObject({ path: "recordedAt" });
+  });
+
   test("requires the import key", async () => {
     await expect(
       convertActivity(row, { ...(await context()), importKey: "" }),
@@ -291,6 +350,10 @@ describe("convertSleepSummary", () => {
     expect(results.flatMap(observations)).toMatchObject([
       {
         valueQuantity: { value: 90, code: "min" },
+        effectivePeriod: {
+          _start: { extension: [{ valueCode: "Europe/Paris" }] },
+          _end: { extension: [{ valueCode: "Europe/Paris" }] },
+        },
         method: { coding: [{ code: "session-total" }] },
       },
       {
@@ -304,33 +367,25 @@ describe("convertSleepSummary", () => {
     ]);
   });
 
-  test("converts nothing from an external source without stages", async () => {
+  test("reports an external source without stages and a negative stage", async () => {
+    const converted = async (data: object) =>
+      (await convertSleepSummary({ ...row, data }, await context())).map(
+        ({ sourceToken, omissions }) => [sourceToken, omissions[0]?.reason],
+      );
     expect(
-      await convertSleepSummary(
-        { ...row, data: { asleepduration: 25_200, deepsleepduration: null } },
-        await context(),
-      ),
-    ).toEqual([]);
+      await converted({ asleepduration: 25_200, deepsleepduration: null }),
+    ).toEqual([["getsummary", "missing-required-evidence"]]);
+    expect(await converted({ deepsleepduration: -60 })).toEqual([
+      ["getsummary:deepsleepduration", "invalid-value"],
+    ]);
   });
 
-  test("refuses a session that does not end after its start", async () => {
+  test.each([
+    ["enddate", { enddate: row.startdate }],
+    ["recordedAt", { modified: recordedAt.getTime() / 1000 + 1 }],
+  ])("refuses a faulty %s", async (path, change) => {
     await expect(
-      convertSleepSummary({ ...row, enddate: row.startdate }, await context()),
-    ).rejects.toMatchObject({ code: "invalid-payload", path: "enddate" });
+      convertSleepSummary({ ...row, ...change }, await context()),
+    ).rejects.toMatchObject({ code: "invalid-payload", path });
   });
-});
-
-test("converts a group with an instant no payload can state", async () => {
-  const [result] = await convertGroup(
-    {
-      id: "heart-rate",
-      epoch: Date.parse("2026-08-20T08:30:00.251-07:00"),
-      measures: [{ type: 11, value: 72, unit: 0 }],
-    },
-    new Zone("America/Los_Angeles", "timezone"),
-    await context(),
-  );
-  expect(result && observations(result)[0]?.effectiveDateTime).toBe(
-    "2026-08-20T08:30:00.251-07:00",
-  );
 });

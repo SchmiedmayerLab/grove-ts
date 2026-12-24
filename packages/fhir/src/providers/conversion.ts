@@ -13,6 +13,7 @@ import {
   requireIdentifier,
   type BusinessIdentifier,
 } from "../exchange/identity.js";
+import { utcInstant } from "../exchange/instant.js";
 import type { Producer } from "../exchange/producer.js";
 import {
   assembleRecord,
@@ -21,8 +22,12 @@ import {
   type RecordOutput,
 } from "../exchange/record.js";
 import { measurements, sources } from "./contract.generated.js";
-import type { Measurement, QuantityContract } from "./contract.js";
-import { duration, jsonNumber, type Decimal } from "./decimal.js";
+import type {
+  Measurement,
+  QuantityContract,
+  SourceElement,
+} from "./contract.js";
+import { decimal, jsonNumber, type Decimal } from "./decimal.js";
 
 /** What every conversion needs besides the provider's payload. */
 export interface ConversionContext {
@@ -54,7 +59,7 @@ export interface Omission {
 export interface ConversionResult {
   /** The provider's identifier of the source record, or the assigned import key. */
   readonly id: string;
-  /** The guide's token of the source, such as `getmeas:9+10`. */
+  /** The guide's token of the source, such as `getmeas:9+10`, or its service if it states nothing. */
   readonly sourceToken: string;
   readonly record?: ExchangeRecord;
   readonly omissions: readonly Omission[];
@@ -70,13 +75,11 @@ export interface Source {
 export type Effective = Partial<R4.Observation> &
   Pick<R4.Observation, "effectiveDateTime" | "effectivePeriod">;
 
-/** One element of the source with its value; `undefined` is a value that cannot be stated. */
-export type Reading = { readonly path: string } & (
-  | { readonly value: Decimal | undefined }
-  /** A duration of whole seconds, and whether it fits in its session. */
-  | { readonly seconds: number; readonly fits: boolean }
-  | { readonly components: Readonly<Record<string, Decimal | undefined>> }
-);
+/** A stated value, one for each component of a panel, or `undefined` if it cannot be stated. */
+export type Value =
+  | Decimal
+  | Readonly<Record<"diastolic" | "systolic", Decimal | undefined>>
+  | undefined;
 
 /** Parses a payload; a mismatch names the member and never its value. */
 export const parsePayload = <Schema extends z.ZodType>(
@@ -101,11 +104,44 @@ export const parsePayload = <Schema extends z.ZodType>(
   );
 };
 
+const INTEGER = /^-?\d+$/u;
+
+/**
+ * Reads the members the catalog names for a source, by their paths in the payload.
+ *
+ * An absent or `null` member has no entry. Google writes an `int64` as text.
+ */
+export const readMembers = (
+  { provider, token }: Source,
+  payload: unknown,
+  convert: (value: number | string, path: string) => Value = decimal,
+): Map<string, Value> => {
+  const values = new Map<string, Value>();
+  for (const { path, measurement } of sources[provider].tokens[token] ?? []) {
+    let member: unknown = payload;
+    for (const name of path.split(".")) {
+      member =
+        typeof member === "object" && member !== null
+          ? (member as Record<string, unknown>)[name]
+          : undefined;
+    }
+    if (member === null || member === undefined) continue;
+    const text = typeof member === "string" && INTEGER.test(member);
+    if (typeof member === "number" || text) {
+      values.set(path, convert(member as number | string, path));
+    } else if (measurement === undefined) values.set(path, undefined);
+    else
+      throw new ConversionError("invalid-payload", path, "must be a number.");
+  }
+  return values;
+};
+
 /** Refuses a conversion instant before the provider's own last change of the content. */
 export const requireRecordedAfter = (
   recordedAt: Date,
   modified: number | null | undefined,
 ): void => {
+  utcInstant(recordedAt);
   if (typeof modified === "number" && recordedAt.getTime() < modified * 1000) {
     throw new ConversionError(
       "invalid-payload",
@@ -131,59 +167,38 @@ const quantity = (
   return { value: number, ...unit };
 };
 
-const SECONDS: Readonly<Record<string, number>> = { min: 60, h: 3600 };
-
 /** The value elements of an Observation, or `undefined` for a value the measurement refuses. */
 const result = (
-  reading: Reading,
+  value: Value,
   measurement: Measurement,
 ): Pick<R4.Observation, "component" | "valueQuantity"> | undefined => {
-  if ("components" in reading) {
-    const component = (measurement.components ?? []).flatMap(
-      ({ id, code, quantity: contract }) => {
-        const valueQuantity = quantity(reading.components[id], contract);
-        return valueQuantity
-          ? [{ code: { coding: [code] }, valueQuantity }]
-          : [];
-      },
-    );
-    return component.length === measurement.components?.length
-      ? { component }
-      : undefined;
+  if (value === undefined) return undefined;
+  if ("coefficient" in value) {
+    const valueQuantity =
+      measurement.quantity && quantity(value, measurement.quantity);
+    return valueQuantity && { valueQuantity };
   }
-  const contract = measurement.quantity;
-  if (contract === undefined) return undefined;
-  let value: Decimal | undefined;
-  if ("value" in reading) value = reading.value;
-  else if (reading.fits && Number.isSafeInteger(reading.seconds)) {
-    const divisor = SECONDS[contract.unit.code];
-    value = divisor === undefined ? value : duration(reading.seconds, divisor);
-  }
-  const valueQuantity = quantity(value, contract);
-  return valueQuantity && { valueQuantity };
+  const { components = [] } = measurement;
+  const component = components.flatMap(({ id, code, quantity: contract }) => {
+    const valueQuantity = quantity(value[id], contract);
+    return valueQuantity ? [{ code: { coding: [code] }, valueQuantity }] : [];
+  });
+  return component.length === components.length ? { component } : undefined;
 };
 
 const observation = (
-  reading: Reading,
-  { provider, token }: Source,
+  { provider }: Source,
+  { method: chosen, role }: SourceElement,
+  id: string,
+  measurement: Measurement,
   effective: Effective,
+  value: Value,
 ): RecordOutput | undefined => {
-  const element = sources[provider].tokens[token]?.find(
-    ({ path }) => path === reading.path,
-  );
-  const id = element?.measurement;
-  const measurement = id === undefined ? undefined : measurements[id];
-  if (!element || id === undefined || !measurement) {
-    throw new Error(
-      `The guide has no measurement for ${token} ${reading.path}.`,
-    );
-  }
-  const value = result(reading, measurement);
-  if (value === undefined) return undefined;
-  const method =
-    measurement.method ?? (element.method && { code: element.method });
+  const stated = result(value, measurement);
+  if (stated === undefined) return undefined;
+  const method = measurement.method ?? (chosen && { code: chosen });
   return {
-    role: element.role ?? id,
+    role: role ?? id,
     resource: {
       resourceType: "Observation",
       meta: { profile: [measurement.profile, sources[provider].profile] },
@@ -193,7 +208,7 @@ const observation = (
       }),
       code: { coding: [...measurement.codes] },
       ...effective,
-      ...value,
+      ...stated,
       ...(method && {
         method: {
           coding: [
@@ -221,35 +236,53 @@ export const omitted = (
 });
 
 /**
- * Converts the readings of one source record.
+ * Converts the values of one source record, by their paths in the catalog.
  *
  * A record is complete or absent: one invalid value leaves the whole record out. A source without
- * any reading reports its element, or its token if it has several, as missing.
+ * any value reports its element, or its token if it has several, as missing.
  */
 export const convertSource = async (
   source: Source,
   { producer, recordedAt }: ConversionContext,
   effective: Effective,
-  readings: readonly Reading[],
-  omissions: readonly Omission[] = [],
+  values: ReadonlyMap<string, Value>,
+  others: readonly Omission[] = [],
 ): Promise<ConversionResult> => {
   const { id, provider, scope, token } = source;
+  const elements = sources[provider].tokens[token] ?? [];
   const outputs: RecordOutput[] = [];
-  const all = [...omissions];
-  for (const reading of readings) {
-    const output = observation(reading, source, effective);
+  const omissions = [...others];
+  let complete = true;
+  for (const element of elements) {
+    const { path, measurement, omission = "not-admitted" } = element;
+    if (!values.has(path)) continue;
+    const contract = measurement && measurements[measurement];
+    if (!contract) {
+      omissions.push({ element: path, reason: omission });
+      continue;
+    }
+    const output = observation(
+      source,
+      element,
+      measurement,
+      contract,
+      effective,
+      values.get(path),
+    );
     if (output) outputs.push(output);
-    else all.push({ element: reading.path, reason: "invalid-value" });
+    else {
+      complete = false;
+      omissions.push({ element: path, reason: "invalid-value" });
+    }
   }
-  if (readings.length === 0) {
-    const elements = sources[provider].tokens[token] ?? [];
-    all.push({
+  if (outputs.length === 0 && omissions.length === 0) {
+    omissions.push({
       element: elements.length === 1 ? (elements[0]?.path ?? token) : token,
       reason: "missing-required-evidence",
     });
   }
-  if (outputs.length === 0 || outputs.length < readings.length) {
-    return { id, sourceToken: token, omissions: all };
+  if (outputs.length === 0 || !complete) {
+    return { id, sourceToken: token, omissions };
   }
   const record = await assembleRecord(producer, {
     provider,
@@ -259,12 +292,12 @@ export const convertSource = async (
     recordedAt,
     outputs,
   });
-  return { id, sourceToken: token, record, omissions: all };
+  return { id, sourceToken: token, record, omissions };
 };
 
 /** The key space of a provider's records, under the name of the member that states it. */
 export const requireScope = (
-  name: "account" | "documentKeySpace" | "scope",
+  name: "account" | "documentKeySpace",
   scope: BusinessIdentifier,
 ): BusinessIdentifier => {
   if (!(scope instanceof Object)) {

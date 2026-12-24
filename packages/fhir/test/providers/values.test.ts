@@ -61,8 +61,16 @@ describe("decimals", () => {
   });
 
   test("rounds durations half to even at four places", () => {
-    expect(jsonNumber(duration(25_230, 3600))).toBe(7.0083);
-    expect(jsonNumber(duration(14_430, 60))).toBe(240.5);
+    const read = (seconds: number, divisor: 60 | 3600, fits = true) => {
+      const value = duration(seconds, divisor, fits);
+      return value && jsonNumber(value);
+    };
+    expect(read(25_230, 3600)).toBe(7.0083);
+    expect(read(14_430, 60)).toBe(240.5);
+    expect(read(0, 60)).toBe(0);
+    expect(read(1.5, 60)).toBeUndefined();
+    expect(read(-60, 60)).toBeUndefined();
+    expect(read(60, 60, false)).toBeUndefined();
   });
 });
 
@@ -115,6 +123,13 @@ describe("zones", () => {
     ],
   ])("runs a day in %s on %s", (zone, date, start, end) => {
     expect(day(zone, date)).toEqual([start, end]);
+  });
+
+  test("reads the first century as itself", () => {
+    expect(day("UTC", "0099-12-31")).toEqual([
+      "0099-12-31T00:00:00Z",
+      "0100-01-01T00:00:00Z",
+    ]);
   });
 
   test("runs an activity day from 04:00 to 04:00", () => {

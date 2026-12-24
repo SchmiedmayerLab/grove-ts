@@ -6,24 +6,22 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { convertRecording } from "../../src/exchange/index.js";
 import { sources } from "../../src/providers/contract.generated.js";
 import type { ConversionResult } from "../../src/providers/conversion.js";
 import { convertDataPoint } from "../../src/providers/google-health.js";
 import * as Oura from "../../src/providers/oura.js";
 import {
   convertActivity,
-  convertGroup,
-  convertSleep,
+  convertMeasureGroup,
+  convertSleepSummary,
 } from "../../src/providers/withings.js";
-import { Zone } from "../../src/providers/zone.js";
+import expected from "../resources/provider-records.json" with { type: "json" };
 import { account, observations, producer, recordedAt } from "./support.js";
 
-// The inputs are those of Grove Swift's `structuredCoverage` and `ProviderSemanticVectorTests`,
-// written as the providers' payloads, or as read members where no payload can state them.
+// The inputs are those of Grove Swift's `structuredCoverage` tests, written as payloads. The
+// expected Bundles pass the guide's producer check and the official FHIR validator.
 
 const timeZone = "America/Los_Angeles";
-const zone = new Zone(timeZone, "timeZone");
 const END = 1_800_000_000_000;
 const utc = (epoch: number) =>
   new Date(epoch).toISOString().replace(".000", "");
@@ -51,17 +49,19 @@ const withings = async (): Promise<ConversionResult[]> => {
     1, 4, 5, 6, 8, 11, 54, 71, 73, 76, 77, 88, 91, 123, 155, 167, 168, 169, 170,
   ];
   return [
-    ...(await convertGroup(
+    ...(await convertMeasureGroup(
       {
-        id: "group",
-        epoch: END,
+        grpid: 4_759_723_856,
+        attrib: 0,
+        category: 1,
+        date: END / 1000,
         measures: [
           ...types.map((type) => ({ type, value: 50, unit: 0 })),
           { type: 9, value: 80, unit: 0 },
           { type: 10, value: 120, unit: 0 },
         ],
       },
-      zone,
+      timeZone,
       context,
     )),
     ...(await convertActivity(
@@ -74,11 +74,12 @@ const withings = async (): Promise<ConversionResult[]> => {
       },
       context,
     )),
-    ...(await convertSleep(
+    ...(await convertSleepSummary(
       {
-        id: "sleep",
-        start: END - 28_800_000,
-        end: END,
+        id: 12_345,
+        timezone: timeZone,
+        startdate: END / 1000 - 28_800,
+        enddate: END / 1000,
         data: {
           deepsleepduration: 3600,
           remsleepduration: 7200,
@@ -88,7 +89,6 @@ const withings = async (): Promise<ConversionResult[]> => {
           rr_average: 15,
         },
       },
-      zone,
       context,
     )),
   ];
@@ -190,38 +190,6 @@ const google = async (): Promise<ConversionResult[]> => {
   return Promise.all(points.map((point) => convertDataPoint(point, context)));
 };
 
-const recordings = async (): Promise<ConversionResult[]> => {
-  const { producer: shared } = await accountContext();
-  const { documentKeySpace } = await ouraContext();
-  const streams = [
-    "google-health-api/heart-rate",
-    "oura/heartrate",
-    "withings/activityIntraday",
-    "withings/sleepIntraday",
-  ] as const;
-  return Promise.all(
-    streams.map((source) =>
-      convertRecording(
-        {
-          source,
-          importKey: "native-one",
-          title: "Provider fixture",
-          bytes: new TextEncoder().encode(
-            ' {"samples": [{"value": 71.00, "timestamp": 1800000000}]}\n',
-          ),
-          path: "recordings/native.json",
-          admission: "caller-authorized-opaque-payload",
-        },
-        {
-          producer: shared,
-          recordedAt,
-          scope: source === "oura/heartrate" ? documentKeySpace : account,
-        },
-      ),
-    ),
-  );
-};
-
 /** Tokens the guide admits that this package omits. */
 const WITHHELD = new Set([
   // The members of the pressure pair, which convert as `getmeas:9+10`.
@@ -244,6 +212,21 @@ test.each([
   async (provider, convert) => {
     const results = await convert();
     expect(results.flatMap(({ omissions }) => omissions)).toEqual([]);
+    expect(
+      Object.fromEntries(
+        results.map(({ sourceToken, record }) => [
+          sourceToken,
+          record?.version.value,
+        ]),
+      ),
+    ).toEqual(expected[provider].versions);
+    const golden = results.find(
+      ({ sourceToken }) =>
+        sourceToken === expected[provider].golden.sourceToken,
+    );
+    expect(golden?.record?.bundle).toStrictEqual(
+      expected[provider].golden.bundle,
+    );
     const converted = results.map((result) => [
       result.sourceToken,
       observations(result).length,
@@ -260,8 +243,3 @@ test.each([
     expect(Object.fromEntries(converted)).toEqual(Object.fromEntries(admitted));
   },
 );
-
-test("references every admitted native stream", async () => {
-  const results = await recordings();
-  expect(results.every(({ record }) => record !== undefined)).toBe(true);
-});

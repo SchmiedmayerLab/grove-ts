@@ -35,6 +35,7 @@ const weight = {
 
 test.each([
   ["steps", { steps: { count: "1042", interval } }, 1042, "{steps}"],
+  ["steps", { steps: { count: "0", interval } }, 0, "{steps}"],
   ["distance", { distance: { millimeters: "4820500", interval } }, 4820.5, "m"],
   ["floors", { floors: { count: "6", interval } }, 6, "{flights}"],
   [
@@ -121,6 +122,7 @@ test.each([
     "20700s",
     "2026-08-20T21:10:00.123456789+05:45",
   ],
+  ["2026-08-20T15:25:00Z", "-25200.000s", "2026-08-20T08:25:00-07:00"],
   ["1969-12-31T23:59:59.500Z", "3600s", "1970-01-01T00:59:59.500+01:00"],
 ])("states %s at the offset %s", async (physicalTime, utcOffset, expected) => {
   const result = await convertDataPoint(
@@ -166,6 +168,8 @@ test("gives a mean per day its method and both variabilities one record", async 
     },
     await context(),
   );
+  // Google names no zone, so none is stated.
+  expect(JSON.stringify(daily.record)).not.toContain("timezone");
   expect(observations(daily)).toMatchObject([
     {
       method: { coding: [{ code: "daily-mean" }] },
@@ -206,6 +210,7 @@ describe("sleep", () => {
       sleep(
         [
           { type: "AWAKE", minutes: "31", count: "4" },
+          { type: "REM", minutes: 0 },
           { type: "DEEP", minutes: "92" },
           { type: "RESTLESS", minutes: "5" },
         ],
@@ -221,6 +226,7 @@ describe("sleep", () => {
     ).toEqual([
       [6.9833, "h"],
       [92, "min"],
+      [0, "min"],
       [31, "min"],
     ]);
     expect(result.omissions).toEqual([
@@ -259,12 +265,12 @@ test.each([
     },
   ],
   [
-    "exercise",
+    "exercise.interval",
     "not-yet-implemented",
     "exercise",
     { exercise: { interval, exerciseType: "RUNNING" } },
   ],
-  ["heartRate", "not-admitted", "heart-rate", { heartRate: {} }],
+  ["payload", "not-yet-implemented", "heart-rate", { heartRate: {} }],
   ["altitude", "not-admitted", "altitude", { altitude: {} }],
   [
     "bodyFat.percentage",
@@ -293,6 +299,15 @@ test.each([
   expect(result.omissions).toEqual([{ element, reason }]);
 });
 
+test("ignores members it does not know", async () => {
+  const point = { ...weight, updateTime: "2026-08-20T15:26:00Z", labels: {} };
+  const [known, extended] = [
+    await convertDataPoint(weight, await context()),
+    await convertDataPoint(point, await context()),
+  ];
+  expect(extended).toEqual(known);
+});
+
 test("identifies a data point by the last segment of its name", async () => {
   const versions = await Promise.all(
     [
@@ -317,7 +332,7 @@ test.each<[string, object]>([
   ["name", { ...weight, name: "point-1" }],
   ["importKey", { weight: weight.weight }],
   ["payload", { ...weight, steps: { count: "1", interval } }],
-  ["payload", { name: weight.name }],
+  ["payload", { dataSource: {} }],
   ["weight.sampleTime", { ...weight, weight: { weightGrams: 1 } }],
   [
     "weight.sampleTime.utcOffset",
@@ -328,6 +343,20 @@ test.each<[string, object]>([
         sampleTime: { ...sampleTime, utcOffset: "1234s" },
       },
     },
+  ],
+  [
+    "weight.sampleTime.utcOffset",
+    {
+      ...weight,
+      weight: {
+        weightGrams: 1,
+        sampleTime: { ...sampleTime, utcOffset: "54000s" },
+      },
+    },
+  ],
+  [
+    "weight.weightGrams",
+    { ...weight, weight: { weightGrams: "1.5", sampleTime } },
   ],
   [
     "steps.interval",

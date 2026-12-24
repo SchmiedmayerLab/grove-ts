@@ -42,11 +42,21 @@ const divideHalfEven = (dividend: bigint, divisor: bigint): bigint => {
   return dividend < 0n ? quotient - 1n : quotient + 1n;
 };
 
-/** `seconds` in units of `divisor` seconds, rounded half to even at four decimal places. */
-export const duration = (seconds: number, divisor: number): Decimal => ({
-  coefficient: divideHalfEven(BigInt(seconds) * 10_000n, BigInt(divisor)),
-  exponent: -4,
-});
+/**
+ * Whole seconds in units of `divisor` seconds, rounded half to even at four decimal places, or
+ * `undefined` for a duration that does not fit its session.
+ */
+export const duration = (
+  seconds: number,
+  divisor: 60 | 3600,
+  fits: boolean,
+): Decimal | undefined =>
+  fits && Number.isSafeInteger(seconds) && seconds >= 0
+    ? {
+        coefficient: divideHalfEven(BigInt(seconds) * 10_000n, BigInt(divisor)),
+        exponent: -4,
+      }
+    : undefined;
 
 /** Rounds half to even to 15 significant digits, which a JavaScript number always keeps. */
 export const roundToDouble = (value: Decimal): Decimal => {
