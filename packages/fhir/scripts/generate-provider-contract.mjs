@@ -235,17 +235,27 @@ const sources = Object.fromEntries(
     },
   ]),
 );
-// The Withings module omits these rows by hand, so another exclusion fails the generation.
-const exclusions = adapter.providers.flatMap(({ id, rowExclusions = [] }) =>
-  rowExclusions.map(({ sourceField, values, services }) =>
-    [id, sourceField, values, services].join(" "),
-  ),
+// The modules omit rows and recognize manual entries by hand, so other rules fail the generation.
+const RULES = [
+  "withings attrib 1 getmeas,getworkouts omitted",
+  "withings category 2 getmeas omitted",
+  "google-health-api dataSource.recordingMethod MANUAL all Manual entry",
+  "oura source manual workout Manual entry",
+  "withings attrib 2,4 getmeas,getworkouts Manual entry",
+];
+const rules = adapter.providers.flatMap(
+  ({ id, rowExclusions = [], captureModes = [] }) => [
+    ...rowExclusions.map(({ sourceField, values, services }) =>
+      [id, sourceField, values, services, "omitted"].join(" "),
+    ),
+    ...captureModes.map(
+      ({ sourceField, values, appliesTo = "all", recordingMethod }) =>
+        [id, sourceField, values, appliesTo, recordingMethod.display].join(" "),
+    ),
+  ],
 );
-if (
-  exclusions.join("; ") !==
-  "withings attrib 1 getmeas,getworkouts; withings category 2 getmeas"
-) {
-  throw new Error(`The guide excludes other rows: ${exclusions.join("; ")}.`);
+if (rules.toSorted().join("\n") !== RULES.toSorted().join("\n")) {
+  throw new Error(`The guide states other rules:\n${rules.join("\n")}`);
 }
 // The modules divide the seconds of these durations by hand, so another unit fails the generation.
 for (const id of used) {
