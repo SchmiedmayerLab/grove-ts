@@ -149,6 +149,9 @@ const activity = (
   if (types.length > 0 !== Boolean(activityCodeSystem)) {
     throw new Error(`${activityPath} needs both types and a code system.`);
   }
+  if (!allowedValues.includes("other")) {
+    throw new Error("The workout measurement does not admit other.");
+  }
   for (const [type, code] of Object.entries(activityMapping)) {
     if (!types.includes(type) || !allowedValues.includes(code)) {
       throw new Error(`${activityPath} maps ${type} to ${code}.`);
