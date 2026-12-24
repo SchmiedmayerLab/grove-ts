@@ -25,7 +25,7 @@ export const dateTimeAt = (epoch: number, offsetMinutes = 0): string => {
 };
 
 /** `Z` for a zero offset, otherwise `±hh:mm`. */
-export const offsetText = (minutes: number): string => {
+const offsetText = (minutes: number): string => {
   if (minutes === 0) return "Z";
   const magnitude = Math.abs(minutes);
   const part = (value: number): string => String(value).padStart(2, "0");

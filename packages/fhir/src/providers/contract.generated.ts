@@ -824,8 +824,10 @@ export const sources: ProviderSources = {
           measurement: "sleep-awake-duration",
         },
       ],
-      exercise: [{ path: "exercise.interval" }],
-      "heart-rate": [{ path: "payload" }],
+      exercise: [
+        { path: "exercise.interval", omission: "not-yet-implemented" },
+      ],
+      "heart-rate": [{ path: "payload", omission: "not-yet-implemented" }],
     },
   },
   oura: {
@@ -848,7 +850,7 @@ export const sources: ProviderSources = {
           measurement: "sleep-heart-rate",
           method: "session-minimum",
         },
-        { path: "average_hrv" },
+        { path: "average_hrv", omission: "not-admitted" },
         {
           path: "average_breath",
           measurement: "respiratory-rate-average",
@@ -861,13 +863,18 @@ export const sources: ProviderSources = {
           measurement: "oxygen-saturation-daily-average",
         },
       ],
-      workout: [{ path: "start_datetime/end_datetime" }],
+      workout: [
+        {
+          path: "start_datetime/end_datetime",
+          omission: "not-yet-implemented",
+        },
+      ],
       vO2_max: [{ path: "vo2_max", measurement: "vo2-max" }],
       daily_cardiovascular_age: [
         { path: "vascular_age", measurement: "oura-cardiovascular-age" },
       ],
       daily_readiness: [{ path: "score", measurement: "oura-readiness-score" }],
-      heartrate: [{ path: "payload" }],
+      heartrate: [{ path: "payload", omission: "not-yet-implemented" }],
     },
   },
   withings: {
@@ -938,21 +945,23 @@ export const sources: ProviderSources = {
           method: "session-mean",
         },
       ],
-      "getworkouts:interval": [{ path: "startdate/enddate" }],
+      "getworkouts:interval": [
+        { path: "startdate/enddate", omission: "not-yet-implemented" },
+      ],
       activityIntraday: [
-        { path: "steps" },
-        { path: "calories" },
-        { path: "distance" },
-        { path: "elevation" },
-        { path: "heart_rate" },
-        { path: "spo2_auto" },
+        { path: "steps", omission: "not-yet-implemented" },
+        { path: "calories", omission: "not-yet-implemented" },
+        { path: "distance", omission: "not-yet-implemented" },
+        { path: "elevation", omission: "not-yet-implemented" },
+        { path: "heart_rate", omission: "not-yet-implemented" },
+        { path: "spo2_auto", omission: "not-yet-implemented" },
       ],
       sleepIntraday: [
-        { path: "hr" },
-        { path: "rr" },
-        { path: "snoring" },
-        { path: "sdnn_1" },
-        { path: "rmssd" },
+        { path: "hr", omission: "not-yet-implemented" },
+        { path: "rr", omission: "not-yet-implemented" },
+        { path: "snoring", omission: "not-yet-implemented" },
+        { path: "sdnn_1", omission: "not-yet-implemented" },
+        { path: "rmssd", omission: "not-yet-implemented" },
       ],
       "getmeas:5": [
         { path: "measure.value*10^unit", measurement: "lean-body-mass" },
@@ -978,7 +987,9 @@ export const sources: ProviderSources = {
           measurement: "withings-pulse-wave-velocity",
         },
       ],
-      "getmeas:130": [{ path: "measure.value" }],
+      "getmeas:130": [
+        { path: "measure.value", omission: "not-yet-implemented" },
+      ],
       "getmeas:135": [
         { path: "measure.value*10^unit", measurement: "qrs-duration" },
       ],
@@ -991,7 +1002,9 @@ export const sources: ProviderSources = {
       "getmeas:138": [
         { path: "measure.value*10^unit", measurement: "corrected-qt-interval" },
       ],
-      "getmeas:139": [{ path: "measure.value" }],
+      "getmeas:139": [
+        { path: "measure.value", omission: "not-yet-implemented" },
+      ],
       "getmeas:167": [
         {
           path: "measure.value*10^unit",
@@ -1016,8 +1029,12 @@ export const sources: ProviderSources = {
           measurement: "withings-visceral-fat-index",
         },
       ],
-      "getmeas:174": [{ path: "measure.value*10^unit" }],
-      "getmeas:175": [{ path: "measure.value*10^unit" }],
+      "getmeas:174": [
+        { path: "measure.value*10^unit", omission: "not-admitted" },
+      ],
+      "getmeas:175": [
+        { path: "measure.value*10^unit", omission: "not-admitted" },
+      ],
       "getmeas:196": [
         {
           path: "measure.value*10^unit",

@@ -27,16 +27,17 @@ export interface Measurement {
   /** The aggregation method, where the measurement fixes one. */
   readonly method?: Pick<R4.Coding, "code" | "display">;
   readonly components?: ReadonlyArray<{
-    readonly id: string;
+    readonly id: "diastolic" | "systolic";
     readonly code: R4.Coding;
     readonly quantity: QuantityContract;
   }>;
 }
 
-/** One element of a source row; without a measurement the guide admits no converted output. */
+/** One element of a source row, with its measurement or the reason it has no output. */
 export interface SourceElement {
   readonly path: string;
   readonly measurement?: string;
+  readonly omission?: "not-admitted" | "not-yet-implemented";
   /** The aggregation method the source uses, where the measurement leaves a choice. */
   readonly method?: string;
   /** The output role, where it is not the measurement's identifier. */

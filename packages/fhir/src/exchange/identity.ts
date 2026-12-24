@@ -8,6 +8,7 @@
 
 import type * as R4 from "fhir/r4.js";
 import { ConversionError, requireText } from "./error.js";
+import { protocol } from "./protocol.generated.js";
 
 /** A complete business identifier: `Identifier.system` and `Identifier.value`. */
 export interface BusinessIdentifier {
@@ -28,16 +29,7 @@ export interface IdentityOptions {
   readonly key: Uint8Array;
 }
 
-/** The identity kinds minted here, with the role each states in `Identifier.type`. */
-const ROLES = {
-  "provider-record": "source-record",
-  "provider-output": "source-output",
-  "provider-artifact": "source-artifact",
-  "device-snapshot": "device-snapshot",
-  "record-version": "record-version",
-} as const;
-
-export type IdentityKind = keyof typeof ROLES;
+export type IdentityKind = keyof typeof protocol.identityRoles;
 
 /** Mints the typed opaque identifier of a kind from its components, in protocol order. */
 export type Mint = (
@@ -46,7 +38,6 @@ export type Mint = (
 ) => Promise<Required<Pick<R4.Identifier, "system" | "type" | "value">>>;
 
 export const MOBILE = "https://grovealliance.org/fhir/mobile";
-const FULL_URL_NAMESPACE = "43df4575bff75a579a802472cd2b0623";
 const ABSOLUTE_URI =
   /^[A-Za-z][\dA-Za-z+.-]*:(?:[\w!#$&'()*+,./:;=?@[\]~-]|%[\dA-Fa-f]{2})+$/u;
 
@@ -110,7 +101,7 @@ export const recordContentDigest = async (
     await crypto.subtle.digest(
       "SHA-256",
       frame([
-        "org.grovealliance.fhir.record-content.v0",
+        protocol.recordContentDomain,
         ...[provenance, ...outputs].map(canonicalJson),
       ]),
     ),
@@ -120,8 +111,8 @@ export const recordContentDigest = async (
 export const fullUrl = async (
   identifier: BusinessIdentifier,
 ): Promise<string> => {
-  const namespace = (FULL_URL_NAMESPACE.match(/../gu) ?? []).map((byte) =>
-    Number.parseInt(byte, 16),
+  const namespace = (protocol.fullUrlNamespace.match(/[\da-f]{2}/gu) ?? []).map(
+    (byte) => Number.parseInt(byte, 16),
   );
   const hash = await crypto.subtle.digest(
     "SHA-1",
@@ -143,7 +134,7 @@ export const keyedEntry = async (
 ): Promise<R4.BundleEntry & { fullUrl: string }> => ({
   extension: [
     {
-      url: `${MOBILE}/StructureDefinition/grove-exchange-entry-key`,
+      url: protocol.entryKeyExtension,
       valueIdentifier: key,
     },
   ],
@@ -151,7 +142,7 @@ export const keyedEntry = async (
   resource,
 });
 
-export const requireUri = (path: string, value: string): string => {
+const requireUri = (path: string, value: string): string => {
   if (!ABSOLUTE_URI.test(value) || !URL.canParse(value)) {
     throw new ConversionError(
       "invalid-configuration",
@@ -226,15 +217,15 @@ export const mintWith = async (options: IdentityOptions): Promise<Mint> => {
     const digest = await crypto.subtle.sign(
       "HMAC",
       key,
-      frame(["org.grovealliance.fhir.identity.v0", kind, ...components]),
+      frame([protocol.identityDomain, kind, ...components]),
     );
     return {
       system: `${root}/NamingSystem/grove-${kind}-v0/${keyId}/${epoch}`,
       type: {
         coding: [
           {
-            code: ROLES[kind],
-            system: `${MOBILE}/CodeSystem/grove-identifier-role`,
+            code: protocol.identityRoles[kind],
+            system: protocol.identifierRoleSystem,
           },
         ],
       },

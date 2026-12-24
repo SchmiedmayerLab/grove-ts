@@ -52,19 +52,23 @@ export const timestamp = (text: string, path: string): Timestamp => {
   };
 };
 
-/** The timestamp of a UTC instant at a separately stated offset, such as `-25200s`. */
-export const timestampAt = (
-  instant: string,
-  offset: string,
+/** The timestamp of a UTC instant at its separately stated offset, such as `-25200s`. */
+export const timestampAt = <Instant extends string, Offset extends string>(
+  members: Readonly<Record<Instant | Offset, string>>,
+  instant: Instant,
+  offset: Offset,
   path: string,
-  offsetPath: string,
 ): Timestamp => {
-  const { text, second, nanoseconds } = timestamp(instant, path);
-  const seconds = /^-?\d+s$/u.test(offset)
-    ? Number(offset.slice(0, -1))
-    : Number.NaN;
+  const { text, second, nanoseconds } = timestamp(
+    members[instant],
+    `${path}.${instant}`,
+  );
+  const seconds = Number(/^(-?\d+)(?:\.0+)?s$/u.exec(members[offset])?.[1]);
   if (seconds % 60 !== 0 || Math.abs(seconds) > 14 * 3600) {
-    throw invalid(offsetPath, "must be whole minutes within 14 hours.");
+    throw invalid(
+      `${path}.${offset}`,
+      "must be whole minutes within 14 hours.",
+    );
   }
   const wall = dateTimeAt(second * 1000, seconds / 60);
   const fraction = /\.\d+/u.exec(text)?.[0] ?? "";
@@ -87,12 +91,11 @@ export const period = (
   return { start: start.text, end: end.text };
 };
 
-/** Whether whole seconds fit between two timestamps. */
+/** Whether seconds fit between two timestamps. */
 export const fits = (
   seconds: number,
   start: Timestamp,
   end: Timestamp,
 ): boolean =>
   Number.isSafeInteger(seconds) &&
-  seconds >= 0 &&
   BigInt(seconds) * 1_000_000_000n <= end.nanoseconds - start.nanoseconds;

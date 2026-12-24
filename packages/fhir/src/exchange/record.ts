@@ -10,30 +10,24 @@ import type * as R4 from "fhir/r4.js";
 import { ConversionError, requireText } from "./error.js";
 import {
   keyedEntry,
-  MOBILE,
   recordContentDigest,
   requireIdentifier,
   type BusinessIdentifier,
 } from "./identity.js";
 import { utcInstant } from "./instant.js";
 import { SHARED, type Producer } from "./producer.js";
-
-const PROVIDERS = "https://grovealliance.org/fhir/providers";
+import { protocol } from "./protocol.generated.js";
 
 export type ProviderCode = "google-health-api" | "oura" | "withings";
 
-type Body<Resource> = Omit<
-  Resource,
-  "extension" | "id" | "identifier" | "subject"
->;
-
-/** One output of a record, without the identities and links the record adds. */
+/** One Observation of a record, without the identities and links the record adds. */
 export interface RecordOutput {
   /** The output role of the guide's catalog, such as `step-count`. */
   readonly role: string;
-  /** The registered format of a recording document, which names its source artifact. */
-  readonly format?: string;
-  readonly resource: Body<R4.DocumentReference> | Body<R4.Observation>;
+  readonly resource: Omit<
+    R4.Observation,
+    "extension" | "id" | "identifier" | "subject"
+  >;
 }
 
 export interface RecordDraft {
@@ -63,9 +57,7 @@ const conversionProvenance = (
 ): R4.Provenance => ({
   resourceType: "Provenance",
   meta: {
-    profile: [
-      `${PROVIDERS}/StructureDefinition/providers-conversion-provenance`,
-    ],
+    profile: [protocol.provenanceProfile],
   },
   target: targets.map((reference) => ({ reference })),
   occurredDateTime: instant,
@@ -121,27 +113,23 @@ export const assembleRecord = async (
   ];
   const sourceRecord = await mint("provider-record", components);
   const outputs = await Promise.all(
-    draft.outputs.map(async ({ role, format, resource }) => {
+    draft.outputs.map(async ({ role, resource }) => {
       const key = await mint("provider-output", [
         ...components,
         role,
         "single",
       ]);
-      const artifact =
-        format === undefined
-          ? []
-          : [await mint("provider-artifact", [...components, format, "0"])];
       return keyedEntry(key, {
         ...resource,
-        identifier: [sourceRecord, key, ...artifact],
+        identifier: [sourceRecord, key],
         subject,
         extension: [
           {
-            url: `${PROVIDERS}/StructureDefinition/provider`,
+            url: protocol.providerExtension,
             valueCode: draft.provider,
           },
           {
-            url: `${PROVIDERS}/StructureDefinition/provider-source-type`,
+            url: protocol.sourceTypeExtension,
             valueCode: `${draft.provider}/${draft.sourceToken}`,
           },
         ],
@@ -169,7 +157,7 @@ export const assembleRecord = async (
     bundle: structuredClone<R4.Bundle>({
       resourceType: "Bundle",
       meta: {
-        profile: [`${MOBILE}/StructureDefinition/grove-mobile-exchange-bundle`],
+        profile: [protocol.bundleProfile],
       },
       type: "collection",
       timestamp: instant,
@@ -180,7 +168,7 @@ export const assembleRecord = async (
           ...provenance,
           extension: [
             {
-              url: `${MOBILE}/StructureDefinition/grove-record-version`,
+              url: protocol.recordVersionExtension,
               valueIdentifier: version,
             },
           ],

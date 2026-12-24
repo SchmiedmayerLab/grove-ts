@@ -7,7 +7,7 @@
 //
 
 import type * as R4 from "fhir/r4.js";
-import { ConversionError } from "../exchange/error.js";
+import { ConversionError, requireText } from "../exchange/error.js";
 import { dateTimeAt } from "../exchange/instant.js";
 
 const DAY = 86_400_000;
@@ -17,48 +17,37 @@ type Effective = Pick<
   "_effectiveDateTime" | "effectiveDateTime" | "effectivePeriod"
 >;
 
-const formatters = new Map<string, Intl.DateTimeFormat>();
-
-/** The formatter of a zone; `path` names the member that stated it. */
-const formatter = (zone: string, path: string): Intl.DateTimeFormat => {
-  const known = formatters.get(zone);
-  if (known) return known;
-  try {
-    // Intl also takes an offset such as `+02:00`, which names no zone.
-    if (!/^[A-Za-z]/u.test(zone)) throw new RangeError();
-    const created = new Intl.DateTimeFormat("en-US", {
-      calendar: "gregory",
-      day: "numeric",
-      hour: "numeric",
-      hourCycle: "h23",
-      minute: "numeric",
-      month: "numeric",
-      numberingSystem: "latn",
-      second: "numeric",
-      timeZone: zone,
-      year: "numeric",
-    });
-    formatters.set(zone, created);
-    return created;
-  } catch {
-    throw new ConversionError(
-      "invalid-payload",
-      path,
-      "must name an IANA time zone.",
-    );
-  }
-};
-
 /** A time zone and the member that stated it. */
 export class Zone {
   readonly name: string;
   readonly #formatter: Intl.DateTimeFormat;
   readonly #path: string;
 
-  constructor(name: string, path: string) {
-    this.name = name;
+  constructor(name: unknown, path: string) {
+    this.name = requireText("invalid-payload", path, name);
     this.#path = path;
-    this.#formatter = formatter(name, path);
+    try {
+      // Intl also takes an offset such as `+02:00`, which names no zone.
+      if (!/^[A-Za-z]/u.test(this.name)) throw new RangeError();
+      this.#formatter = new Intl.DateTimeFormat("en-US", {
+        calendar: "gregory",
+        day: "numeric",
+        hour: "numeric",
+        hourCycle: "h23",
+        minute: "numeric",
+        month: "numeric",
+        numberingSystem: "latn",
+        second: "numeric",
+        timeZone: this.name,
+        year: "numeric",
+      });
+    } catch {
+      throw new ConversionError(
+        "invalid-payload",
+        path,
+        "must name an IANA time zone.",
+      );
+    }
   }
 
   /** The wall time at an instant, as if it were UTC. */
@@ -68,8 +57,11 @@ export class Zone {
         .formatToParts(epoch)
         .map(({ type, value }) => [type, Number(value)]),
     );
-    const { year = 0, month = 1, day = 1, hour, minute, second } = parts;
-    return Date.UTC(year, month - 1, day, hour, minute, second);
+    const { year = 0, month = 1, day = 1, hour = 0, minute, second } = parts;
+    // Date.UTC reads the years 0 to 99 as 1900 to 1999.
+    const date = new Date(0);
+    date.setUTCFullYear(year, month - 1, day);
+    return date.setUTCHours(hour, minute, second);
   }
 
   /** The offset at an instant in whole minutes, truncated toward zero. */
