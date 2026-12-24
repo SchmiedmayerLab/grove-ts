@@ -649,7 +649,6 @@ export const questionnaireAuthoringData: QuestionnaireAuthoringData = {
             system: "http://unitsofmeasure.org",
             code: "mm[Hg]",
             unit: "mmHg",
-            authoringDisplay: "mm[Hg]",
           },
         },
         {
@@ -660,7 +659,6 @@ export const questionnaireAuthoringData: QuestionnaireAuthoringData = {
             system: "http://unitsofmeasure.org",
             code: "mm[Hg]",
             unit: "mmHg",
-            authoringDisplay: "mm[Hg]",
           },
         },
       ],
@@ -724,12 +722,7 @@ export const questionnaireAuthoringData: QuestionnaireAuthoringData = {
         display: "Body water mass",
       },
       valueKind: "quantity",
-      quantity: {
-        system: "http://unitsofmeasure.org",
-        code: "kg",
-        unit: "kg",
-        authoringDisplay: "kg",
-      },
+      quantity: { system: "http://unitsofmeasure.org", code: "kg", unit: "kg" },
       components: [],
     },
     {
@@ -744,12 +737,7 @@ export const questionnaireAuthoringData: QuestionnaireAuthoringData = {
         display: "Vital Signs",
       },
       valueKind: "quantity",
-      quantity: {
-        system: "http://unitsofmeasure.org",
-        code: "kg",
-        unit: "kg",
-        authoringDisplay: "kg",
-      },
+      quantity: { system: "http://unitsofmeasure.org", code: "kg", unit: "kg" },
       components: [],
     },
     {
@@ -763,12 +751,7 @@ export const questionnaireAuthoringData: QuestionnaireAuthoringData = {
         display: "Body bone mass",
       },
       valueKind: "quantity",
-      quantity: {
-        system: "http://unitsofmeasure.org",
-        code: "kg",
-        unit: "kg",
-        authoringDisplay: "kg",
-      },
+      quantity: { system: "http://unitsofmeasure.org", code: "kg", unit: "kg" },
       components: [],
     },
     {
@@ -981,12 +964,7 @@ export const questionnaireAuthoringData: QuestionnaireAuthoringData = {
         display: "Lean body weight",
       },
       valueKind: "quantity",
-      quantity: {
-        system: "http://unitsofmeasure.org",
-        code: "kg",
-        unit: "kg",
-        authoringDisplay: "kg",
-      },
+      quantity: { system: "http://unitsofmeasure.org", code: "kg", unit: "kg" },
       components: [],
     },
     {

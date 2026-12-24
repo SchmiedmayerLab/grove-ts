@@ -145,51 +145,12 @@ const extensions = questionnaireProfile.snapshot.element
     };
   });
 
-/** The unit displays of the Home Vitals example's `unitOption` extensions, by system and code. */
-const unitDisplays = async () => {
-  const unitOption = extensions.find(
-    ({ path, name }) =>
-      path === "Questionnaire.item.extension" && name === "unitOption",
-  );
-  if (unitOption === undefined) {
-    throw new Error("The Questionnaire profile has no unitOption slice.");
-  }
-  const example = await questionnaire.read(
-    "examples/Questionnaire-GroveHomeVitalsExample",
-  );
-  const displays = new Map();
-  const visit = (items) => {
-    for (const item of items ?? []) {
-      for (const { url, valueCoding } of item.extension ?? []) {
-        if (url !== unitOption.url || valueCoding?.display === undefined)
-          continue;
-        const key = `${valueCoding.system}|${valueCoding.code}`;
-        if ((displays.get(key) ?? valueCoding.display) !== valueCoding.display)
-          throw new Error(`The Home Vitals example names ${key} twice.`);
-        displays.set(key, valueCoding.display);
-      }
-      visit(item.item);
-    }
-  };
-  visit(example.item);
-  return displays;
-};
-const displays = await unitDisplays();
-
 const coding = ({ system, code, display }) => ({
   system,
   code,
   ...(display === undefined ? {} : { display }),
 });
-const quantity = ({ system, code, unit }) => {
-  const authoringDisplay = displays.get(`${system}|${code}`);
-  return {
-    system,
-    code,
-    unit,
-    ...(authoringDisplay === undefined ? {} : { authoringDisplay }),
-  };
-};
+const quantity = ({ system, code, unit }) => ({ system, code, unit });
 const codedResult = ({ valueSet, resultCodes }, system) => ({
   valueSet,
   resultCodes: resultCodes.map((result) => coding({ ...result, system })),

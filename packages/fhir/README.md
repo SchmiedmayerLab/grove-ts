@@ -102,7 +102,7 @@ for (const measurement of questionnaireAuthoringData.measurements) {
 ```
 
 `extensions` lists the profile's extension slices, `coverage` the guide's status of every measurement, and `revision` and `packages` the guide release the data comes from.
-A `unitOption` Coding takes its display from `quantity.authoringDisplay`; where that is absent, write no display, and never `quantity.unit`, which labels the Observation.
+A `unitOption` Coding displays its UCUM code; `quantity.unit` is the unit label of the Observation.
 `@schmiedmayerlab/grove-fhir/questionnaire-authoring/schemas` has the Zod schemas of the data.
 The [Grove FHIR notice](GROVE-FHIR-NOTICE.md) covers the LOINC, UCUM and FHIR content.
 
