@@ -168,6 +168,8 @@ describe("zones", () => {
     ["America/Los_Angeles", "2026-8-2", "day"],
     // Samoa had no 30 December 2011.
     ["Pacific/Apia", "2011-12-30", "day"],
+    // Local mean time, 7:52:58 behind UTC.
+    ["America/Los_Angeles", "0050-01-01", "day"],
     ["+02:00", "2026-08-20", "timeZone"],
     ["Mars/Olympus", "2026-08-20", "timeZone"],
   ])("refuses %s on %s", (zone, date, path) => {

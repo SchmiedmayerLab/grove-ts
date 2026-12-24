@@ -186,6 +186,14 @@ const sources = Object.fromEntries(
     },
   ]),
 );
+// The modules divide the seconds of these durations by hand, so another unit fails the generation.
+for (const id of used) {
+  const unit = { "sleep-duration": "h" }[id] ?? "min";
+  const { code } = rows.get(id).quantity ?? {};
+  if (/sleep(?:-awake)?-duration$/u.test(id) && code !== unit) {
+    throw new Error(`${id} has the unit ${code}, not ${unit}.`);
+  }
+}
 const measurements = Object.fromEntries(
   [...used].toSorted().map((id) => [id, measurement(rows.get(id))]),
 );

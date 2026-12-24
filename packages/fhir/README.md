@@ -184,7 +184,8 @@ const point = await convertDataPoint(dataPoint, {
 
 - `account` is the deployment's pseudonym of the provider account, and `documentKeySpace` its name for Oura's global document identifiers.
 - `recordedAt` belongs to one source record and is stored with it.
-  Convert fetched data with the stored instant first: if `record.version` differs from the stored version, the content changed, so convert it again with a new, later `recordedAt`.
+  A first conversion uses the current time.
+  Convert fetched data with the stored instant first: if `record.version` differs from the stored version, or the conversion is refused at `recordedAt` because Withings states a later change, the content changed, so convert it again with the current time.
 - `timeZone` is the participant's zone on that day, from the device or the participant, never the server's.
 - `importKey` identifies a source record that has no identifier of its own: a Withings activity row, or a Google Health data point without a `name`.
   The application assigns one key to each such record, not to a batch, and keeps it.
@@ -224,6 +225,8 @@ A hand-written `src/modules/<name>.custom.ts` adds functions to a module; it may
 
 `scripts/generate-questionnaire-translation.mjs` writes the catalog of translatable texts and the shared cases from the Grove FHIR files that `grove-fhir.json` pins by commit and SHA-256 digests.
 
+`scripts/generate-provider-contract.mjs` writes the exchange protocol constants and the measurements and source rows of the providers from the pinned release.
+
 ```sh
 pnpm run generate:zod       # rewrite the generated schemas
 pnpm run check:zod          # fail if they differ from a fresh generation
@@ -233,6 +236,8 @@ pnpm run generate:authoring # rewrite the authoring data from the pinned release
 pnpm run check:authoring    # fail if it differs from a fresh generation
 pnpm run generate:translation # rewrite the translatable texts and shared cases
 pnpm run check:translation    # fail if they differ from a fresh generation
+pnpm run generate:providers # rewrite the provider contract from the pinned release
+pnpm run check:providers    # fail if it differs from a fresh generation
 ```
 
 Generation fails when the release states one of the implemented invariants with an expression other than the one its implementation was written for.

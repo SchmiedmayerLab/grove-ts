@@ -127,13 +127,8 @@ export const convertMeasureGroup = async (
       : omitted(record, path, reason);
   };
   if (values.size === 0) {
-    return [
-      omitted(
-        source("getmeas", grpid, context),
-        "measures",
-        "missing-required-evidence",
-      ),
-    ];
+    const reason = "missing-required-evidence";
+    return [await convert("getmeas", "measures", undefined, reason)];
   }
   const results: Array<Promise<ConversionResult>> = [];
   if (values.has(9) || values.has(10)) {

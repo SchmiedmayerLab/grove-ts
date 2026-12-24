@@ -6,7 +6,7 @@ SPDX-FileCopyrightText: 2026 Schmiedmayer Lab and the project authors (see CONTR
 SPDX-License-Identifier: MIT
 -->
 
-The questionnaire authoring data, the catalog of translatable Questionnaire texts and the shared translation cases come from the [Grove FHIR Implementation Guides](https://github.com/SchmiedmayerLab/grove-fhir), which are published under this license:
+The questionnaire authoring data, the catalog of translatable Questionnaire texts, the shared translation cases and the provider contract come from the [Grove FHIR Implementation Guides](https://github.com/SchmiedmayerLab/grove-fhir), which are published under this license:
 
 MIT License
 
@@ -21,7 +21,7 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMA
 
 ## Terminology and FHIR notices
 
-The questionnaire authoring data includes LOINC codes and UCUM units from the Grove FHIR measurement catalog.
+The questionnaire authoring data and the provider contract include LOINC codes and UCUM units from the Grove FHIR measurement catalog.
 The shared translation cases also contain UCUM codes.
 This material contains content from LOINC (https://loinc.org). LOINC is copyright © 1995-2026 Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at https://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
 This material contains UCUM unit codes. UCUM is copyright © 1999-2026 Regenstrief Institute, Inc. and available under the license at https://ucum.org/trac.
