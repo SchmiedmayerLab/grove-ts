@@ -89,12 +89,12 @@ jobs:
           runtime: node@24
           cache: true
           require-lockfile: true
-      # The generators download the HL7 and Grove FHIR packages they check against pinned digests.
+      # The tests also download the HL7 example packages, which the cache of the quality job lacks.
       - name: Cache the FHIR packages
         uses: actions/cache@v6
         with:
           path: packages/fhir/.fhir-cache
-          key: fhir-packages-${{ hashFiles('packages/fhir/scripts/generate-zod-schemas.mjs', 'packages/fhir/grove-fhir.json') }}
+          key: fhir-test-packages-${{ hashFiles('packages/fhir/scripts/generate-zod-schemas.mjs', 'packages/fhir/grove-fhir.json') }}
       - name: Build packages
         run: pnpm run build
       - name: Type-check source and tests
