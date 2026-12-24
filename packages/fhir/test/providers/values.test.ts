@@ -1,0 +1,145 @@
+//
+// This source file is part of the Grove open-source project
+//
+// SPDX-FileCopyrightText: 2026 Stanford University and the project authors (see CONTRIBUTORS.md)
+//
+// SPDX-License-Identifier: MIT
+//
+
+import {
+  decimal,
+  duration,
+  jsonNumber,
+  roundToDouble,
+  scale,
+} from "../../src/providers/decimal.js";
+import { Zone } from "../../src/providers/zone.js";
+
+const scaled = (value: number | string, power: number): number | undefined => {
+  const read = decimal(value);
+  const moved = read && scale(read, power);
+  return moved && jsonNumber(moved);
+};
+
+describe("decimals", () => {
+  test.each([
+    [72_501, -3, 72.501],
+    [175, 0, 175],
+    [1.7, 2, 170],
+    [-385, -1, -38.5],
+    [5, 3, 5000],
+    ["1250", -3, 1.25],
+    [100, -2, 1],
+    [0, 5, 0],
+    [0.1, 0, 0.1],
+    [1e21, -21, 1],
+  ])("scales %s by 10^%s to %s", (value, power, expected) => {
+    expect(scaled(value, power)).toBe(expected);
+  });
+
+  test.each([
+    ["more digits than a double keeps", "90071992547409931", -1],
+    ["an exponent form below 1e-6", 1, -7],
+    ["an exponent form from 1e21", 1, 21],
+    ["a power out of bounds", 1, 1_000_000_000],
+    ["text that is no number", "1,5", 0],
+    ["a value that is not finite", Number.NaN, 0],
+  ])("does not state %s", (_name, value, power) => {
+    expect(scaled(value, power)).toBeUndefined();
+  });
+
+  test("rounds a scaled double half to even at 15 digits", () => {
+    const round = (value: number | string) => {
+      const read = decimal(value);
+      return read && jsonNumber(roundToDouble(read));
+    };
+    expect(round("36.468826548000005")).toBe(36.468826548);
+    expect(round("123456789012.3445")).toBe(123_456_789_012.344);
+    expect(round("123456789012.3455")).toBe(123_456_789_012.346);
+    expect(round("-123456789012.3455")).toBe(-123_456_789_012.346);
+    expect(round(72.501)).toBe(72.501);
+  });
+
+  test("rounds durations half to even at four places", () => {
+    expect(jsonNumber(duration(25_230, 3600))).toBe(7.0083);
+    expect(jsonNumber(duration(14_430, 60))).toBe(240.5);
+  });
+});
+
+describe("zones", () => {
+  const day = (zone: string, date: string, hour?: number) => {
+    const read = new Zone(zone, "timeZone");
+    return read.day(date, "day", hour).map((at) => read.dateTime(at));
+  };
+
+  test.each([
+    ["UTC", "2026-08-20", "2026-08-20T00:00:00Z", "2026-08-21T00:00:00Z"],
+    // 23 and 25 hours.
+    [
+      "America/Los_Angeles",
+      "2026-03-08",
+      "2026-03-08T00:00:00-08:00",
+      "2026-03-09T00:00:00-07:00",
+    ],
+    [
+      "America/Los_Angeles",
+      "2026-11-01",
+      "2026-11-01T00:00:00-07:00",
+      "2026-11-02T00:00:00-08:00",
+    ],
+    // The clock skips midnight.
+    [
+      "America/Santiago",
+      "2026-09-06",
+      "2026-09-06T01:00:00-03:00",
+      "2026-09-07T00:00:00-03:00",
+    ],
+    [
+      "Africa/Cairo",
+      "2026-04-24",
+      "2026-04-24T01:00:00+03:00",
+      "2026-04-25T00:00:00+03:00",
+    ],
+    // Midnight occurs twice.
+    [
+      "America/Havana",
+      "2026-11-01",
+      "2026-11-01T00:00:00-04:00",
+      "2026-11-02T00:00:00-05:00",
+    ],
+    [
+      "Asia/Kolkata",
+      "2026-08-20",
+      "2026-08-20T00:00:00+05:30",
+      "2026-08-21T00:00:00+05:30",
+    ],
+  ])("runs a day in %s on %s", (zone, date, start, end) => {
+    expect(day(zone, date)).toEqual([start, end]);
+  });
+
+  test("runs an activity day from 04:00 to 04:00", () => {
+    expect(day("America/Los_Angeles", "2026-03-07", 4)).toEqual([
+      "2026-03-07T04:00:00-08:00",
+      "2026-03-08T04:00:00-07:00",
+    ]);
+  });
+
+  test("refuses a skipped boundary, but not a skipped midnight", () => {
+    expect(() => day("America/Los_Angeles", "2026-03-08", 2)).toThrow(
+      "day has no 2:00 in timeZone.",
+    );
+  });
+
+  test.each([
+    ["America/Los_Angeles", "2026-02-30", "day"],
+    ["America/Los_Angeles", "2026-8-2", "day"],
+    // Samoa had no 30 December 2011.
+    ["Pacific/Apia", "2011-12-30", "day"],
+    ["+02:00", "2026-08-20", "timeZone"],
+    ["Mars/Olympus", "2026-08-20", "timeZone"],
+  ])("refuses %s on %s", (zone, date, path) => {
+    expect(() => day(zone, date)).toThrow(
+      expect.objectContaining({ code: "invalid-payload", path }),
+    );
+  });
+});

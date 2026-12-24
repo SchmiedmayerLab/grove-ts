@@ -15,6 +15,7 @@ import {
   requireIdentifier,
   type BusinessIdentifier,
 } from "./identity.js";
+import { utcInstant } from "./instant.js";
 import { SHARED, type Producer } from "./producer.js";
 
 const PROVIDERS = "https://grovealliance.org/fhir/providers";
@@ -49,24 +50,6 @@ export interface ExchangeRecord {
   /** Equal for an exact retry, different for changed content. */
   readonly version: R4.Identifier;
 }
-
-/** The instant in UTC at millisecond precision, without trailing fraction zeros. */
-export const utcInstant = (date: Date): string => {
-  const year = date instanceof Date ? date.getUTCFullYear() : Number.NaN;
-  if (!(year >= 1 && year <= 9999)) {
-    throw new ConversionError(
-      "invalid-payload",
-      "recordedAt",
-      "must be a valid date in the years 1 to 9999.",
-    );
-  }
-  const [seconds = "", milliseconds = ""] = date
-    .toISOString()
-    .slice(0, -1)
-    .split(".");
-  const fraction = milliseconds.replace(/0{1,3}$/u, "");
-  return fraction === "" ? `${seconds}Z` : `${seconds}.${fraction}Z`;
-};
 
 const conversionProvenance = (
   sourceRecord: R4.Identifier,
