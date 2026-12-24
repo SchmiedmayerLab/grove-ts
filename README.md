@@ -134,7 +134,7 @@ Useful repository-wide commands include:
 ## Releases
 
 Grove uses fixed, bare semantic versions such as `0.1.0` across all packages; prerelease versions such as `0.2.0-beta.1` use the npm `next` tag.
-Publishing a GitHub release runs the validation pipeline, publishes missing versions through npm Trusted Publishing, verifies the registry state, and deploys the documentation and Storybook.
+Publishing a GitHub release runs the validation pipeline, publishes missing versions through npm Trusted Publishing, verifies the registry state, and, for full releases, deploys the documentation and Storybook.
 
 Maintainers can validate release preparation from any branch without publishing or deploying:
 
@@ -149,6 +149,9 @@ Maintainers can create a normal release in the GitHub interface or with:
 ```bash
 gh release create 0.2.0 --target main --title 0.2.0 --generate-notes
 ```
+
+Full releases come from `main`.
+A prerelease can also come from another branch, from an annotated and signed tag.
 
 ### Bootstrap a New npm Package
 
