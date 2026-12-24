@@ -52,7 +52,7 @@ export interface SourceElement {
   readonly measurement?: string;
   readonly omission?: "not-admitted" | "not-yet-implemented";
   /** The aggregation method the source uses, where the measurement leaves a choice. */
-  readonly method?: string;
+  readonly method?: R4.Coding;
   /** The output role, where it is not the measurement's identifier. */
   readonly role?: string;
   readonly activity?: ActivityContract;

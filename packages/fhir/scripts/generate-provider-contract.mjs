@@ -135,23 +135,34 @@ const UNSCALED = new Set([
  * The shared activity of each type a provider documents, or `null` for a type without an output.
  * A provider that documents no types has none, and its text stands for the type.
  */
-const activity = ({
-  activityPath,
-  activityCodeSystem,
-  activityTypes = {},
-  activityMapping = {},
-  activityExclusions = [],
-}) => ({
-  path: activityPath,
-  ...(activityCodeSystem && { system: activityCodeSystem }),
-  types: Object.fromEntries([
-    ...Object.keys(activityTypes).map((type) => [
-      type,
-      activityMapping[type] ?? "other",
+const activity = (
+  {
+    activityPath,
+    activityCodeSystem,
+    activityTypes = {},
+    activityMapping = {},
+    activityExclusions = [],
+  },
+  { allowedValues },
+) => {
+  const types = Object.keys(activityTypes);
+  if (types.length > 0 !== Boolean(activityCodeSystem)) {
+    throw new Error(`${activityPath} needs both types and a code system.`);
+  }
+  for (const [type, code] of Object.entries(activityMapping)) {
+    if (!types.includes(type) || !allowedValues.includes(code)) {
+      throw new Error(`${activityPath} maps ${type} to ${code}.`);
+    }
+  }
+  return {
+    path: activityPath,
+    ...(activityCodeSystem && { system: activityCodeSystem }),
+    types: Object.fromEntries([
+      ...types.map((type) => [type, activityMapping[type] ?? "other"]),
+      ...activityExclusions.map((type) => [type, null]),
     ]),
-    ...activityExclusions.map((type) => [type, null]),
-  ]),
-});
+  };
+};
 
 const rows = new Map(catalog.measurements.map((row) => [row.id, row]));
 const used = new Set();
@@ -185,8 +196,10 @@ const element = (token, { path, status, ...facts }) => {
   return {
     path,
     measurement: id,
-    ...(method && { method }),
-    ...(facts.activityPath && { activity: activity(facts) }),
+    ...(method && {
+      method: { system: AGGREGATION_METHODS, code: method },
+    }),
+    ...(facts.activityPath && { activity: activity(facts, rows.get(id)) }),
   };
 };
 

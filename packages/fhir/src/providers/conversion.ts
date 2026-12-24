@@ -216,13 +216,7 @@ const observation = (
 ): RecordOutput | undefined => {
   const stated = result(value, measurement);
   if (stated === undefined) return undefined;
-  const method =
-    measurement.method ??
-    (chosen && {
-      system:
-        "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
-      code: chosen,
-    });
+  const method = measurement.method ?? chosen;
   return {
     role: role ?? id,
     resource: {
@@ -317,7 +311,7 @@ export const convertSource = async (
  * A type the guide's release does not list keeps its text beside the shared activity `other`. The
  * activity is never read from a text.
  */
-export const convertWorkout = async (
+export const convertActivityType = async (
   source: Source,
   context: ConversionContext,
   effective: Effective,

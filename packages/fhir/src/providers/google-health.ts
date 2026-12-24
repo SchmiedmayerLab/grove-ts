@@ -11,8 +11,8 @@ import { ConversionError, requireText } from "../exchange/error.js";
 import type { BusinessIdentifier } from "../exchange/identity.js";
 import { measurements, sources } from "./contract.generated.js";
 import {
+  convertActivityType,
   convertSource,
-  convertWorkout,
   omitted,
   parsePayload,
   readMembers,
@@ -277,7 +277,7 @@ export const convertDataPoint = async (
       z.object({ exerciseType: z.string().nullish() }),
       data,
     );
-    return convertWorkout(source, context, effective, exerciseType);
+    return convertActivityType(source, context, effective, exerciseType);
   }
   return convertSource(
     source,

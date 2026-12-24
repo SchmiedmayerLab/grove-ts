@@ -11,8 +11,8 @@ import { ConversionError, requireText } from "../exchange/error.js";
 import type { BusinessIdentifier } from "../exchange/identity.js";
 import { sources } from "./contract.generated.js";
 import {
+  convertActivityType,
   convertSource,
-  convertWorkout as convertActivityType,
   omitted,
   parsePayload,
   readMembers,
@@ -68,7 +68,7 @@ const session = z.object({
   modified: epoch.nullish(),
 });
 
-const workout = z.object({
+const workout = session.extend({
   attrib: z.int().nullish(),
   category: z.int().nullish(),
 });
@@ -228,12 +228,11 @@ export const convertActivity = async (
   );
 };
 
-/** The identifier and the period of a row, in its own time zone. */
-const sessionOf = (row: unknown, { recordedAt }: WithingsContext) => {
-  const { id, timezone, startdate, enddate, modified } = parsePayload(
-    session,
-    row,
-  );
+/** The period of a row in its own time zone. */
+const periodOf = (
+  { timezone, startdate, enddate, modified }: z.output<typeof session>,
+  { recordedAt }: WithingsContext,
+): Effective => {
   requireRecordedAfter(recordedAt, modified);
   if (enddate <= startdate) {
     throw new ConversionError(
@@ -243,11 +242,7 @@ const sessionOf = (row: unknown, { recordedAt }: WithingsContext) => {
     );
   }
   const bounds = [startdate * 1000, enddate * 1000] as const;
-  return {
-    id,
-    seconds: enddate - startdate,
-    effective: periodIn(new Zone(timezone, "timezone"), bounds, true),
-  };
+  return periodIn(new Zone(timezone, "timezone"), bounds, true);
 };
 
 /** Converts one row of a sleep `getsummary` response, one result for each stage or average. */
@@ -255,16 +250,24 @@ export const convertSleepSummary = async (
   row: unknown,
   context: WithingsContext,
 ): Promise<ConversionResult[]> => {
-  const { id, seconds, effective } = sessionOf(row, context);
-  return convertRow("getsummary", id, row, context, effective, (value, path) =>
-    path.endsWith("duration")
-      ? duration(Number(value), 60, Number(value) <= seconds)
-      : decimal(value),
+  const values = parsePayload(session, row);
+  const seconds = values.enddate - values.startdate;
+  const effective = periodOf(values, context);
+  return convertRow(
+    "getsummary",
+    values.id,
+    row,
+    context,
+    effective,
+    (value, path) =>
+      path.endsWith("duration")
+        ? duration(Number(value), 60, Number(value) <= seconds)
+        : decimal(value),
   );
 };
 
 /**
- * Converts one row of a `getworkouts` response with its activity.
+ * Converts one row of a `getworkouts` response with its activity into one result.
  *
  * A workout that may belong to another user (`attrib` 1) is omitted.
  */
@@ -272,9 +275,10 @@ export const convertWorkout = async (
   row: unknown,
   context: WithingsContext,
 ): Promise<ConversionResult> => {
-  const { id, effective } = sessionOf(row, context);
-  const { attrib, category } = parsePayload(workout, row);
-  const record = source("getworkouts:interval", id, context);
+  const values = parsePayload(workout, row);
+  const { attrib, category } = values;
+  const effective = periodOf(values, context);
+  const record = source("getworkouts:interval", values.id, context);
   return attrib === 1
     ? omitted(record, "attrib", "not-admitted")
     : convertActivityType(record, context, effective, category?.toString());
