@@ -14,14 +14,23 @@ export default defineConfig({
   overrides: [
     {
       files: [
+        "src/exchange/record.ts",
         "src/modules/*.custom.ts",
         "src/questionnaire-authoring/data.generated.ts",
+        "test/exchange.test.ts",
         "test/helpers.test.ts",
         "test/questionnaire-authoring.test.ts",
       ],
       rules: {
         // These are canonical FHIR code system identifiers, which are `http` URIs by definition.
         "sonarjs/no-clear-text-protocols": "off",
+      },
+    },
+    {
+      files: ["src/exchange/identity.ts"],
+      rules: {
+        // UUID version 5 is defined over SHA-1. It formats a key and protects nothing.
+        "sonarjs/hashing": "off",
       },
     },
     {
