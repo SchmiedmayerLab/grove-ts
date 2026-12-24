@@ -25,7 +25,7 @@ import {
 import {
   decimal,
   duration,
-  roundToDouble,
+  nearestDouble,
   scale,
   type Decimal,
 } from "./decimal.js";
@@ -92,7 +92,7 @@ const read = (value: number | string, path: string): Decimal | undefined => {
   const scaled = exact && scale(exact, POWERS[path] ?? 0);
   // The weight is the one member that is a double and scaled.
   return scaled && path === "weight.weightGrams"
-    ? roundToDouble(scaled)
+    ? nearestDouble(scaled)
     : scaled;
 };
 

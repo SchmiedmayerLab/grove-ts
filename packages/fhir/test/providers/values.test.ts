@@ -10,7 +10,7 @@ import {
   decimal,
   duration,
   jsonNumber,
-  roundToDouble,
+  nearestDouble,
   scale,
 } from "../../src/providers/decimal.js";
 import { Zone } from "../../src/providers/zone.js";
@@ -48,16 +48,34 @@ describe("decimals", () => {
     expect(scaled(value, power)).toBeUndefined();
   });
 
-  test("rounds a scaled double half to even at 15 digits", () => {
-    const round = (value: number | string) => {
-      const read = decimal(value);
-      return read && jsonNumber(roundToDouble(read));
-    };
-    expect(round("36.468826548000005")).toBe(36.468826548);
-    expect(round("123456789012.3445")).toBe(123_456_789_012.344);
-    expect(round("123456789012.3455")).toBe(123_456_789_012.346);
-    expect(round("-123456789012.3455")).toBe(-123_456_789_012.346);
-    expect(round(72.501)).toBe(72.501);
+  // The guide's `percentScalingVectors`, whose procedure also scales the doubles of a provider.
+  test.each([
+    ["0", "0"],
+    ["0.0000001", "0.00001"],
+    ["0.0007", "0.07"],
+    ["0.07", "7"],
+    ["0.14", "14"],
+    ["0.235", "23.5"],
+    ["0.28", "28"],
+    ["0.282", "28.2"],
+    ["0.29", "29"],
+    ["0.49543508709194095", "49.54350870919409"],
+    ["0.5000076293945312", "50.00076293945312"],
+    ["0.55", "55"],
+    ["0.56", "56"],
+    ["0.57", "57"],
+    ["0.58", "58"],
+    ["0.98", "98"],
+    ["1", "100"],
+  ])("scales the double %s by one rounding to %s", (fraction, percent) => {
+    const read = decimal(Number(fraction));
+    const shifted = read && scale(read, 2);
+    const rounded = shifted && nearestDouble(shifted);
+    expect(String(rounded && jsonNumber(rounded))).toBe(percent);
+  });
+
+  test("writes the shortest decimal of a double between two", () => {
+    expect(decimal(0.5 + 2 ** -17)).toEqual(decimal("0.5000076293945312"));
   });
 
   test("rounds durations half to even at four places", () => {
