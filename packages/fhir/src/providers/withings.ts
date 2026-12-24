@@ -78,6 +78,8 @@ const VALUE = "measure.value*10^unit";
 
 /** The ECG intervals, which the guide admits although Withings states no unit for them. */
 const WITHOUT_EVIDENCE = new Set([135, 136, 137, 138]);
+/** The values of `attrib` for a record a person entered by hand. */
+const MANUAL = new Set<number | null | undefined>([2, 4]);
 /** The ECG classification, whose value is a code. */
 const CLASSIFICATION = 130;
 
@@ -130,7 +132,10 @@ export const convertMeasureGroup = async (
     value: Value,
     reason: OmissionReason | undefined,
   ): Promise<ConversionResult> => {
-    const record = source(token, grpid, context);
+    const record = {
+      ...source(token, grpid, context),
+      manual: MANUAL.has(attrib),
+    };
     if (category !== 1) return omitted(record, "category", "not-admitted");
     if (attrib === 1) return omitted(record, "attrib", "not-admitted");
     return reason === undefined
@@ -278,7 +283,10 @@ export const convertWorkout = async (
   const values = parsePayload(workout, row);
   const { attrib, category } = values;
   const effective = periodOf(values, context);
-  const record = source("getworkouts:interval", values.id, context);
+  const record = {
+    ...source("getworkouts:interval", values.id, context),
+    manual: MANUAL.has(attrib),
+  };
   return attrib === 1
     ? omitted(record, "attrib", "not-admitted")
     : convertActivityType(record, context, effective, category?.toString());

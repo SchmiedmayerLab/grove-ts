@@ -121,6 +121,7 @@ export const convertWorkout: Convert<OuraContext> = async (
     z.object({
       id,
       activity: z.string().nullish(),
+      source: z.string().nullish(),
       start_datetime: z.string(),
       end_datetime: z.string(),
     }),
@@ -129,7 +130,10 @@ export const convertWorkout: Convert<OuraContext> = async (
   const start = timestamp(values.start_datetime, "start_datetime");
   const end = timestamp(values.end_datetime, "end_datetime");
   return convertActivityType(
-    source("workout", values.id, context),
+    {
+      ...source("workout", values.id, context),
+      manual: values.source === "manual",
+    },
     context,
     { effectivePeriod: period(start, end, "end_datetime") },
     values.activity,

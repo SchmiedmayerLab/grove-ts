@@ -7,7 +7,14 @@
 //
 
 import { convertDataPoint } from "../../src/providers/google-health.js";
-import { account, observations, producer, recordedAt } from "./support.js";
+import {
+  account,
+  manualEntry,
+  observations,
+  producer,
+  recordedAt,
+  recordingMethods,
+} from "./support.js";
 
 const context = async () => ({
   producer: await producer,
@@ -431,4 +438,38 @@ test.each([
     coding: codes.map((code, index) => ({ system: systems[index], code })),
     ...(text !== undefined && { text }),
   });
+});
+
+test.each([
+  ["MANUAL", manualEntry],
+  ["ACTIVELY_MEASURED", undefined],
+  [undefined, undefined],
+])("states the recording method %s", async (recordingMethod, method) => {
+  const dataSource = { platform: "FITBIT", recordingMethod };
+  const data = [
+    weight,
+    { name: nameOf("exercise"), exercise: { interval, exerciseType: "GOLF" } },
+    {
+      name: nameOf("sleep"),
+      sleep: {
+        interval,
+        summary: {
+          minutesAsleep: "60",
+          stagesSummary: [{ type: "DEEP", minutes: "60" }],
+        },
+      },
+    },
+  ];
+  const results = await Promise.all(
+    data.map(async (point) =>
+      convertDataPoint({ ...point, dataSource }, await context()),
+    ),
+  );
+  // One each, and the two outputs of the sleep.
+  expect(results.flatMap(recordingMethods)).toEqual([
+    method,
+    method,
+    method,
+    method,
+  ]);
 });
