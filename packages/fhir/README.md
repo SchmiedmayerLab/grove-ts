@@ -127,6 +127,68 @@ for (const language of questionnaireLanguages(questionnaire)) {
 `questionnaireTranslatableTexts` has the rules themselves, and its `revision` names the guide commit they come from.
 The guide's shared test cases are published as `@schmiedmayerlab/grove-fhir/questionnaire-translation-cases.json`.
 
+## Provider Records
+
+The subpaths `./withings`, `./oura` and `./google-health` convert the JSON these providers return into the exchange records of the [Grove FHIR provider guides](https://grovealliance.org/fhir/providers/).
+The application fetches the data; the package only converts it, in Node.js and in browsers.
+
+`createProducer` takes what the records of one participant for one destination share:
+
+```typescript
+import { createProducer } from "@schmiedmayerlab/grove-fhir/exchange";
+
+const producer = await createProducer({
+  identity: {
+    root: "https://study.example.org/fhir",
+    keyId: "study-1",
+    epoch: 1,
+    key, // Uint8Array, at least 32 secret bytes
+  },
+  subject: {
+    system: "https://study.example.org/fhir/identifiers/participant",
+    value: "participant-001",
+  },
+  application: { name: "Study Backend", version: "1.4.0" },
+});
+```
+
+```typescript
+import { convertDataPoint } from "@schmiedmayerlab/grove-fhir/google-health";
+import { convertDailyActivity } from "@schmiedmayerlab/grove-fhir/oura";
+import { convertMeasureGroups } from "@schmiedmayerlab/grove-fhir/withings";
+
+// The body of a getmeas response: one result for each source token of each group.
+const measures = await convertMeasureGroups(response.body, {
+  producer,
+  account,
+  recordedAt,
+});
+
+// A daily_activity document: one result whose record holds steps, energy and distance.
+const activity = await convertDailyActivity(document, {
+  producer,
+  documentKeySpace,
+  recordedAt,
+  timeZone,
+});
+
+// A data point of any structured type, such as weight or sleep.
+const point = await convertDataPoint(dataPoint, {
+  producer,
+  account,
+  recordedAt,
+  timeZone,
+});
+```
+
+- `account` is the deployment's pseudonym of the provider account, and `documentKeySpace` its name for Oura's global document identifiers.
+- `recordedAt` is persisted by the application: a retry with the same value repeats `record.version`, and changed content needs a later one.
+- `timeZone` is the participant's zone on that day, from the device or the participant, never the server's.
+- Rows without an identifier, such as Withings activity, take an `importKey` that the application assigns once and keeps.
+
+A result has a `record` with its Bundle, or `omissions` that name each element left out and the reason.
+A malformed payload or configuration throws a `ConversionError` whose `code` tells the two apart and whose `path` names the member.
+
 ## Validation Rules
 
 The schemas check what a StructureDefinition states structurally:

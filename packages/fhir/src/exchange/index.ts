@@ -16,3 +16,13 @@ export {
   type ProducerOptions,
 } from "./producer.js";
 export type { ExchangeRecord } from "./record.js";
+export {
+  convertRecording,
+  type Recording,
+  type RecordingContext,
+} from "../providers/recording.js";
+export type {
+  ConversionResult,
+  Omission,
+  OmissionReason,
+} from "../providers/conversion.js";

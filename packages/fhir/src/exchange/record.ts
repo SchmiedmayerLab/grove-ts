@@ -22,14 +22,18 @@ const PROVIDERS = "https://grovealliance.org/fhir/providers";
 
 export type ProviderCode = "google-health-api" | "oura" | "withings";
 
-/** One Observation of a record, without the identities and links the record adds. */
+type Body<Resource> = Omit<
+  Resource,
+  "extension" | "id" | "identifier" | "subject"
+>;
+
+/** One output of a record, without the identities and links the record adds. */
 export interface RecordOutput {
   /** The output role of the guide's catalog, such as `step-count`. */
   readonly role: string;
-  readonly resource: Omit<
-    R4.Observation,
-    "extension" | "id" | "identifier" | "subject"
-  >;
+  /** The registered format of a recording document, which names its source artifact. */
+  readonly format?: string;
+  readonly resource: Body<R4.DocumentReference> | Body<R4.Observation>;
 }
 
 export interface RecordDraft {
@@ -117,15 +121,19 @@ export const assembleRecord = async (
   ];
   const sourceRecord = await mint("provider-record", components);
   const outputs = await Promise.all(
-    draft.outputs.map(async ({ role, resource }) => {
+    draft.outputs.map(async ({ role, format, resource }) => {
       const key = await mint("provider-output", [
         ...components,
         role,
         "single",
       ]);
+      const artifact =
+        format === undefined
+          ? []
+          : [await mint("provider-artifact", [...components, format, "0"])];
       return keyedEntry(key, {
         ...resource,
-        identifier: [sourceRecord, key],
+        identifier: [sourceRecord, key, ...artifact],
         subject,
         extension: [
           {

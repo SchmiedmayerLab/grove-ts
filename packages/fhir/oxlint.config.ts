@@ -28,9 +28,9 @@ export default defineConfig({
       },
     },
     {
-      files: ["src/exchange/identity.ts"],
+      files: ["src/exchange/identity.ts", "src/providers/recording.ts"],
       rules: {
-        // UUID version 5 is defined over SHA-1. It formats a key and protects nothing.
+        // UUID version 5 and Attachment.hash are defined over SHA-1. Neither protects anything.
         "sonarjs/hashing": "off",
       },
     },

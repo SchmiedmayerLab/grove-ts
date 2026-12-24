@@ -67,7 +67,7 @@ export interface Source {
   readonly scope: BusinessIdentifier;
 }
 
-type Effective = Partial<R4.Observation> &
+export type Effective = Partial<R4.Observation> &
   Pick<R4.Observation, "effectiveDateTime" | "effectivePeriod">;
 
 /** One element of the source with its value; `undefined` is a value that cannot be stated. */
@@ -264,7 +264,7 @@ export const convertSource = async (
 
 /** The key space of a provider's records, under the name of the member that states it. */
 export const requireScope = (
-  name: "account" | "documentKeySpace",
+  name: "account" | "documentKeySpace" | "scope",
   scope: BusinessIdentifier,
 ): BusinessIdentifier => {
   if (!(scope instanceof Object)) {
