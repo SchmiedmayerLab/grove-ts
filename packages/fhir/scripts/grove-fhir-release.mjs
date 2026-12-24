@@ -64,12 +64,13 @@ const archiveMember = async (name, member) => {
     { maxBuffer: 64 * 1024 * 1024 },
   );
   if (result.status !== 0 || result.stdout.length === 0) {
-    throw new Error(`${name} has no ${member}.`);
+    const reason = result.error?.message ?? result.stderr.toString().trim();
+    throw new Error(`Could not read ${member} from ${name}: ${reason}`);
   }
   return result.stdout;
 };
 
-/** Fails unless the release records that it was built from the pinned commit. */
+/** Fails unless the release records the pinned commit as its source and the pinned packages. */
 export const verifyRelease = async () => {
   const manifest = JSON.parse(
     await readFile(
@@ -85,6 +86,14 @@ export const verifyRelease = async () => {
       `The Grove FHIR release records ${manifest.releaseVersion} built from ${manifest.sourceRevision}, ` +
         `not ${pin.version} built from ${pin.commit}.`,
     );
+  }
+  for (const [name, digest] of Object.entries(pin.assets)) {
+    const id = name.replace(`-${pin.version}.tgz`, "");
+    if (id !== name && manifest.packages[id]?.sha256 !== digest) {
+      throw new Error(
+        `The Grove FHIR release records another digest for ${id}.`,
+      );
+    }
   }
 };
 

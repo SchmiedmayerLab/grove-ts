@@ -34,15 +34,21 @@ describe("Questionnaire authoring data", () => {
     const weight = measurement("body-weight");
     if (weight.valueKind !== "quantity") throw new Error("Not a quantity.");
     const { quantity, ...withoutQuantity } = weight;
+    const mucus = measurement("cervical-mucus-quality");
     const accepts = (value: unknown) =>
       questionnaireMeasurementSchema.safeParse(value).success;
     expect(accepts(weight)).toBe(true);
     expect(accepts(withoutQuantity)).toBe(false);
+    expect(accepts(mucus)).toBe(true);
+    expect(accepts({ ...mucus, valueSet: undefined })).toBe(false);
+    expect(accepts({ ...mucus, resultCodes: undefined })).toBe(false);
+    expect(accepts(measurement("blood-pressure"))).toBe(true);
+    expect(accepts({ ...measurement("blood-pressure"), components: [] })).toBe(
+      false,
+    );
     expect(accepts({ ...weight, valueKind: "codeableConcept" })).toBe(false);
     expect(accepts({ ...weight, valueKind: "components" })).toBe(false);
-    expect(
-      accepts({ ...measurement("cervical-mucus-quality"), quantity }),
-    ).toBe(false);
+    expect(accepts({ ...mucus, quantity })).toBe(false);
   });
 
   it("names the profiles and the subject type of the guide", () => {

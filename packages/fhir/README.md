@@ -15,6 +15,7 @@ SPDX-License-Identifier: MIT
 
 [Zod](https://zod.dev) schemas for every FHIR R4 resource and datatype, generated from the HL7 StructureDefinitions of `hl7.fhir.r4.core` 4.0.1.
 The [Grove FHIR Implementation Guides](https://github.com/SchmiedmayerLab/grove-fhir) build on FHIR R4, and so does this package.
+The package also provides the data of these guides that a Questionnaire editor needs.
 
 ## Installation
 
@@ -88,7 +89,7 @@ Every function takes `ReadonlyFhirJson<T>`, so it accepts parsed schema output, 
 
 ## Questionnaire Authoring Data
 
-`@schmiedmayerlab/grove-fhir/questionnaire-authoring` provides the facts a Questionnaire editor needs from the [Grove FHIR Implementation Guides](https://github.com/SchmiedmayerLab/grove-fhir), as typed data without Zod.
+`@schmiedmayerlab/grove-fhir/questionnaire-authoring` provides the facts a Questionnaire editor needs from the [Grove FHIR Implementation Guides](https://github.com/SchmiedmayerLab/grove-fhir), as typed data that needs no Zod at run time.
 
 ```typescript
 import { questionnaireAuthoringData } from "@schmiedmayerlab/grove-fhir/questionnaire-authoring";
@@ -100,8 +101,8 @@ for (const measurement of questionnaireAuthoringData.measurements) {
 }
 ```
 
-The data also lists the profile's extension slices, the guide's coverage of every measurement, and the guide release it comes from.
-A `unitOption` Coding takes its display from `quantity.authoringDisplay` where present; `quantity.unit` is the unit label of the Observation.
+`extensions` lists the profile's extension slices, `coverage` the guide's status of every measurement, and `revision` and `packages` the guide release the data comes from.
+A `unitOption` Coding takes its display from `quantity.authoringDisplay`; where that is absent, write no display, and never `quantity.unit`, which labels the Observation.
 `@schmiedmayerlab/grove-fhir/questionnaire-authoring/schemas` has the Zod schemas of the data.
 The [Grove FHIR notice](GROVE-FHIR-NOTICE.md) covers the LOINC, UCUM and FHIR content.
 
