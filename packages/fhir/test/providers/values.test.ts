@@ -74,6 +74,20 @@ describe("decimals", () => {
     expect(String(rounded && jsonNumber(rounded))).toBe(percent);
   });
 
+  // The guide's `scalingVectors` of the Google Health weight, in grams and kilograms.
+  test.each([
+    ["72501", "72.501"],
+    ["36468.826548000005", "36.468826548"],
+    ["36695.622733000004", "36.69562273300001"],
+    ["37239.933576999996", "37.239933576999995"],
+    ["36287.38960080283", "36.28738960080283"],
+  ])("scales the weight %s by one rounding to %s", (grams, kilograms) => {
+    const read = decimal(Number(grams));
+    const shifted = read && scale(read, -3);
+    const rounded = shifted && nearestDouble(shifted);
+    expect(String(rounded && jsonNumber(rounded))).toBe(kilograms);
+  });
+
   test("writes the shortest decimal of a double between two", () => {
     expect(decimal(0.5 + 2 ** -17)).toEqual(decimal("0.5000076293945312"));
   });
