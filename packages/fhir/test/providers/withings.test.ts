@@ -95,6 +95,7 @@ describe("convertMeasureGroup", () => {
       [77, 1, 1_000_000_000],
       [130, 14, 0],
       [135, 90, 0],
+      [138, 90, 0],
       [139, 1, 0],
       [174, 10, 0],
       [196, 70, 0],
@@ -114,6 +115,11 @@ describe("convertMeasureGroup", () => {
       ["getmeas:130", false, "measure.value: invalid-value"],
       [
         "getmeas:135",
+        false,
+        "measure.value*10^unit: missing-required-evidence",
+      ],
+      [
+        "getmeas:138",
         false,
         "measure.value*10^unit: missing-required-evidence",
       ],

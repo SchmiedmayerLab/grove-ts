@@ -9,8 +9,8 @@
 import { z } from "zod";
 import type { BusinessIdentifier } from "../exchange/identity.js";
 import {
+  convertActivityType,
   convertSource,
-  convertWorkout as convertActivity,
   omitted,
   parsePayload,
   readMembers,
@@ -128,7 +128,7 @@ export const convertWorkout: Convert<OuraContext> = async (
   );
   const start = timestamp(values.start_datetime, "start_datetime");
   const end = timestamp(values.end_datetime, "end_datetime");
-  return convertActivity(
+  return convertActivityType(
     source("workout", values.id, context),
     context,
     { effectivePeriod: period(start, end, "end_datetime") },

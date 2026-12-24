@@ -260,4 +260,13 @@ describe("convertWorkout", () => {
       ]);
     },
   );
+
+  test("refuses a workout that does not end after its start", async () => {
+    await expect(
+      convertWorkout(
+        { ...workout, end_datetime: workout.start_datetime },
+        await context(),
+      ),
+    ).rejects.toMatchObject({ code: "invalid-payload", path: "end_datetime" });
+  });
 });

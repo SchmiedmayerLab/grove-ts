@@ -921,7 +921,11 @@ export const sources: ProviderSources = {
         {
           path: "dailyRespiratoryRate.breathsPerMinute",
           measurement: "respiratory-rate-average",
-          method: "daily-mean",
+          method: {
+            system:
+              "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+            code: "daily-mean",
+          },
         },
       ],
       "blood-glucose": [
@@ -1368,13 +1372,21 @@ export const sources: ProviderSources = {
         {
           path: "lowest_heart_rate",
           measurement: "sleep-heart-rate",
-          method: "session-minimum",
+          method: {
+            system:
+              "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+            code: "session-minimum",
+          },
         },
         { path: "average_hrv", omission: "not-admitted" },
         {
           path: "average_breath",
           measurement: "respiratory-rate-average",
-          method: "session-mean",
+          method: {
+            system:
+              "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+            code: "session-mean",
+          },
         },
       ],
       daily_spo2: [
@@ -1456,14 +1468,22 @@ export const sources: ProviderSources = {
         {
           path: "data.hr_average",
           measurement: "sleep-heart-rate",
-          method: "session-mean",
+          method: {
+            system:
+              "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+            code: "session-mean",
+          },
         },
       ],
       "getsummary:rr_average": [
         {
           path: "data.rr_average",
           measurement: "respiratory-rate-average",
-          method: "session-mean",
+          method: {
+            system:
+              "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+            code: "session-mean",
+          },
         },
       ],
       "getworkouts:interval": [
