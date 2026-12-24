@@ -57,7 +57,8 @@ export class Zone {
         .formatToParts(epoch)
         .map(({ type, value }) => [type, Number(value)]),
     );
-    const { year = 0, month = 1, day = 1, hour = 0, minute, second } = parts;
+    const { year = 0, month = 1, day = 1 } = parts;
+    const { hour = 0, minute = 0, second = 0 } = parts;
     // Date.UTC reads the years 0 to 99 as 1900 to 1999.
     const date = new Date(0);
     date.setUTCFullYear(year, month - 1, day);

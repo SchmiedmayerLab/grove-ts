@@ -58,16 +58,6 @@ export const duration = (
       }
     : undefined;
 
-/** Rounds half to even to 15 significant digits, which a JavaScript number always keeps. */
-export const roundToDouble = (value: Decimal): Decimal => {
-  const digits = value.coefficient.toString().replace("-", "").length;
-  const excess = Math.max(0, digits - 15);
-  return {
-    coefficient: divideHalfEven(value.coefficient, 10n ** BigInt(excess)),
-    exponent: value.exponent + excess,
-  };
-};
-
 /** The plain decimal text without insignificant zeros. */
 const text = ({ coefficient, exponent }: Decimal): string => {
   if (coefficient === 0n) return "0";
@@ -82,6 +72,10 @@ const text = ({ coefficient, exponent }: Decimal): string => {
     ? whole
     : `${whole}.${padded.slice(exponent, end)}`;
 };
+
+/** The shortest decimal of the nearest double, the guide's one rounding of a scaled double. */
+export const nearestDouble = (value: Decimal): Decimal | undefined =>
+  decimal(Number(text(value)));
 
 /** The JSON number that states exactly this value, or `undefined` if none does. */
 export const jsonNumber = (value: Decimal): number | undefined => {
