@@ -177,6 +177,7 @@ describe("convertMeasureGroup", () => {
 
   test.each([
     [{ category: 2 }, "category"],
+    [{ category: 3 }, "category"],
     [{ attrib: 1 }, "attrib"],
     [{ attrib: 2 }, undefined],
     [{ attrib: 4 }, undefined],
