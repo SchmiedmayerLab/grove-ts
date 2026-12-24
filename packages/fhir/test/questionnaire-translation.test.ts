@@ -87,15 +87,15 @@ test("sorts the languages after the base language", () => {
     _title: {
       extension: [
         translation("fr", "Sommeil"),
-        translation("DE", "Schlaf"),
-        translation("es", "Sueño"),
+        translation("ES", "Sueño"),
+        translation("de", "Schlaf"),
       ],
     },
   };
   expect(questionnaireLanguages(questionnaire)).toEqual([
     "en",
-    "DE",
-    "es",
+    "de",
+    "ES",
     "fr",
   ]);
 });
@@ -212,6 +212,7 @@ describe("the catalog", () => {
     ["other", withStep({ resolve: "other" })],
     ["unknown step", withStep({})],
     ["null", withStep(null)],
+    ["unless", withStep({ unless: 1 })],
   ])("is refused for its %s", (name, changed) => {
     expect(() => {
       requireKnownCatalog(changed, "0.10.0");

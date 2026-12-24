@@ -87,7 +87,8 @@ describe.each([["r4", 130]] as const)(
 
     beforeAll(async () => {
       directory = await fhirPackage(EXAMPLE_PACKAGES[release]);
-    }, 180_000);
+      // Long enough for every download attempt of fetchBytes.
+    }, 400_000);
 
     const schemaFor = (resourceType: string): Schema | undefined => {
       const name = `${resourceType.charAt(0).toLowerCase()}${resourceType.slice(1)}Schema`;
