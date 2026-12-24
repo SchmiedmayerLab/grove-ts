@@ -51,7 +51,11 @@ export const recordingMethods = (result: ConversionResult) =>
   observations(result).map(({ extension }) => {
     const [first, ...others] = extension ?? [];
     expect(others.some(({ valueCoding }) => valueCoding)).toBe(false);
-    return first?.valueCoding;
+    if (!first?.valueCoding) return undefined;
+    expect(first.url).toBe(
+      "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-recording-method",
+    );
+    return first.valueCoding;
   });
 
 export const manualEntry = {

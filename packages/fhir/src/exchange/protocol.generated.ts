@@ -33,4 +33,13 @@ export const protocol = {
     "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
   sourceTypeExtension:
     "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+  manualEntry: {
+    url: "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-recording-method",
+    valueCoding: {
+      system:
+        "https://grovealliance.org/fhir/mobile/CodeSystem/grove-recording-method",
+      code: "manual-entry",
+      display: "Manual entry",
+    },
+  },
 } as const;
