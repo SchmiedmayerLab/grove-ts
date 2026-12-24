@@ -278,6 +278,7 @@ describe("convertWorkout", () => {
 
   test.each([
     ["manual", manualEntry],
+    ["MANUAL", undefined],
     ["confirmed", undefined],
     [undefined, undefined],
   ])("states the recording method of the source %s", async (source, method) => {

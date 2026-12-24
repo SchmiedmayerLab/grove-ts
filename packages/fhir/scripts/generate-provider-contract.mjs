@@ -239,23 +239,41 @@ const sources = Object.fromEntries(
 const RULES = [
   "withings attrib 1 getmeas,getworkouts omitted",
   "withings category 2 getmeas omitted",
-  "google-health-api dataSource.recordingMethod MANUAL all Manual entry",
-  "oura source manual workout Manual entry",
-  "withings attrib 2,4 getmeas,getworkouts Manual entry",
+  "google-health-api dataSource.recordingMethod MANUAL all manual-entry",
+  "oura source manual workout manual-entry",
+  "withings attrib 2,4 getmeas,getworkouts manual-entry",
 ];
 const rules = adapter.providers.flatMap(
   ({ id, rowExclusions = [], captureModes = [] }) => [
     ...rowExclusions.map(({ sourceField, values, services }) =>
-      [id, sourceField, values, services, "omitted"].join(" "),
+      [id, sourceField, values.toSorted(), services.toSorted(), "omitted"].join(
+        " ",
+      ),
     ),
     ...captureModes.map(
-      ({ sourceField, values, appliesTo = "all", recordingMethod }) =>
-        [id, sourceField, values, appliesTo, recordingMethod.display].join(" "),
+      ({ sourceField, values, appliesTo = ["all"], recordingMethod }) =>
+        [
+          id,
+          sourceField,
+          values.toSorted(),
+          appliesTo.toSorted(),
+          recordingMethod.code,
+        ].join(" "),
     ),
   ],
 );
 if (rules.toSorted().join("\n") !== RULES.toSorted().join("\n")) {
   throw new Error(`The guide states other rules:\n${rules.join("\n")}`);
+}
+const [manualEntry, ...others] = new Set(
+  adapter.providers.flatMap(({ captureModes }) =>
+    captureModes.map(({ recordingMethod }) =>
+      JSON.stringify(coding(recordingMethod)),
+    ),
+  ),
+);
+if (others.length > 0) {
+  throw new Error("The guide states manual entries with several codings.");
 }
 // The modules divide the seconds of these durations by hand, so another unit fails the generation.
 for (const id of used) {
@@ -293,6 +311,10 @@ const protocol = {
   recordVersionExtension: exchange.extensions.recordVersion,
   providerExtension: adapter.providerExtension.url,
   sourceTypeExtension: adapter.sourceTypeExtension.url,
+  manualEntry: {
+    url: profileUrl({ profile: "grove-recording-method" }),
+    valueCoding: JSON.parse(manualEntry),
+  },
 };
 
 const HEADER = `//
