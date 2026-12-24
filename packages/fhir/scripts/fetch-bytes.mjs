@@ -36,7 +36,7 @@ const attemptFetch = async (url, timeout) => {
  */
 export const fetchBytes = async (
   url,
-  { pause = 2000, timeout = 45_000 } = {},
+  { pause = 2000, timeout = 120_000 } = {},
 ) => {
   for (let attempt = 1; ; attempt += 1) {
     const { bytes, error, temporary } = await attemptFetch(url, timeout);
