@@ -8,5 +8,5 @@
 
 export declare function fetchBytes(
   url: string,
-  pause?: number,
+  options?: { readonly pause?: number; readonly timeout?: number },
 ): Promise<Uint8Array>;
