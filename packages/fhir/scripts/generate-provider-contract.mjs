@@ -232,6 +232,18 @@ const sources = Object.fromEntries(
     },
   ]),
 );
+// The Withings module omits these rows by hand, so another exclusion fails the generation.
+const exclusions = adapter.providers.flatMap(({ id, rowExclusions = [] }) =>
+  rowExclusions.map(({ sourceField, values, services }) =>
+    [id, sourceField, values, services].join(" "),
+  ),
+);
+if (
+  exclusions.join("; ") !==
+  "withings attrib 1 getmeas,getworkouts; withings category 2 getmeas"
+) {
+  throw new Error(`The guide excludes other rows: ${exclusions.join("; ")}.`);
+}
 // The modules divide the seconds of these durations by hand, so another unit fails the generation.
 for (const id of used) {
   const unit = { "sleep-duration": "h" }[id] ?? "min";
