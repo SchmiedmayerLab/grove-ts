@@ -9,13 +9,13 @@
 import type * as R4 from "fhir/r4.js";
 import {
   canonicalJson,
-  contentDigest,
   fullUrl,
   mintWith,
   recordContentDigest,
   type IdentityKind,
 } from "../src/exchange/identity.js";
 import { createProducer, type ProducerOptions } from "../src/exchange/index.js";
+import { producerWith } from "../src/exchange/producer.js";
 import {
   assembleRecord,
   utcInstant,
@@ -23,11 +23,18 @@ import {
 } from "../src/exchange/record.js";
 import { bundleSchema } from "../src/index.js";
 import vectors from "./resources/exchange-protocol.json" with { type: "json" };
+import golden from "./resources/exchange-records.json" with { type: "json" };
 
 const RECORD_VERSION =
   "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-record-version";
 const testKey = Uint8Array.from({ length: 32 }, (_, index) => index);
 const system = "https://study.example.org/fhir/identifiers/participant";
+const testIdentity = {
+  root: "https://study.example.org/fhir",
+  keyId: "test-key",
+  epoch: 1,
+  key: testKey,
+};
 
 const options = {
   identity: {
@@ -41,56 +48,118 @@ const options = {
   host: { operatingSystemVersion: "6.1", productType: "arm64" },
 } satisfies ProducerOptions;
 
-const enrollment = {
-  study: { system: "https://study.example.org/studies", value: "heart" },
-  protocolUrl: "https://study.example.org/protocols/heart",
-  protocolVersion: "3",
-  enrollment: { system: "https://study.example.org/enrollments", value: "e-1" },
+const fullHost = {
+  operatingSystemVersion: "6.1",
+  operatingSystemName: "Linux",
+  operatingSystemBuild: "b1",
+  productType: "arm64",
+  name: "srv",
+  model: "m",
+  manufacturer: "x",
+};
+const bareOptions = {
+  subject: options.subject,
+  application: { name: "Study Backend", version: "1.4.0" },
 };
 
-const draft: RecordDraft = {
-  provider: "withings",
-  sourceToken: "getmeas:1",
-  scope: { system: "https://study.example.org/withings", value: "acct-1" },
-  nativeId: "4759723856",
-  recordedAt: new Date("2026-08-20T17:31:05.120Z"),
+const observation = (
+  adapter: string,
+  measurement: string,
+  code: R4.Coding,
+  effective: Partial<R4.Observation>,
+  valueQuantity: R4.Quantity,
+): RecordDraft["outputs"][number]["resource"] => ({
+  resourceType: "Observation",
+  meta: {
+    profile: [
+      `https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-${measurement}`,
+      `https://grovealliance.org/fhir/${adapter}/StructureDefinition/${adapter}-observation`,
+    ],
+  },
+  status: "final",
+  code: { coding: [code] },
+  ...effective,
+  valueQuantity: { ...valueQuantity, system: "http://unitsofmeasure.org" },
+});
+
+const effectivePeriod = {
+  start: "2026-08-20T04:00:00-07:00",
+  end: "2026-08-21T04:00:00-07:00",
+};
+
+/** The drafts of the golden records: every host member with two outputs, and no host. */
+const activity: RecordDraft = {
+  provider: "oura",
+  sourceToken: "daily_activity",
+  scope: { system: "https://study.example.org/oura", value: "global" },
+  nativeId: "doc-é😀",
+  recordedAt: new Date("2026-08-21T12:00:00.500Z"),
   outputs: [
     {
-      role: "body-weight",
-      resource: {
-        resourceType: "Observation",
-        status: "final",
-        code: { coding: [{ system: "http://loinc.org", code: "29463-7" }] },
-        effectiveDateTime: "2026-08-20T08:25:00-07:00",
-        valueQuantity: {
-          value: 72.5,
-          unit: "kg",
-          system: "http://unitsofmeasure.org",
-          code: "kg",
+      role: "step-count",
+      resource: observation(
+        "oura",
+        "step-count",
+        {
+          system:
+            "https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement",
+          code: "step-count-total",
+          display: "Step count total",
         },
+        { effectivePeriod },
+        { value: 1042, unit: "steps", code: "{steps}" },
+      ),
+    },
+    {
+      role: "distance",
+      resource: observation(
+        "oura",
+        "distance",
+        { system: "http://loinc.org", code: "103208-5" },
+        { effectivePeriod },
+        { value: 4820.5, unit: "m", code: "m" },
+      ),
+    },
+  ],
+};
+
+const heartRate: RecordDraft = {
+  provider: "withings",
+  sourceToken: "getmeas:11",
+  scope: { system: "https://study.example.org/withings", value: "acct-1" },
+  nativeId: "1",
+  recordedAt: new Date("2026-08-20T17:31:05.000Z"),
+  outputs: [
+    {
+      role: "heart-rate",
+      resource: {
+        ...observation(
+          "withings",
+          "heart-rate",
+          { system: "http://loinc.org", code: "8867-4" },
+          { effectiveDateTime: "2026-08-20T08:30:00.251-07:00" },
+          { value: 72, unit: "beats/minute", code: "/min" },
+        ),
+        category: [
+          {
+            coding: [
+              {
+                system:
+                  "http://terminology.hl7.org/CodeSystem/observation-category",
+                code: "vital-signs",
+                display: "Vital Signs",
+              },
+            ],
+          },
+        ],
       },
     },
   ],
 };
 
-const resources = <Type extends R4.FhirResource["resourceType"]>(
-  bundle: R4.Bundle,
-  type: Type,
-): Array<Extract<R4.FhirResource, { resourceType: Type }>> =>
-  (bundle.entry ?? []).flatMap(({ resource }) =>
-    resource?.resourceType === type
-      ? [resource as Extract<R4.FhirResource, { resourceType: Type }>]
-      : [],
-  );
-
 describe("exchange protocol vectors", () => {
   test.each(vectors.identities)("mints the identity $id", async (vector) => {
-    const mint = await mintWith({
-      root: "https://study.example.org/fhir",
-      keyId: "test-key",
-      epoch: 1,
-      key: testKey,
-    });
+    const mint = await mintWith(testIdentity);
     const identifier = await mint(
       vector.identityKind as IdentityKind,
       vector.components,
@@ -142,16 +211,21 @@ describe("exchange protocol vectors", () => {
 });
 
 describe("createProducer", () => {
-  test.each<[string, Partial<ProducerOptions>]>([
-    ["identity.root", { identity: { ...options.identity, root: "study" } }],
-    ["identity.keyId", { identity: { ...options.identity, keyId: "a:b" } }],
-    ["identity.epoch", { identity: { ...options.identity, epoch: 0 } }],
-    [
-      "identity.key",
-      { identity: { ...options.identity, key: new Uint8Array(31) } },
-    ],
-    ["identity.key", { identity: { ...options.identity, key: testKey } }],
+  const { identity } = options;
+  test.each<[string, object]>([
+    ["identity", { identity: undefined }],
+    ["identity.root", { identity: { ...identity, root: "study" } }],
+    ["identity.keyId", { identity: { ...identity, keyId: "a:b" } }],
+    ["identity.epoch", { identity: { ...identity, epoch: 0 } }],
+    ["identity.epoch", { identity: { ...identity, epoch: 1.5 } }],
+    ["identity.key", { identity: { ...identity, key: new Uint8Array(31) } }],
+    ["identity.key", { identity: { ...identity, key: testKey } }],
+    ["identity.key", { identity: { ...identity, key: testKey.buffer } }],
     ["subject.system", { subject: { system: "participant", value: "1" } }],
+    [
+      "subject.system",
+      { subject: { system: "https://example\u017F.org", value: "1" } },
+    ],
     [
       "subject.system",
       {
@@ -162,14 +236,21 @@ describe("createProducer", () => {
         },
       },
     ],
-    ["subject.value", { subject: { system, value: "\uD800" } }],
-    ["application.name", { application: { name: " ", version: "1" } }],
-    ["host.model", { host: { operatingSystemVersion: "1", model: "" } }],
-    ["studies", { studies: [enrollment, enrollment] }],
     [
-      "studies[0].protocolUrl",
-      { studies: [{ ...enrollment, protocolUrl: "heart" }] },
+      "subject.system",
+      {
+        subject: {
+          system:
+            "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role",
+          value: "1",
+        },
+      },
     ],
+    ["subject.value", { subject: { system, value: "\uD800" } }],
+    ["application.version", { application: { name: "Study Backend" } }],
+    ["application.name", { application: { name: 5, version: "1" } }],
+    ["host.operatingSystemVersion", { host: {} }],
+    ["host.model", { host: { operatingSystemVersion: "1", model: "" } }],
   ])("refuses a faulty %s", async (path, change) => {
     await expect(
       createProducer({ ...options, ...change }),
@@ -180,110 +261,93 @@ describe("createProducer", () => {
     });
   });
 
-  test("does not need a host", async () => {
-    const { bundle } = await assembleRecord(
-      await createProducer({ ...options, host: undefined }),
-      draft,
+  test("copies the key and ignores a trailing slash of the root", async () => {
+    const key = identity.key.slice();
+    const producer = await createProducer({
+      ...options,
+      identity: { ...identity, key, root: `${identity.root}/` },
+    });
+    key.fill(0);
+    const { version } = await assembleRecord(producer, activity);
+    expect(version).toEqual(
+      (await assembleRecord(await createProducer(options), activity)).version,
     );
-    expect(resources(bundle, "Device")).toHaveLength(1);
-    expect(resources(bundle, "Device")[0]).not.toHaveProperty("parent");
   });
 });
 
 describe("assembleRecord", () => {
-  test("bundles a record whose references resolve", async () => {
-    const second = {
-      ...enrollment,
-      study: { ...enrollment.study, value: "sleep" },
-      enrollment: { ...enrollment.enrollment, value: "e-2" },
-    };
-    const producer = await createProducer({
-      ...options,
-      studies: [enrollment, second],
-    });
-    const { bundle, version, sourceRecord } = await assembleRecord(
-      producer,
+  test.each([
+    ["activity", { ...options, host: fullHost }, activity],
+    ["heartRate", bareOptions, heartRate],
+  ] as const)("writes the golden record %s", async (name, producer, draft) => {
+    const { bundle, sourceRecord, version } = await assembleRecord(
+      await producerWith(await mintWith(testIdentity), producer),
       draft,
     );
+    expect(bundle).toStrictEqual(golden[name]);
     expect(bundleSchema.safeParse(bundle).error).toBeUndefined();
-    // Both studies follow one protocol revision, so its PlanDefinition is stated once.
-    expect(bundle.entry?.map(({ resource }) => resource?.resourceType)).toEqual(
-      [
-        "Observation",
-        "ResearchStudy",
-        "PlanDefinition",
-        "ResearchSubject",
-        "ResearchStudy",
-        "ResearchSubject",
-        "Device",
-        "Device",
-        "Provenance",
-      ],
-    );
-    const urls = new Set(bundle.entry?.map((entry) => entry.fullUrl));
-    expect(urls.size).toBe(bundle.entry?.length);
-    const references = [
-      ...JSON.stringify(bundle).matchAll(/"reference":"([^"]+)"/gu),
-    ].map(([, reference]) => reference);
-    expect(references).toHaveLength(9);
-    expect(references.filter((reference) => !urls.has(reference))).toEqual([]);
-    const [provenance] = resources(bundle, "Provenance");
-    expect(provenance?.recorded).toBe("2026-08-20T17:31:05.12Z");
+    const provenance = bundle.entry?.at(-1);
     expect(provenance?.extension?.[0]?.valueIdentifier).toEqual(version);
-    expect(provenance?.entity?.[0]?.what.identifier).toEqual(sourceRecord);
-  });
-
-  test("keys every shared node by its content", async () => {
-    const producer = await createProducer({
-      ...options,
-      studies: [enrollment],
+    expect(provenance?.resource).toMatchObject({
+      entity: [{ what: { identifier: sourceRecord } }],
     });
-    const mint = await mintWith(options.identity);
-    for (const { resource } of producer.entries) {
-      const node = resource as R4.Device | R4.ResearchStudy;
-      const key = node.identifier?.at(-1);
-      const rest = node.identifier?.slice(0, -1);
-      const body = { ...node, identifier: rest?.length ? rest : undefined };
-      const roles = {
-        PlanDefinition: "plan-definition",
-        ResearchStudy: "research-study",
-        ResearchSubject: "research-subject",
-      };
-      const role =
-        node.resourceType === "Device"
-          ? node.meta?.profile?.[0]?.replace(/^.*grove-(.*)-device$/u, "$1")
-          : roles[node.resourceType];
-      expect(key).toEqual(
-        await mint(
-          node.resourceType === "Device"
-            ? "device-snapshot"
-            : "context-snapshot",
-          [system, "participant-001", role ?? "", await contentDigest(body)],
-        ),
-      );
-    }
   });
 
   test("repeats the version of a retry and changes it with the content", async () => {
     const producer = await createProducer(options);
-    const { version } = await assembleRecord(producer, draft);
     const versionOf = async (change: Partial<RecordDraft>) =>
-      (await assembleRecord(producer, { ...draft, ...change })).version.value;
-    expect(await versionOf({})).toBe(version.value);
-    expect(await versionOf({ recordedAt: new Date(0) })).not.toBe(
-      version.value,
-    );
-    expect(await versionOf({ nativeId: "2" })).not.toBe(version.value);
+      (await assembleRecord(producer, { ...activity, ...change })).version
+        .value;
+    const version = await versionOf({});
+    const [steps, distance] = activity.outputs;
+    if (!steps || !distance) throw new Error("The draft has two outputs.");
+    const corrected = {
+      ...steps,
+      resource: { ...steps.resource, valueQuantity: { value: 1043 } },
+    };
+    expect(await versionOf({})).toBe(version);
+    const changes = [
+      { outputs: [corrected, distance] },
+      { outputs: [distance, steps] },
+      { recordedAt: new Date(0) },
+      { nativeId: "2" },
+    ];
+    const versions = await Promise.all(changes.map(versionOf));
+    expect(new Set([version, ...versions]).size).toBe(changes.length + 1);
   });
 
-  test("refuses an identifier UTF-8 cannot state and an unusable instant", async () => {
+  test("keeps its records apart from what a caller does to one", async () => {
     const producer = await createProducer(options);
+    const { bundle, version } = await assembleRecord(producer, activity);
+    for (const { resource } of bundle.entry ?? []) {
+      const node = resource as R4.Observation | R4.Device;
+      if (node.resourceType === "Device") delete node.meta;
+      else if (node.subject) node.subject.display = "changed";
+    }
+    const retry = await assembleRecord(producer, activity);
+    expect(retry.version).toEqual(version);
+    expect(JSON.stringify(retry.bundle)).not.toContain("changed");
+    expect(
+      retry.bundle.entry?.every(({ resource }) => resource?.meta !== undefined),
+    ).toBe(true);
+  });
+
+  test.each<[string, object, string]>([
+    ["id", { nativeId: "a\uDC00" }, "invalid-payload"],
+    ["recordedAt", { recordedAt: new Date(Number.NaN) }, "invalid-payload"],
+    ["recordedAt", { recordedAt: "2026-08-21" }, "invalid-payload"],
+    ["recordedAt", { recordedAt: new Date(-1e14) }, "invalid-payload"],
+    ["outputs", { outputs: [] }, "invalid-payload"],
+    ["provider-record", { sourceToken: "" }, "invalid-payload"],
+    [
+      "scope.system",
+      { scope: { system: "account", value: "1" } },
+      "invalid-configuration",
+    ],
+  ])("refuses a faulty %s", async (path, change, code) => {
     await expect(
-      assembleRecord(producer, { ...draft, nativeId: "a\uDC00" }),
-    ).rejects.toMatchObject({ code: "invalid-payload", path: "id" });
-    await expect(
-      assembleRecord(producer, { ...draft, recordedAt: new Date(Number.NaN) }),
-    ).rejects.toMatchObject({ path: "recordedAt" });
+      assembleRecord(await createProducer(options), { ...activity, ...change }),
+    ).rejects.toMatchObject({ name: "ConversionError", code, path });
   });
 
   test.each([

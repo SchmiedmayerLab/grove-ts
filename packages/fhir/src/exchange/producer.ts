@@ -14,7 +14,6 @@ import {
   keyedEntry,
   MOBILE,
   requireIdentifier,
-  requireUri,
   type BusinessIdentifier,
   type IdentityOptions,
   type Mint,
@@ -39,50 +38,44 @@ export interface HostOptions {
   readonly productType?: string;
 }
 
-/** A study the participant is enrolled in, under one protocol revision. */
-export interface StudyEnrollment {
-  readonly study: BusinessIdentifier;
-  readonly protocolUrl: string;
-  readonly protocolVersion: string;
-  readonly enrollment: BusinessIdentifier;
-}
-
 export interface ProducerOptions {
   readonly identity: IdentityOptions;
   /** The deployment's pseudonym of the participant. */
   readonly subject: BusinessIdentifier;
   readonly application: ApplicationOptions;
   readonly host?: HostOptions;
-  /** The participant's known enrollments, each study once. */
-  readonly studies?: readonly StudyEnrollment[];
 }
 
 type Entry = Awaited<ReturnType<typeof keyedEntry>>;
 
+/** Keys the members of a producer that only this package reads. */
+export const SHARED: unique symbol = Symbol("shared");
+
 /** What every record of one participant and one application shares. */
 export interface Producer {
-  /** @internal */
-  readonly mint: Mint;
-  /** @internal */
-  readonly subject: R4.Reference;
-  /** @internal */
-  readonly applicationUrl: string;
-  /** @internal */
-  readonly studyUrls: readonly string[];
-  /** The study context and Device entries, in Bundle order. @internal */
-  readonly entries: readonly Entry[];
+  readonly [SHARED]: {
+    readonly mint: Mint;
+    readonly subject: R4.Reference;
+    readonly applicationUrl: string;
+    /** The Device entries, in Bundle order. */
+    readonly entries: readonly Entry[];
+  };
 }
 
-const required = (path: string, value: string): string =>
-  requireText("invalid-configuration", path, value);
-
-/** The options with every present member checked as text. */
-const checked = <Options extends object>(
+/** The options, once the required and every present member is text. */
+const requireMembers = <Options extends object>(
   path: string,
   options: Options,
+  required: ReadonlyArray<keyof Options & string>,
 ): Options => {
-  for (const [name, value] of Object.entries(options)) {
-    if (value !== undefined) required(`${path}.${name}`, String(value));
+  const present = Object.entries(options).filter(
+    ([, value]) => value !== undefined,
+  );
+  for (const [name, value] of [
+    ...required.map((member) => [member, options[member]] as const),
+    ...present,
+  ]) {
+    requireText("invalid-configuration", `${path}.${name}`, value);
   }
   return options;
 };
@@ -166,113 +159,63 @@ const applicationDevice = (
   ...(hostUrl !== undefined && { parent: { reference: hostUrl } }),
 });
 
+/** Prepares a producer under any key; `createProducer` refuses the published one. */
+export const producerWith = async (
+  mint: Mint,
+  options: Omit<ProducerOptions, "identity">,
+): Promise<Producer> => {
+  const subject = requireIdentifier("subject", options.subject);
+
+  /** The entry of a Device, which must be final but for its own key. */
+  const snapshot = async (role: string, device: R4.Device): Promise<Entry> => {
+    const key = await mint("device-snapshot", [
+      subject.system,
+      subject.value,
+      role,
+      await contentDigest(device),
+    ]);
+    return keyedEntry(key, { ...device, identifier: [key] });
+  };
+
+  const { host: hostOptions } = options;
+  const host =
+    hostOptions &&
+    (await snapshot(
+      "host",
+      hostDevice(
+        requireMembers("host", hostOptions, ["operatingSystemVersion"]),
+      ),
+    ));
+  const application = await snapshot(
+    "application",
+    applicationDevice(
+      requireMembers("application", options.application, ["name", "version"]),
+      host?.fullUrl,
+    ),
+  );
+  return {
+    [SHARED]: {
+      mint,
+      subject: { identifier: subject, type: "Patient" },
+      applicationUrl: application.fullUrl,
+      entries: [...(host ? [host] : []), application],
+    },
+  };
+};
+
 /**
- * Prepares the producer of one participant's records.
+ * Prepares the producer of one participant's records for one destination.
  *
- * It checks the configuration once, so a fault is reported here rather than in a conversion.
+ * Its key and pseudonym link every record it produces, so another destination needs its own. The
+ * configuration is checked once, so a fault is reported here rather than in a conversion.
  */
 export const createProducer = async (
   options: ProducerOptions,
 ): Promise<Producer> => {
-  const mint = await createMint(options.identity);
-  const subject = requireIdentifier("subject", options.subject);
-  const subjectReference: R4.Reference = {
-    identifier: subject,
-    type: "Patient",
-  };
-
-  /** The entry of a shared node, which must be final but for its own key. */
-  const snapshot = async (
-    kind: "context-snapshot" | "device-snapshot",
-    role: string,
-    node: R4.Device | R4.PlanDefinition | R4.ResearchStudy | R4.ResearchSubject,
-  ): Promise<Entry> => {
-    const key = await mint(kind, [
-      subject.system,
-      subject.value,
-      role,
-      await contentDigest(node),
-    ]);
-    return keyedEntry(key, {
-      ...node,
-      identifier: [...(node.identifier ?? []), key],
-    });
-  };
-
-  const studyEntries = async (
-    enrollment: StudyEnrollment,
-    path: string,
-  ): Promise<readonly [study: Entry, plan: Entry, subject: Entry]> => {
-    const plan = await snapshot("context-snapshot", "plan-definition", {
-      resourceType: "PlanDefinition",
-      status: "active",
-      url: requireUri(`${path}.protocolUrl`, enrollment.protocolUrl),
-      version: required(`${path}.protocolVersion`, enrollment.protocolVersion),
-    });
-    const study = await snapshot("context-snapshot", "research-study", {
-      resourceType: "ResearchStudy",
-      identifier: [requireIdentifier(`${path}.study`, enrollment.study)],
-      protocol: [{ reference: plan.fullUrl }],
-      status: "active",
-    });
-    const researchSubject = await snapshot(
-      "context-snapshot",
-      "research-subject",
-      {
-        resourceType: "ResearchSubject",
-        identifier: [
-          requireIdentifier(`${path}.enrollment`, enrollment.enrollment),
-        ],
-        individual: subjectReference,
-        status: "on-study",
-        study: { reference: study.fullUrl },
-      },
-    );
-    return [study, plan, researchSubject];
-  };
-
-  const studies = await Promise.all(
-    (options.studies ?? []).map((enrollment, index) =>
-      studyEntries(enrollment, `studies[${index}]`),
-    ),
-  );
-  const studyIdentifiers = (options.studies ?? []).map(({ study }) =>
-    JSON.stringify([study.system, study.value]),
-  );
-  if (new Set(studyIdentifiers).size < studyIdentifiers.length) {
-    throw new ConversionError(
-      "invalid-configuration",
-      "studies",
-      "must name each study once.",
-    );
+  for (const name of ["identity", "subject", "application"] as const) {
+    if (!(options[name] instanceof Object)) {
+      throw new ConversionError("invalid-configuration", name, "is required.");
+    }
   }
-  const host =
-    options.host &&
-    (await snapshot(
-      "device-snapshot",
-      "host",
-      hostDevice(checked("host", options.host)),
-    ));
-  const application = await snapshot(
-    "device-snapshot",
-    "application",
-    applicationDevice(
-      checked("application", options.application),
-      host?.fullUrl,
-    ),
-  );
-  // Studies under one protocol revision share its PlanDefinition, which is stated once.
-  const entries = new Map(
-    [...studies.flat(), ...(host ? [host] : []), application].map((entry) => [
-      entry.fullUrl,
-      entry,
-    ]),
-  );
-  return {
-    mint,
-    subject: subjectReference,
-    applicationUrl: application.fullUrl,
-    studyUrls: studies.map(([study]) => study.fullUrl),
-    entries: [...entries.values()],
-  };
+  return producerWith(await createMint(options.identity), options);
 };

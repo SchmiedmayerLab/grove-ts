@@ -30,9 +30,13 @@ export class ConversionError extends Error {
 export const requireText = (
   code: ConversionErrorCode,
   path: string,
-  value: string,
+  value: unknown,
 ): string => {
-  if (value.trim() === "" || !value.isWellFormed()) {
+  if (
+    typeof value !== "string" ||
+    value.trim() === "" ||
+    !value.isWellFormed()
+  ) {
     throw new ConversionError(code, path, "must be non-blank Unicode text.");
   }
   return value;

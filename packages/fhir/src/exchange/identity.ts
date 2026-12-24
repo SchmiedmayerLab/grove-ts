@@ -33,7 +33,6 @@ const ROLES = {
   "provider-record": "source-record",
   "provider-output": "source-output",
   "device-snapshot": "device-snapshot",
-  "context-snapshot": "context-snapshot",
   "record-version": "record-version",
 } as const;
 
@@ -48,7 +47,7 @@ export type Mint = (
 export const MOBILE = "https://grovealliance.org/fhir/mobile";
 const FULL_URL_NAMESPACE = "43df4575bff75a579a802472cd2b0623";
 const ABSOLUTE_URI =
-  /^[a-z][\d+.a-z-]*:(?:[\w!#$&'()*+,./:;=?@[\]~-]|%[\da-f]{2})+$/iu;
+  /^[A-Za-z][\dA-Za-z+.-]*:(?:[\w!#$&'()*+,./:;=?@[\]~-]|%[\dA-Fa-f]{2})+$/u;
 
 const encoder = new TextEncoder();
 
@@ -184,7 +183,12 @@ export const requireIdentifier = (
 
 /** Mints identifiers under any key; `createMint` is the entry point that refuses the test key. */
 export const mintWith = async (options: IdentityOptions): Promise<Mint> => {
-  const { keyId, epoch } = options;
+  const { epoch } = options;
+  const keyId = requireText(
+    "invalid-configuration",
+    "identity.keyId",
+    options.keyId,
+  );
   const root = requireUri("identity.root", options.root).replace(/\/$/u, "");
   if (!/^[\w.-]+$/u.test(keyId)) {
     throw new ConversionError(
@@ -200,11 +204,11 @@ export const mintWith = async (options: IdentityOptions): Promise<Mint> => {
       "must be a positive integer.",
     );
   }
-  if (options.key.length < 32) {
+  if (!(options.key instanceof Uint8Array) || options.key.length < 32) {
     throw new ConversionError(
       "invalid-configuration",
       "identity.key",
-      "must have at least 32 bytes.",
+      "must be a Uint8Array of at least 32 bytes.",
     );
   }
   const key = await crypto.subtle.importKey(
@@ -215,6 +219,9 @@ export const mintWith = async (options: IdentityOptions): Promise<Mint> => {
     ["sign"],
   );
   return async (kind, components) => {
+    for (const component of components) {
+      requireText("invalid-payload", kind, component);
+    }
     const digest = await crypto.subtle.sign(
       "HMAC",
       key,
@@ -236,6 +243,7 @@ export const mintWith = async (options: IdentityOptions): Promise<Mint> => {
 };
 
 export const createMint = async (options: IdentityOptions): Promise<Mint> => {
+  const mint = await mintWith(options);
   // The conformance key the guide publishes: the bytes 0 to 31.
   if (
     options.key.length === 32 &&
@@ -247,5 +255,5 @@ export const createMint = async (options: IdentityOptions): Promise<Mint> => {
       "must not be the published conformance key.",
     );
   }
-  return mintWith(options);
+  return mint;
 };
