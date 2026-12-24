@@ -12,7 +12,14 @@ import {
   convertSleepSummary,
   convertWorkout,
 } from "../../src/providers/withings.js";
-import { account, observations, producer, recordedAt } from "./support.js";
+import {
+  account,
+  manualEntry,
+  observations,
+  producer,
+  recordedAt,
+  recordingMethods,
+} from "./support.js";
 
 const context = async () => ({
   producer: await producer,
@@ -514,4 +521,42 @@ describe("convertWorkout", () => {
       convertWorkout({ ...row, ...change }, await context()),
     ).rejects.toMatchObject({ code: "invalid-payload", path });
   });
+});
+
+test.each([
+  [0, undefined],
+  [2, manualEntry],
+  [4, manualEntry],
+  [5, undefined],
+  [7, undefined],
+])("states the recording method of attrib %i", async (attrib, method) => {
+  const results = await convertMeasureGroup(
+    {
+      ...group,
+      attrib,
+      measures: [
+        { type: 9, value: 80, unit: 0 },
+        { type: 10, value: 120, unit: 0 },
+        { type: 11, value: 60, unit: 0 },
+      ],
+    },
+    zone,
+    await context(),
+  );
+  const workout = await convertWorkout(
+    {
+      id: 1,
+      category: 2,
+      timezone: zone,
+      attrib,
+      startdate: 1_787_234_400,
+      enddate: 1_787_237_100,
+    },
+    await context(),
+  );
+  expect([...results, workout].flatMap(recordingMethods)).toEqual([
+    method,
+    method,
+    method,
+  ]);
 });

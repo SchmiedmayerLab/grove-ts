@@ -36,6 +36,8 @@ export interface RecordDraft {
   /** The provider's complete key space, which the native identifier is unique in. */
   readonly scope: BusinessIdentifier;
   readonly nativeId: string;
+  /** Whether the source states that a person entered the record by hand. */
+  readonly manual?: boolean;
   readonly recordedAt: Date;
   readonly outputs: readonly RecordOutput[];
 }
@@ -48,6 +50,16 @@ export interface ExchangeRecord {
   /** Equal for an exact retry, different for changed content. */
   readonly version: R4.Identifier;
 }
+
+const MANUAL_ENTRY: R4.Extension = {
+  url: "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-recording-method",
+  valueCoding: {
+    system:
+      "https://grovealliance.org/fhir/mobile/CodeSystem/grove-recording-method",
+    code: "manual-entry",
+    display: "Manual entry",
+  },
+};
 
 const conversionProvenance = (
   sourceRecord: R4.Identifier,
@@ -124,6 +136,7 @@ export const assembleRecord = async (
         identifier: [sourceRecord, key],
         subject,
         extension: [
+          ...(draft.manual ? [MANUAL_ENTRY] : []),
           {
             url: protocol.providerExtension,
             valueCode: draft.provider,

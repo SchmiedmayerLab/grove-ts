@@ -15,7 +15,13 @@ import {
   convertVo2Max,
   convertWorkout,
 } from "../../src/providers/oura.js";
-import { observations, producer, recordedAt } from "./support.js";
+import {
+  manualEntry,
+  observations,
+  producer,
+  recordedAt,
+  recordingMethods,
+} from "./support.js";
 
 const context = async () => ({
   producer: await producer,
@@ -268,5 +274,17 @@ describe("convertWorkout", () => {
         await context(),
       ),
     ).rejects.toMatchObject({ code: "invalid-payload", path: "end_datetime" });
+  });
+
+  test.each([
+    ["manual", manualEntry],
+    ["confirmed", undefined],
+    [undefined, undefined],
+  ])("states the recording method of the source %s", async (source, method) => {
+    const result = await convertWorkout(
+      { ...workout, source },
+      await context(),
+    );
+    expect(recordingMethods(result)).toEqual([method]);
   });
 });

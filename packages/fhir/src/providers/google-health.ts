@@ -54,6 +54,10 @@ export interface GoogleHealthContext extends ConversionContext {
 /** The source rows by token; a map, because a payload names the token. */
 const tokens = new Map(Object.entries(sources["google-health-api"].tokens));
 
+const dataPoint = z.looseObject({
+  name: z.string().nullish(),
+  dataSource: z.object({ recordingMethod: z.string().nullish() }).nullish(),
+});
 const sample = z.object({
   sampleTime: z.object({ physicalTime: z.string(), utcOffset: z.string() }),
 });
@@ -223,15 +227,12 @@ export const convertDataPoint = async (
   point: unknown,
   context: GoogleHealthContext,
 ): Promise<ConversionResult> => {
-  const { name, ...members } = parsePayload(
-    z.looseObject({ name: z.string().nullish() }),
-    point,
-  );
+  const { name, dataSource, ...members } = parsePayload(dataPoint, point);
   const [member, ...others] = Object.keys(members).filter((key) =>
     tokens.has(tokenOf(key)),
   );
   // Without a member the guide knows, `name` states the type, or else the member itself.
-  const [unknown] = Object.keys(members).filter((key) => key !== "dataSource");
+  const [unknown] = Object.keys(members);
   const type = NAME.exec(name ?? "")?.[1] ?? (unknown && tokenOf(unknown));
   const token = member ? tokenOf(member) : type;
   if (token === undefined || others.length > 0) {
@@ -246,6 +247,7 @@ export const convertDataPoint = async (
     token,
     id: nativeId(name, token, context.importKey),
     scope: requireScope("account", context.account),
+    manual: dataSource?.recordingMethod === "MANUAL",
   };
   const [first] = tokens.get(token) ?? [];
   if (member === undefined || first === undefined) {

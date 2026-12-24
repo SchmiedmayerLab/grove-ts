@@ -70,6 +70,8 @@ export interface Source {
   readonly token: string;
   readonly id: string;
   readonly scope: BusinessIdentifier;
+  /** Whether the record states that a person entered it by hand. */
+  readonly manual?: boolean;
 }
 
 export type Effective = Partial<R4.Observation> &
@@ -258,7 +260,7 @@ export const convertSource = async (
   values: ReadonlyMap<string, Value>,
   others: readonly Omission[] = [],
 ): Promise<ConversionResult> => {
-  const { id, provider, scope, token } = source;
+  const { id, manual, provider, scope, token } = source;
   const elements = sources[provider].tokens[token] ?? [];
   const outputs: RecordOutput[] = [];
   const omissions = [...others];
@@ -299,6 +301,7 @@ export const convertSource = async (
     sourceToken: token,
     scope,
     nativeId: id,
+    manual,
     recordedAt,
     outputs,
   });
