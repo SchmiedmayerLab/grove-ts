@@ -53,14 +53,15 @@ jobs:
     with:
       packageVersion: ${{ github.event.release.tag_name || inputs.packageVersion }}
       bootstrapPackages: ${{ inputs.bootstrapPackages || '' }}
+      allowBranchPrereleases: true
       dryRun: ${{ inputs.dryRun || false }}
     secrets:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   deploy-pages:
     name: Deploy GitHub Pages
-    if: ${{ !inputs.dryRun }}
-    needs: build-and-test
+    if: ${{ !inputs.dryRun && needs.publish-packages.outputs.prerelease == 'false' }}
+    needs: publish-packages
     uses: ./.github/workflows/deploy-pages.yml
     permissions:
       contents: read
@@ -127,14 +128,14 @@ jobs:
         env:
           CREATE_RELEASE_RESULT: ${{ needs.create-release.result }}
           DEPLOY_PAGES_RESULT: ${{ needs.deploy-pages.result }}
-          DRY_RUN: ${{ inputs.dryRun || false }}
+          EXPECTED_PAGES_RESULT: >-
+            ${{ (inputs.dryRun || needs.publish-packages.outputs.prerelease == 'true') && 'skipped' || 'success' }}
           PUBLISH_RESULT: ${{ needs.publish-packages.result }}
         run: |
           if [ "$PUBLISH_RESULT" != "success" ]; then
             exit 1
           fi
-          if [ "$DRY_RUN" != "true" ] &&
-             [ "$DEPLOY_PAGES_RESULT" != "success" ]; then
+          if [ "$DEPLOY_PAGES_RESULT" != "$EXPECTED_PAGES_RESULT" ]; then
             exit 1
           fi
           if [ "$CREATE_RELEASE_RESULT" != "success" ] &&
