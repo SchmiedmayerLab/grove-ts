@@ -34,14 +34,14 @@ export default meta;
 export const Default = () => (
   <ContextMenu>
     <ContextMenuTrigger asChild>
-      <div
-        tabIndex={0}
+      <button
+        type="button"
         className="focus-ring flex h-32 w-64 items-center justify-center rounded-md border border-dashed text-sm"
       >
         Right-click here
-      </div>
+      </button>
     </ContextMenuTrigger>
-    <ContextMenuContent>
+    <ContextMenuContent aria-label="Item actions">
       <ContextMenuItem>
         <Copy />
         Duplicate

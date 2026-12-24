@@ -145,6 +145,7 @@ export const DropdownMenuContent = ({
       sideOffset={sideOffset}
       className={cn(
         menuClasses.content,
+        "shadow-md",
         "max-h-(--radix-dropdown-menu-content-available-height)",
         className,
       )}

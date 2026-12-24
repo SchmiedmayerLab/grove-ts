@@ -6,7 +6,13 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { useState } from "react";
 import { vitest } from "vitest";
 import {
@@ -69,26 +75,82 @@ describe("ContextMenu", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
-  it("keeps a right-click inside the menu from reaching the trigger", () => {
-    const onTrigger = vitest.fn();
-    render(
-      <ContextMenu>
-        <ContextMenuTrigger onContextMenu={onTrigger}>Area</ContextMenuTrigger>
-        <ContextMenuContent aria-label="Actions">
-          <ContextMenuItem>Duplicate</ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>,
-    );
+  it("shows no browser menu over an open menu", () => {
+    render(<Menu onDelete={vitest.fn()} />);
     fireEvent.contextMenu(screen.getByText("Area"));
-    expect(onTrigger).toHaveBeenCalledOnce();
 
-    const opened = fireEvent.contextMenu(
-      screen.getByRole("menuitem", { name: "Duplicate" }),
+    const allowed = fireEvent.contextMenu(
+      screen.getByRole("menuitem", { name: "Delete" }),
     );
 
-    expect(opened).toBe(false);
-    expect(onTrigger).toHaveBeenCalledOnce();
+    expect(allowed).toBe(false);
     expect(screen.getByRole("menu", { name: "Actions" })).toBeInTheDocument();
+  });
+
+  describe("inside the trigger of another menu", () => {
+    const Nested = ({ onSelect }: { onSelect?: () => void }) => (
+      <ContextMenu>
+        <ContextMenuTrigger>
+          <ContextMenu>
+            <ContextMenuTrigger>Row</ContextMenuTrigger>
+            <ContextMenuContent aria-label="Row actions">
+              <ContextMenuItem onSelect={onSelect}>Duplicate</ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        </ContextMenuTrigger>
+        <ContextMenuContent aria-label="Group actions">
+          <ContextMenuItem>Collapse</ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+    );
+    const openRowMenu = () => {
+      fireEvent.contextMenu(screen.getByText("Row"));
+      return screen.getByRole("menuitem", { name: "Duplicate" });
+    };
+    const openMenus = () =>
+      screen
+        .getAllByRole("menu", { hidden: true })
+        .map((menu) => menu.ariaLabel);
+
+    afterEach(() => {
+      vitest.useRealTimers();
+    });
+
+    it("keeps a right-click on the inner menu from opening the outer one", () => {
+      render(<Nested />);
+
+      fireEvent.contextMenu(openRowMenu());
+
+      expect(openMenus()).toEqual(["Row actions"]);
+    });
+
+    it.each(["touch", "pen"])(
+      "keeps a long press with %s on the inner menu from opening the outer one",
+      (pointerType) => {
+        vitest.useFakeTimers();
+        render(<Nested />);
+        const item = openRowMenu();
+
+        fireEvent.pointerDown(item, { pointerType });
+        act(() => {
+          vitest.advanceTimersByTime(1000);
+        });
+
+        expect(openMenus()).toEqual(["Row actions"]);
+      },
+    );
+
+    it("still runs an item that is tapped", () => {
+      const onSelect = vitest.fn();
+      render(<Nested onSelect={onSelect} />);
+      const item = openRowMenu();
+
+      fireEvent.pointerDown(item, { pointerType: "touch" });
+      fireEvent.pointerUp(item, { pointerType: "touch" });
+      fireEvent.click(item);
+
+      expect(onSelect).toHaveBeenCalledOnce();
+    });
   });
 
   it("opens a submenu from the keyboard", () => {
@@ -201,7 +263,10 @@ describe("ContextMenu", () => {
     );
   });
 
-  it("portals the menu and its submenu into a given container", () => {
+  it.each([
+    ["portals the menu and its submenu into a given container", undefined],
+    ["lets a submenu name a container of its own", null],
+  ])("%s", (_, submenuContainer) => {
     const host = document.createElement("div");
     document.body.append(host);
     render(
@@ -210,7 +275,10 @@ describe("ContextMenu", () => {
         <ContextMenuContent container={host} aria-label="Actions">
           <ContextMenuSub>
             <ContextMenuSubTrigger>Add</ContextMenuSubTrigger>
-            <ContextMenuSubContent container={host} aria-label="Add">
+            <ContextMenuSubContent
+              container={submenuContainer}
+              aria-label="Add"
+            >
               <ContextMenuItem>Text</ContextMenuItem>
             </ContextMenuSubContent>
           </ContextMenuSub>
@@ -222,10 +290,12 @@ describe("ContextMenu", () => {
     add.focus();
     fireEvent.keyDown(add, { key: "ArrowRight" });
 
-    expect(host).toContainElement(
-      screen.getByRole("menu", { name: "Actions" }),
-    );
-    expect(host).toContainElement(screen.getByRole("menu", { name: "Add" }));
+    const menu = screen.getByRole("menu", { name: "Actions" });
+    const submenu = screen.getByRole("menu", { name: "Add" });
+    expect(host).toContainElement(menu);
+    expect(host).toContainElement(submenu);
+    // `null` renders the submenu in place, inside its menu.
+    expect(menu.contains(submenu)).toBe(submenuContainer === null);
     host.remove();
   });
 });

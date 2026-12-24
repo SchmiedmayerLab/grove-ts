@@ -8,7 +8,13 @@
 
 import { Check, ChevronRight, Circle } from "lucide-react";
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui";
-import type { ComponentProps, MouseEvent } from "react";
+import {
+  type ComponentProps,
+  type MouseEvent,
+  type PointerEvent,
+  createContext,
+  use,
+} from "react";
 import { cn } from "@/utils/className";
 import { menuClasses } from "../DropdownMenu/menuClasses";
 
@@ -23,9 +29,9 @@ import { menuClasses } from "../DropdownMenu/menuClasses";
  * ```tsx
  * <ContextMenu>
  *   <ContextMenuTrigger asChild>
- *     <div tabIndex={0}>Row</div>
+ *     <button type="button">Row</button>
  *   </ContextMenuTrigger>
- *   <ContextMenuContent>
+ *   <ContextMenuContent aria-label="Row actions">
  *     <ContextMenuItem onSelect={duplicate}>
  *       <Copy />
  *       Duplicate
@@ -64,23 +70,47 @@ export const ContextMenuRadioGroup = ContextMenuPrimitive.RadioGroup;
  */
 export const ContextMenuPortal = ContextMenuPrimitive.Portal;
 
+/** The portal container of the enclosing menu, which its submenus use as well. */
+const ContainerContext = createContext<HTMLElement | null | undefined>(
+  undefined,
+);
+
+type MenuEventProps = Pick<
+  ComponentProps<typeof ContextMenuPrimitive.Content>,
+  "onContextMenu" | "onPointerDown"
+>;
+
 /**
- * Keeps a right-click inside an open menu from reaching the trigger, which React would
- * otherwise receive through the portal and reopen the menu for.
+ * Keeps a right-click or long press on an open menu from opening another menu: the browser's
+ * own, or that of a trigger around this menu, which React also notifies through the portal.
+ * Radix ignores both events for a trigger once their default is prevented.
  */
-const containContextMenu =
-  (handler?: (event: MouseEvent<HTMLDivElement>) => void) =>
-  (event: MouseEvent<HTMLDivElement>) => {
-    handler?.(event);
+const containMenuEvents = ({
+  onContextMenu,
+  onPointerDown,
+}: MenuEventProps): MenuEventProps => ({
+  onContextMenu: (event: MouseEvent<HTMLDivElement>) => {
+    onContextMenu?.(event);
     event.preventDefault();
     event.stopPropagation();
-  };
+  },
+  onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+    onPointerDown?.(event);
+    // A long press starts with a touch or pen; clicks and scrolling keep working.
+    if (event.pointerType !== "mouse") event.preventDefault();
+  },
+});
+
+const contentClassName = cn(
+  menuClasses.content,
+  "max-h-(--radix-context-menu-content-available-height) shadow-md",
+);
 
 type ContextMenuContentProps = ComponentProps<
   typeof ContextMenuPrimitive.Content
 > & {
   /**
-   * Controls the portal's container, `document.body` by default.
+   * Controls the portal's container, `document.body` by default. Submenus use the same container.
    * Pass `null` to render the menu in place.
    */
   container?: HTMLElement | null;
@@ -93,19 +123,18 @@ export const ContextMenuContent = ({
   className,
   container,
   onContextMenu,
+  onPointerDown,
   ...props
 }: ContextMenuContentProps) => {
   const content = (
-    <ContextMenuPrimitive.Content
-      data-slot="context-menu-content"
-      className={cn(
-        menuClasses.content,
-        "max-h-(--radix-context-menu-content-available-height)",
-        className,
-      )}
-      onContextMenu={containContextMenu(onContextMenu)}
-      {...props}
-    />
+    <ContainerContext value={container}>
+      <ContextMenuPrimitive.Content
+        data-slot="context-menu-content"
+        className={cn(contentClassName, className)}
+        {...containMenuEvents({ onContextMenu, onPointerDown })}
+        {...props}
+      />
+    </ContainerContext>
   );
   return container === null ? (
     content
@@ -143,7 +172,8 @@ export const ContextMenuItem = ({
     data-variant={variant}
     className={cn(
       menuClasses.item,
-      variant === "destructive" && menuClasses.destructiveItem,
+      variant === "destructive" &&
+        "text-destructive focus:text-destructive **:[svg]:text-destructive",
       inset && menuClasses.inset,
       className,
     )}
@@ -210,6 +240,7 @@ export const ContextMenuSubTrigger = ({
     data-slot="context-menu-sub-trigger"
     className={cn(
       menuClasses.subTrigger,
+      "data-disabled:pointer-events-none data-disabled:opacity-50",
       inset && menuClasses.inset,
       className,
     )}
@@ -220,33 +251,37 @@ export const ContextMenuSubTrigger = ({
   </ContextMenuPrimitive.SubTrigger>
 );
 
-/**
- * Content of a submenu, rendered in a portal so the parent menu does not clip it.
- * Pass the same `container` as to {@link ContextMenuContent}.
- */
-export const ContextMenuSubContent = ({
-  className,
-  container,
-  onContextMenu,
-  ...props
-}: ComponentProps<typeof ContextMenuPrimitive.SubContent> & {
+type ContextMenuSubContentProps = ComponentProps<
+  typeof ContextMenuPrimitive.SubContent
+> & {
   /**
-   * Controls the portal's container, `document.body` by default.
+   * Controls the portal's container, that of the enclosing menu by default.
    * Pass `null` to render the submenu in place.
    */
   container?: HTMLElement | null;
-}) => {
+};
+
+/**
+ * Content of a submenu. It scrolls when it is taller than the space available.
+ */
+export const ContextMenuSubContent = ({
+  className,
+  container: ownContainer,
+  onContextMenu,
+  onPointerDown,
+  ...props
+}: ContextMenuSubContentProps) => {
+  const menuContainer = use(ContainerContext);
+  const container = ownContainer === undefined ? menuContainer : ownContainer;
   const content = (
-    <ContextMenuPrimitive.SubContent
-      data-slot="context-menu-sub-content"
-      className={cn(
-        menuClasses.content,
-        "max-h-(--radix-context-menu-content-available-height)",
-        className,
-      )}
-      onContextMenu={containContextMenu(onContextMenu)}
-      {...props}
-    />
+    <ContainerContext value={container}>
+      <ContextMenuPrimitive.SubContent
+        data-slot="context-menu-sub-content"
+        className={cn(contentClassName, className)}
+        {...containMenuEvents({ onContextMenu, onPointerDown })}
+        {...props}
+      />
+    </ContainerContext>
   );
   return container === null ? (
     content
