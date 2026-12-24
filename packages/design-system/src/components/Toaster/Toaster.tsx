@@ -48,7 +48,7 @@ export const Toaster = ({ style, toastOptions, ...props }: ToasterProps) => {
         closeButtonAriaLabel: t("toaster.close"),
         ...toastOptions,
         classNames: {
-          description: "text-muted-foreground!",
+          description: "text-popover-foreground/80!",
           ...toastOptions?.classNames,
         },
       }}
