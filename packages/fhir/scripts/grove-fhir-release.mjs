@@ -10,13 +10,13 @@
 // commit and SHA-256, and the files it pins at a commit no release contains. Every file is
 // checked against its digest each time it is read.
 
-import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { pid } from "node:process";
 import { fileURLToPath } from "node:url";
+import { fetchBytes } from "./fetch-bytes.mjs";
 
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPOSITORY = "https://github.com/SchmiedmayerLab/grove-fhir";
@@ -36,11 +36,7 @@ const download = async (url, path, expected) => {
   const cached = await readFile(path).catch(() => undefined);
   if (cached !== undefined && sha256(cached) === expected) return path;
 
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Could not fetch ${url}: ${response.status}`);
-  }
-  const bytes = Buffer.from(await response.arrayBuffer());
+  const bytes = await fetchBytes(url);
   const actual = sha256(bytes);
   if (actual !== expected) {
     throw new Error(
