@@ -64,7 +64,8 @@ const archiveMember = async (name, member) => {
     { maxBuffer: 64 * 1024 * 1024 },
   );
   if (result.status !== 0 || result.stdout.length === 0) {
-    const reason = result.error?.message ?? result.stderr.toString().trim();
+    const reason =
+      result.error?.message || result.stderr.toString().trim() || "it is empty";
     throw new Error(`Could not read ${member} from ${name}: ${reason}`);
   }
   return result.stdout;
