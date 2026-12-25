@@ -144,14 +144,15 @@ export const convertWorkout: Convert<OuraContext> = async (
 const sleep = z.object({
   id,
   type: z.string().nullish(),
-  bedtime_start: z.string(),
-  bedtime_end: z.string(),
+  bedtime_start: z.string().nullish(),
+  bedtime_end: z.string().nullish(),
 });
 
 /**
  * Converts a `sleep` document over its exact bedtime.
  *
- * A sleep the user deleted, or rejected as falsely detected (`rest`), is omitted.
+ * A sleep the user deleted, or rejected as falsely detected (`rest`), is omitted, and so is one
+ * that lacks a bedtime.
  */
 export const convertSleep: Convert<OuraContext> = async (document, context) => {
   const values = parsePayload(sleep, document);
@@ -159,8 +160,16 @@ export const convertSleep: Convert<OuraContext> = async (document, context) => {
   if (values.type === "deleted" || values.type === "rest") {
     return omitted(record, "type", "unsupported-value");
   }
-  const start = timestamp(values.bedtime_start, "bedtime_start");
-  const end = timestamp(values.bedtime_end, "bedtime_end");
+  const bedtime = (name: "bedtime_end" | "bedtime_start") => {
+    const stated = values[name];
+    return typeof stated === "string" ? timestamp(stated, name) : undefined;
+  };
+  const start = bedtime("bedtime_start");
+  const end = bedtime("bedtime_end");
+  if (!start || !end) {
+    const path = start ? "bedtime_end" : "bedtime_start";
+    return omitted(record, path, "missing-required-evidence");
+  }
   return convertSource(
     record,
     context,
