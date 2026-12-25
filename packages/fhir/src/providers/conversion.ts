@@ -21,7 +21,11 @@ import {
   type ProviderCode,
   type RecordOutput,
 } from "../exchange/record.js";
-import { measurements, sources } from "./contract.generated.js";
+import {
+  measurements,
+  sources,
+  type OmissionDiagnostic,
+} from "./contract.generated.js";
 import type {
   Measurement,
   QuantityContract,
@@ -39,6 +43,8 @@ export interface ConversionContext {
   readonly recordedAt: Date;
 }
 
+export type { OmissionDiagnostic };
+
 export type OmissionReason =
   /** The guide admits the element, but this package does not convert it yet. */
   | "not-yet-implemented"
@@ -51,20 +57,14 @@ export type OmissionReason =
   /** The measurement does not admit the value, or a JSON number cannot state it. */
   | "invalid-value";
 
-/** The guide's diagnostic for each reason. */
+/** The guide's diagnostic for each reason, where nothing more specific applies. */
 const DIAGNOSTICS = {
   "not-yet-implemented": "mobile-input.not-yet-convertible",
   "not-admitted": "mobile-input.unsupported-source-type",
   "unsupported-value": "mobile-input.unsupported-source-value",
   "missing-required-evidence": "mobile-input.required-metadata-missing",
   "invalid-value": "mobile-input.value-outside-domain",
-} as const satisfies Record<OmissionReason, string>;
-
-/** The guide's code for an omission, which a producer reports. */
-export type OmissionDiagnostic =
-  | (typeof DIAGNOSTICS)[OmissionReason]
-  | "mobile-input.intentionally-unsupported-source-type"
-  | "mobile-input.required-component-missing";
+} as const satisfies Record<OmissionReason, OmissionDiagnostic>;
 
 /** A source element without an output, and why. */
 export interface Omission {
@@ -260,6 +260,17 @@ const observation = (
   };
 };
 
+/** The guide has no code of its own for a number that JSON cannot state. */
+const invalidity = (
+  value: Exclude<Value, Result>,
+): OmissionDiagnostic | undefined => {
+  if (value === undefined) return undefined;
+  const numbers = "coefficient" in value ? [value] : Object.values(value);
+  return numbers.some((number) => number && jsonNumber(number) === undefined)
+    ? "mobile-input.unclassified"
+    : undefined;
+};
+
 /** The result of a source the conversion refuses as a whole. */
 export const omitted = (
   { id, token }: Source,
@@ -313,7 +324,9 @@ export const convertSource = async (
       const value = values.get(path);
       const coded = value !== undefined && "code" in value;
       omissions.push(
-        omission(path, coded ? "unsupported-value" : "invalid-value"),
+        coded
+          ? omission(path, "unsupported-value")
+          : omission(path, "invalid-value", invalidity(value)),
       );
     }
   }

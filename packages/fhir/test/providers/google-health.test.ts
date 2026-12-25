@@ -298,6 +298,7 @@ test.each([
   ],
   ["payload", "not-yet-implemented", "heart-rate", { heartRate: {} }],
   ["altitude", "not-admitted", "altitude", { altitude: {} }],
+  ["weight.weightGrams", "missing-required-evidence", "weight", {}],
   [
     "bodyFat.percentage",
     "invalid-value",
@@ -323,6 +324,27 @@ test.each([
   );
   expect(result.record).toBeUndefined();
   expect(result.omissions).toMatchObject([{ element, reason }]);
+});
+
+test.each([
+  [
+    "mobile-input.unclassified",
+    "distance",
+    { distance: { millimeters: "90071992547409931", interval } },
+  ],
+  [
+    "mobile-input.value-outside-domain",
+    "body-fat",
+    { bodyFat: { percentage: 101, sampleTime } },
+  ],
+  ["mobile-input.not-yet-convertible", "heart-rate", { heartRate: {} }],
+  ["mobile-input.required-metadata-missing", "weight", {}],
+])("reports %s", async (diagnostic, type, data) => {
+  const { omissions } = await convertDataPoint(
+    { name: nameOf(type), ...data },
+    await context(),
+  );
+  expect(omissions).toMatchObject([{ diagnostic }]);
 });
 
 test("ignores members it does not know", async () => {
