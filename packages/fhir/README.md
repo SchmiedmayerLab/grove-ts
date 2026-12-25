@@ -227,7 +227,7 @@ A hand-written `src/modules/<name>.custom.ts` adds functions to a module; it may
 
 `scripts/generate-questionnaire-translation.mjs` writes the catalog of translatable texts and the shared cases from the Grove FHIR files that `grove-fhir.json` pins by commit and SHA-256 digests.
 
-`scripts/generate-provider-contract.mjs` writes the exchange protocol constants and the measurements and source rows of the providers from the pinned release.
+`scripts/generate-provider-contract.mjs` writes the exchange protocol constants and the measurements and source rows of the providers from catalogs pinned the same way.
 
 ```sh
 pnpm run generate:zod       # rewrite the generated schemas
@@ -238,7 +238,7 @@ pnpm run generate:authoring # rewrite the authoring data from the pinned release
 pnpm run check:authoring    # fail if it differs from a fresh generation
 pnpm run generate:translation # rewrite the translatable texts and shared cases
 pnpm run check:translation    # fail if they differ from a fresh generation
-pnpm run generate:providers # rewrite the provider contract from the pinned release
+pnpm run generate:providers # rewrite the provider contract from the pinned catalogs
 pnpm run check:providers    # fail if it differs from a fresh generation
 ```
 

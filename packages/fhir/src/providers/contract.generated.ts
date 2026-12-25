@@ -10,7 +10,7 @@
 
 import type { Measurement, ProviderSources } from "./contract.js";
 
-/** The measurements the connected providers report, from the Grove FHIR 0.10.0 release. */
+/** The measurements the connected providers report, from the Grove FHIR catalogs. */
 export const measurements: Readonly<Record<string, Measurement>> = {
   "active-energy": {
     profile:
@@ -876,7 +876,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
   },
 };
 
-/** The source rows of each provider, from the Grove FHIR 0.10.0 release. */
+/** The source rows of each provider, from the Grove FHIR catalogs. */
 export const sources: ProviderSources = {
   "google-health-api": {
     profile:

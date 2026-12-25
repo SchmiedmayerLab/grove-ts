@@ -7,7 +7,7 @@
 //
 
 /**
- * Projects the pinned Grove FHIR release into the constants of the exchange protocol and the
+ * Projects the pinned Grove FHIR catalogs into the constants of the exchange protocol and the
  * measurements and source rows of the connected providers.
  *
  *   node scripts/generate-provider-contract.mjs           rewrite the contract
@@ -19,14 +19,13 @@ import { dirname, join, resolve } from "node:path";
 import process, { argv, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 import { formatSource } from "./format-source.mjs";
-import { contract, pin, verifyRelease } from "./grove-fhir-release.mjs";
+import { pin, unreleased } from "./grove-fhir-release.mjs";
 
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-await verifyRelease();
-const { value: adapter } = await contract("catalog/providers-adapter.json");
-const { value: catalog } = await contract("catalog/measurement-catalog.json");
-const { value: exchange } = await contract("catalog/exchange-protocol.json");
+const adapter = await unreleased("catalog/providers-adapter.json");
+const catalog = await unreleased("catalog/measurement-catalog.json");
+const exchange = await unreleased("catalog/exchange-protocol.json");
 for (const { schemaVersion, version } of [adapter, catalog, exchange]) {
   if (schemaVersion !== 0) {
     throw new Error(
@@ -329,15 +328,15 @@ const HEADER = `//
 
 `;
 const outputs = {
-  "src/exchange/protocol.generated.ts": `${HEADER}/** The constants of the exchange protocol of the Grove FHIR ${pin.version} release. */
+  "src/exchange/protocol.generated.ts": `${HEADER}/** The constants of the Grove FHIR exchange protocol. */
 export const protocol = ${JSON.stringify(protocol)} as const;
 `,
   "src/providers/contract.generated.ts": `${HEADER}import type { Measurement, ProviderSources } from "./contract.js";
 
-/** The measurements the connected providers report, from the Grove FHIR ${pin.version} release. */
+/** The measurements the connected providers report, from the Grove FHIR catalogs. */
 export const measurements: Readonly<Record<string, Measurement>> = ${JSON.stringify(measurements)};
 
-/** The source rows of each provider, from the Grove FHIR ${pin.version} release. */
+/** The source rows of each provider, from the Grove FHIR catalogs. */
 export const sources: ProviderSources = ${JSON.stringify(sources)};
 `,
 };
@@ -349,7 +348,7 @@ for (const [name, text] of Object.entries(outputs)) {
     await writeFile(path, source);
     stdout.write(`Wrote ${name}\n`);
   } else if ((await readFile(path, "utf8").catch(() => "")) === source) {
-    stdout.write(`${name} of Grove FHIR ${pin.version} current\n`);
+    stdout.write(`${name} current\n`);
   } else {
     stdout.write(`${name} is stale; run pnpm run generate:providers\n`);
     process.exitCode = 1;

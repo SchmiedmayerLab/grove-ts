@@ -311,7 +311,7 @@ export const convertSource = async (
 /**
  * Converts a workout with the provider's type of its activity.
  *
- * A type the guide's release does not list keeps its text beside the shared activity `other`. The
+ * A type the guide does not list keeps its text beside the shared activity `other`. The
  * activity is never read from a text.
  */
 export const convertActivityType = async (
