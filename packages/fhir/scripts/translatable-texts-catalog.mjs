@@ -62,6 +62,11 @@ export const requireKnownCatalog = (catalog, version) => {
   requireValue(catalog.schemaVersion, 0, "schemaVersion");
   requireValue(catalog.fhirVersion, "4.0.1", "fhirVersion");
   requireValue(catalog.version, version, "version");
+  requireValue(
+    catalog.translationExtension,
+    "http://hl7.org/fhir/StructureDefinition/translation",
+    "translationExtension",
+  );
   for (const skipped of catalog.skippedItems) {
     requireMembers(skipped, ["extension", "valueBoolean"], "A skipped item");
   }
@@ -71,6 +76,11 @@ export const requireKnownCatalog = (catalog, version) => {
     if (unknown !== undefined) {
       throw new Error(
         `The text ${text.id} has the unknown step ${JSON.stringify(unknown)}.`,
+      );
+    }
+    if (typeof text.path.at(-1) !== "string") {
+      throw new Error(
+        `The path of ${text.id} does not end in a string member.`,
       );
     }
   }

@@ -50,10 +50,11 @@ const objects = (value: unknown): JsonObject[] =>
 const namesValueSet = (resource: JsonObject, reference: string): boolean => {
   if (resource.resourceType !== "ValueSet") return false;
   if (reference.startsWith("#")) return resource.id === reference.slice(1);
-  const [url, version] = reference.split("|");
+  const separator = reference.indexOf("|");
+  const url = separator === -1 ? reference : reference.slice(0, separator);
+  const version = separator === -1 ? "" : reference.slice(separator + 1);
   return (
-    resource.url === url &&
-    (version === undefined || resource.version === version)
+    resource.url === url && (version === "" || resource.version === version)
   );
 };
 
@@ -209,7 +210,10 @@ export const textTranslations = (
     });
 };
 
-/** The translation of a string member into `language`, compared without regard to case. */
+/**
+ * The first translation of a string member into `language`, compared without regard to case.
+ * A blank translation is returned as it is; `isTranslated` counts it as missing.
+ */
 export const textTranslation = (
   holder: JsonObject,
   member: string,
@@ -219,13 +223,20 @@ export const textTranslation = (
     sameLanguage(translation.language, language),
   )?.content;
 
-/** Whether a listed text has a translation with content into `language`. */
+/**
+ * Whether a listed text has a translation with content into `language`. A text is not
+ * a translation of itself, so this is usually `false` for the base `Questionnaire.language`.
+ */
 export const isTranslated = (
   text: TranslatableText,
   language: string,
 ): boolean => !isBlank(textTranslation(text.holder, text.member, language));
 
-/** The FHIRPaths of the listed texts without a translation with content into `language`. */
+/**
+ * The FHIRPaths of the listed texts without a translation with content into `language`. Every
+ * text is listed for the base `Questionnaire.language`, because a text is not a translation of
+ * itself; leave that language out when looking for missing translations.
+ */
 export const untranslatedTexts = (
   questionnaire: unknown,
   language: string,

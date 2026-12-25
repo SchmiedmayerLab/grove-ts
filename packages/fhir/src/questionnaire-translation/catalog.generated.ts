@@ -20,7 +20,8 @@ export type TranslatableTextStep =
 
 /** Where a Questionnaire holds the texts a participant sees. */
 export interface TranslatableTextsCatalog {
-  readonly version: string;
+  /** The Grove FHIR commit the catalog comes from. */
+  readonly revision: string;
   readonly translationExtension: string;
   readonly skippedItems: ReadonlyArray<{
     readonly extension: string;
@@ -34,7 +35,7 @@ export interface TranslatableTextsCatalog {
 
 /** The Grove FHIR catalog of the Questionnaire texts a participant sees. */
 export const questionnaireTranslatableTexts: TranslatableTextsCatalog = {
-  version: "0.10.0",
+  revision: "9ec7bb431303ee8de54e112c6f237164f9a6a96c",
   translationExtension: "http://hl7.org/fhir/StructureDefinition/translation",
   skippedItems: [
     {

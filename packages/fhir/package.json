@@ -1,7 +1,7 @@
 {
   "name": "@schmiedmayerlab/grove-fhir",
   "version": "0.0.0",
-  "description": "FHIR R4 schemas and Questionnaire authoring data generated from the HL7 and Grove FHIR packages",
+  "description": "FHIR R4 schemas, Questionnaire authoring data and translation rules generated from the HL7 and Grove FHIR packages",
   "keywords": [
     "fhir",
     "grove"
