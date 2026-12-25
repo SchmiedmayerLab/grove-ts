@@ -14,6 +14,7 @@
  *   node scripts/generate-provider-contract.mjs --check   fail if it is stale
  */
 
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import process, { argv, stdout } from "node:process";
@@ -98,39 +99,6 @@ const measurement = (row) => ({
 });
 
 /**
- * The conversions the modules scale by hand. A changed text means a changed conversion, so the
- * generation fails until the module follows it.
- */
-const SCALED = {
-  "distance.millimeters": "millimetres divided by 1000 to UCUM m",
-  "height.heightMillimeters": "millimetres divided by 10 to UCUM cm",
-  "sleep.summary.minutesAsleep":
-    "minutes divided by 60 to UCUM h, rounded half to even to four decimal places",
-  total_sleep_duration:
-    "seconds divided by 3600 to UCUM h, rounded half to even to four decimal places",
-  "weight.weightGrams":
-    "grams divided by 1000 to UCUM kg by the shortest round-trip decimal, shifted and rounded once",
-  "getmeas:4": "provider SI value to UCUM cm",
-};
-const UNSCALED = new Set([
-  undefined,
-  "identity UCUM Cel",
-  "identity UCUM kcal",
-  "identity UCUM m",
-  "integer count to UCUM {steps}",
-  "provider integer years to UCUM a",
-  "provider SI value to UCUM a",
-  "provider SI value to UCUM kg",
-  "provider SI value to UCUM m/s",
-  "provider SI value to UCUM mm[Hg]",
-  "provider SI value to UCUM ms",
-  "provider value to UCUM %",
-  "provider value to UCUM /min",
-  "provider value to UCUM Cel",
-  "unitless provider value to the dimensionless UCUM {score} annotation",
-]);
-
-/**
  * The shared activity of each type a provider documents, or `null` for a type without an output.
  * A provider that documents no types has none, and its text stands for the type.
  */
@@ -171,11 +139,7 @@ const used = new Set();
 
 /** An element with its measurement, or with the reason it has no output. */
 const element = (token, { path, status, ...facts }) => {
-  const { measurementIds = [], aggregationMethod = {}, unitConversion } = facts;
-  const expected = SCALED[token] ?? SCALED[path];
-  if (expected ? unitConversion !== expected : !UNSCALED.has(unitConversion)) {
-    throw new Error(`${token} ${path} converts by "${unitConversion}".`);
-  }
+  const { measurementIds = [], aggregationMethod = {} } = facts;
   if (status === "intentionally-unsupported") {
     const diagnostic = "mobile-input.intentionally-unsupported-source-type";
     return { path, omission: "not-admitted", diagnostic };
@@ -238,60 +202,6 @@ const sources = Object.fromEntries(
     },
   ]),
 );
-// The modules pair readings, omit rows and recognize manual entries by hand, so other rules fail
-// the generation.
-const RULES = [
-  "withings attrib [1] getmeas,getworkouts mobile-input.unsupported-source-value",
-  "withings category [2] getmeas mobile-input.unsupported-source-value",
-  "withings getmeas:9+10 getmeas:9,getmeas:10 blood-pressure",
-  "withings getmeas:9 diastolic getmeas:9+10",
-  "withings getmeas:10 systolic getmeas:9+10",
-  'google-health-api dataSource.recordingMethod ["MANUAL"] all manual-entry',
-  'oura source ["manual"] workout manual-entry',
-  "withings attrib [2,4] getmeas,getworkouts manual-entry",
-];
-const rules = adapter.providers.flatMap(
-  ({
-    id,
-    rowExclusions = [],
-    captureModes = [],
-    groupedMappings,
-    sourceTypes,
-  }) => [
-    ...sourceTypes.flatMap(({ token, elements }) =>
-      elements
-        .filter(({ component }) => component !== undefined)
-        .map(({ component, groupedMapping }) =>
-          [id, token, component, groupedMapping].join(" "),
-        ),
-    ),
-    ...(groupedMappings ?? []).map(({ token, members, measurementIds }) =>
-      [id, token, members, measurementIds].join(" "),
-    ),
-    ...rowExclusions.map(({ sourceField, values, services, diagnostic }) =>
-      [
-        id,
-        sourceField,
-        JSON.stringify(values.toSorted()),
-        services.toSorted(),
-        diagnostic,
-      ].join(" "),
-    ),
-    ...captureModes.map(
-      ({ sourceField, values, appliesTo = ["all"], recordingMethod }) =>
-        [
-          id,
-          sourceField,
-          JSON.stringify(values.toSorted()),
-          appliesTo.toSorted(),
-          recordingMethod.code,
-        ].join(" "),
-    ),
-  ],
-);
-if (rules.toSorted().join("\n") !== RULES.toSorted().join("\n")) {
-  throw new Error(`The guide states other rules:\n${rules.join("\n")}`);
-}
 const [manualEntry, ...others] = new Set(
   adapter.providers.flatMap(({ captureModes }) =>
     captureModes.map(({ recordingMethod }) =>
@@ -302,13 +212,26 @@ const [manualEntry, ...others] = new Set(
 if (others.length > 0) {
   throw new Error("The guide states manual entries with several codings.");
 }
-// The modules divide the seconds of these durations by hand, so another unit fails the generation.
-for (const id of used) {
-  const unit = { "sleep-duration": "h" }[id] ?? "min";
-  const { code } = rows.get(id).quantity ?? {};
-  if (/sleep(?:-awake)?-duration$/u.test(id) && code !== unit) {
-    throw new Error(`${id} has the unit ${code}, not ${unit}.`);
-  }
+// The modules read, scale, pair and omit the providers' elements by hand. After a change of the guide,
+// compare them with its provider rows and the measurements these name, then update this digest. The
+// activity tables are left out, because the contract carries them.
+const REVIEWED =
+  "9c07a985f9ad9805dbc005260670f1b30a55b49ef7e6353de22cc0c2f7a3ae14";
+const reviewed = [
+  adapter.providers,
+  [...used].toSorted().map((id) => rows.get(id)),
+];
+const digest = createHash("sha256")
+  .update(
+    JSON.stringify(reviewed, (key, value) =>
+      /^activity(?:Types|Mapping|Exclusions)$/u.test(key) ? undefined : value,
+    ),
+  )
+  .digest("hex");
+if (digest !== REVIEWED) {
+  throw new Error(
+    `The guide states other provider rows or measurements, with the digest ${digest}. Review the modules against them.`,
+  );
 }
 const measurements = Object.fromEntries(
   [...used].toSorted().map((id) => [id, measurement(rows.get(id))]),

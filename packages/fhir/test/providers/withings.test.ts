@@ -183,6 +183,16 @@ describe("convertMeasureGroup", () => {
   });
 
   test.each([
+    ["mobile-input.value-outside-domain", [9, -1, 0], [10, 120, 0]],
+    ["mobile-input.unclassified", [9, 80, 0], [10, 1, -400]],
+  ])("reports %s for a pressure pair", async (diagnostic, ...measures) => {
+    const [result] = await convertMeasures(...measures);
+    expect(result?.omissions).toEqual([
+      { element: "measure-group", reason: "invalid-value", diagnostic },
+    ]);
+  });
+
+  test.each([
     [{ category: 2 }, "category"],
     [{ category: 3 }, "category"],
     [{ attrib: 1 }, "attrib"],
@@ -198,7 +208,9 @@ describe("convertMeasureGroup", () => {
       );
       expect(result?.record === undefined).toBe(element !== undefined);
       expect(result?.omissions).toMatchObject(
-        element === undefined ? [] : [{ element, reason: "unsupported-value" }],
+        element === undefined
+          ? []
+          : [{ element, diagnostic: "mobile-input.unsupported-source-value" }],
       );
     },
   );

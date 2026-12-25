@@ -31,7 +31,7 @@ import type {
   QuantityContract,
   SourceElement,
 } from "./contract.js";
-import { decimal, jsonNumber, type Decimal } from "./decimal.js";
+import { compare, decimal, jsonNumber, type Decimal } from "./decimal.js";
 
 /** What every conversion needs besides the provider's payload. */
 export interface ConversionContext {
@@ -260,15 +260,27 @@ const observation = (
   };
 };
 
-/** The guide has no code of its own for a number that JSON cannot state. */
+/** Whether the measurement admits the exact value, whether or not a JSON number can state it. */
+const admits = (
+  { minimum, maximum }: QuantityContract,
+  value: Decimal | undefined,
+): boolean =>
+  value !== undefined &&
+  (minimum === undefined || compare(value, minimum) >= 0) &&
+  (maximum === undefined || compare(value, maximum) <= 0);
+
+/** The code for a refused number. The guide has none of its own for one that JSON cannot state. */
 const invalidity = (
   value: Exclude<Value, Result>,
-): OmissionDiagnostic | undefined => {
-  if (value === undefined) return undefined;
-  const numbers = "coefficient" in value ? [value] : Object.values(value);
-  return numbers.some((number) => number && jsonNumber(number) === undefined)
+  { components = [], quantity: contract }: Measurement,
+): OmissionDiagnostic => {
+  const admitted =
+    value === undefined || "coefficient" in value
+      ? contract !== undefined && admits(contract, value)
+      : components.every(({ id, quantity: part }) => admits(part, value[id]));
+  return admitted
     ? "mobile-input.unclassified"
-    : undefined;
+    : "mobile-input.value-outside-domain";
 };
 
 /** The result of a source the conversion refuses as a whole. */
@@ -326,7 +338,7 @@ export const convertSource = async (
       omissions.push(
         coded
           ? omission(path, "unsupported-value")
-          : omission(path, "invalid-value", invalidity(value)),
+          : omission(path, "invalid-value", invalidity(value, contract)),
       );
     }
   }

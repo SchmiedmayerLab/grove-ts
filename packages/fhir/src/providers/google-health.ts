@@ -230,11 +230,12 @@ export const convertDataPoint = async (
   context: GoogleHealthContext,
 ): Promise<ConversionResult> => {
   const { name, dataSource, ...members } = parsePayload(dataPoint, point);
-  const [member, ...others] = Object.keys(members).filter((key) =>
-    tokens.has(tokenOf(key)),
+  const stated = Object.keys(members).filter(
+    (key) => (members[key] ?? null) !== null,
   );
+  const [member, ...others] = stated.filter((key) => tokens.has(tokenOf(key)));
   // Without a member the guide knows, `name` states the type, or else the member itself.
-  const [unknown] = Object.keys(members);
+  const [unknown] = stated;
   const type = NAME.exec(name ?? "")?.[1] ?? (unknown && tokenOf(unknown));
   const token = member ? tokenOf(member) : type;
   if (token === undefined || others.length > 0) {

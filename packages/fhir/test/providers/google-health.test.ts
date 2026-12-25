@@ -334,11 +334,28 @@ test.each([
   ],
   [
     "mobile-input.value-outside-domain",
+    "distance",
+    { distance: { millimeters: "-90071992547409931", interval } },
+  ],
+  [
+    "mobile-input.value-outside-domain",
     "body-fat",
     { bodyFat: { percentage: 101, sampleTime } },
   ],
+  [
+    "mobile-input.unsupported-source-value",
+    "blood-glucose",
+    {
+      bloodGlucose: {
+        bloodGlucoseMilligramsPerDeciliter: 104,
+        specimen: "TEARS",
+        sampleTime,
+      },
+    },
+  ],
   ["mobile-input.not-yet-convertible", "heart-rate", { heartRate: {} }],
   ["mobile-input.required-metadata-missing", "weight", {}],
+  ["mobile-input.required-metadata-missing", "weight", { weight: null }],
 ])("reports %s", async (diagnostic, type, data) => {
   const { omissions } = await convertDataPoint(
     { name: nameOf(type), ...data },
@@ -348,7 +365,12 @@ test.each([
 });
 
 test("ignores members it does not know", async () => {
-  const point = { ...weight, updateTime: "2026-08-20T15:26:00Z", labels: {} };
+  const point = {
+    ...weight,
+    updateTime: "2026-08-20T15:26:00Z",
+    labels: {},
+    steps: null,
+  };
   const [known, extended] = [
     await convertDataPoint(weight, await context()),
     await convertDataPoint(point, await context()),
