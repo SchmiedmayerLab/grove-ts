@@ -42,18 +42,42 @@ export interface ConversionContext {
 export type OmissionReason =
   /** The guide admits the element, but this package does not convert it yet. */
   | "not-yet-implemented"
-  /** The guide admits no output for the element. */
+  /** The guide admits no output for the element, whatever its value. */
   | "not-admitted"
+  /** The guide gives no output to the code the source states, such as a goal. */
+  | "unsupported-value"
   /** The source record lacks evidence the conversion requires. */
   | "missing-required-evidence"
   /** The measurement does not admit the value, or a JSON number cannot state it. */
   | "invalid-value";
 
+/** The guide's diagnostic for each reason. */
+const DIAGNOSTICS = {
+  "not-yet-implemented": "mobile-input.not-yet-convertible",
+  "not-admitted": "mobile-input.unsupported-source-type",
+  "unsupported-value": "mobile-input.unsupported-source-value",
+  "missing-required-evidence": "mobile-input.required-metadata-missing",
+  "invalid-value": "mobile-input.value-outside-domain",
+} as const satisfies Record<OmissionReason, string>;
+
+/** The guide's code for an omission, which a producer reports. */
+export type OmissionDiagnostic =
+  | (typeof DIAGNOSTICS)[OmissionReason]
+  | "mobile-input.intentionally-unsupported-source-type"
+  | "mobile-input.required-component-missing";
+
 /** A source element without an output, and why. */
 export interface Omission {
   readonly element: string;
   readonly reason: OmissionReason;
+  readonly diagnostic: OmissionDiagnostic;
 }
+
+export const omission = (
+  element: string,
+  reason: OmissionReason,
+  diagnostic: OmissionDiagnostic = DIAGNOSTICS[reason],
+): Omission => ({ element, reason, diagnostic });
 
 /** The outcome of one source record: a record, the elements it omits, or both. */
 export interface ConversionResult {
@@ -241,10 +265,11 @@ export const omitted = (
   { id, token }: Source,
   element: string,
   reason: OmissionReason,
+  diagnostic?: OmissionDiagnostic,
 ): ConversionResult => ({
   id,
   sourceToken: token,
-  omissions: [{ element, reason }],
+  omissions: [omission(element, reason, diagnostic)],
 });
 
 /**
@@ -266,11 +291,12 @@ export const convertSource = async (
   const omissions = [...others];
   let complete = true;
   for (const element of elements) {
-    const { path, measurement, omission = "not-admitted" } = element;
+    const { path, measurement } = element;
     if (!values.has(path)) continue;
     const contract = measurement && measurements[measurement];
     if (!contract) {
-      omissions.push({ element: path, reason: omission });
+      const { omission: reason = "not-admitted", diagnostic } = element;
+      omissions.push(omission(path, reason, diagnostic));
       continue;
     }
     const output = observation(
@@ -284,14 +310,20 @@ export const convertSource = async (
     if (output) outputs.push(output);
     else {
       complete = false;
-      omissions.push({ element: path, reason: "invalid-value" });
+      const value = values.get(path);
+      const coded = value !== undefined && "code" in value;
+      omissions.push(
+        omission(path, coded ? "unsupported-value" : "invalid-value"),
+      );
     }
   }
   if (outputs.length === 0 && omissions.length === 0) {
-    omissions.push({
-      element: elements.length === 1 ? (elements[0]?.path ?? token) : token,
-      reason: "missing-required-evidence",
-    });
+    omissions.push(
+      omission(
+        elements.length === 1 ? (elements[0]?.path ?? token) : token,
+        "missing-required-evidence",
+      ),
+    );
   }
   if (outputs.length === 0 || !complete) {
     return { id, sourceToken: token, omissions };
@@ -325,7 +357,7 @@ export const convertActivityType = async (
   const { path, system, types } = element.activity;
   if (!type?.trim()) return omitted(source, path, "missing-required-evidence");
   const code = Object.hasOwn(types, type) ? types[type] : undefined;
-  if (code === null) return omitted(source, path, "not-admitted");
+  if (code === null) return omitted(source, path, "unsupported-value");
   const value: Result =
     code === undefined
       ? { code: "other", text: requireText("invalid-payload", path, type) }

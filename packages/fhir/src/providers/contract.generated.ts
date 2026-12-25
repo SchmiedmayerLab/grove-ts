@@ -1738,10 +1738,18 @@ export const sources: ProviderSources = {
         },
       ],
       "getmeas:174": [
-        { path: "measure.value*10^unit", omission: "not-admitted" },
+        {
+          path: "measure.value*10^unit",
+          omission: "not-admitted",
+          diagnostic: "mobile-input.intentionally-unsupported-source-type",
+        },
       ],
       "getmeas:175": [
-        { path: "measure.value*10^unit", omission: "not-admitted" },
+        {
+          path: "measure.value*10^unit",
+          omission: "not-admitted",
+          diagnostic: "mobile-input.intentionally-unsupported-source-type",
+        },
       ],
       "getmeas:196": [
         { path: "measure.value*10^unit", omission: "not-admitted" },

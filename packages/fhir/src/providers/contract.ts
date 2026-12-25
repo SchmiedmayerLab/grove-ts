@@ -51,6 +51,8 @@ export interface SourceElement {
   readonly path: string;
   readonly measurement?: string;
   readonly omission?: "not-admitted" | "not-yet-implemented";
+  /** The guide's code for the omission, where it is not that of the reason. */
+  readonly diagnostic?: "mobile-input.intentionally-unsupported-source-type";
   /** The aggregation method the source uses, where the measurement leaves a choice. */
   readonly method?: R4.Coding;
   /** The output role, where it is not the measurement's identifier. */

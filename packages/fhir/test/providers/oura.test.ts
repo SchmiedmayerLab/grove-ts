@@ -98,7 +98,7 @@ describe("convertSleep", () => {
         method: { coding: [{ code: "session-mean" }] },
       },
     ]);
-    expect(result.omissions).toEqual([
+    expect(result.omissions).toMatchObject([
       { element: "average_hrv", reason: "not-admitted" },
     ]);
   });
@@ -109,7 +109,7 @@ describe("convertSleep", () => {
       await context(),
     );
     expect(result.record).toBeUndefined();
-    expect(result.omissions).toEqual([
+    expect(result.omissions).toMatchObject([
       { element: "total_sleep_duration", reason: "invalid-value" },
     ]);
   });
@@ -122,8 +122,8 @@ describe("convertSleep", () => {
   ])("treats the type %s as converted: %s", async (type, converted) => {
     const result = await convertSleep({ ...sleep, type }, await context());
     expect(result.record !== undefined).toBe(converted);
-    expect(result.omissions).toEqual(
-      converted ? [] : [{ element: "type", reason: "not-admitted" }],
+    expect(result.omissions).toMatchObject(
+      converted ? [] : [{ element: "type", reason: "unsupported-value" }],
     );
   });
 
@@ -194,7 +194,13 @@ test("reports a document without its value", async () => {
     ["spo2_percentage.average", "vascular_age", "daily_activity"].map(
       (element) => [
         undefined,
-        [{ element, reason: "missing-required-evidence" }],
+        [
+          {
+            element,
+            reason: "missing-required-evidence",
+            diagnostic: "mobile-input.required-metadata-missing",
+          },
+        ],
       ],
     ),
   );
@@ -261,7 +267,7 @@ describe("convertWorkout", () => {
         await context(),
       );
       expect(result.record).toBeUndefined();
-      expect(result.omissions).toEqual([
+      expect(result.omissions).toMatchObject([
         { element: "activity", reason: "missing-required-evidence" },
       ]);
     },

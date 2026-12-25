@@ -21,6 +21,7 @@ import {
   type ConversionContext,
   type ConversionResult,
   type Effective,
+  type OmissionDiagnostic,
   type OmissionReason,
   type Source,
   type Value,
@@ -31,6 +32,7 @@ import { instantIn, periodIn, Zone } from "./zone.js";
 export type {
   ConversionResult,
   Omission,
+  OmissionDiagnostic,
   OmissionReason,
 } from "./conversion.js";
 
@@ -130,17 +132,18 @@ export const convertMeasureGroup = async (
     token: string,
     path: string,
     value: Value,
-    reason: OmissionReason | undefined,
+    reason?: OmissionReason,
+    diagnostic?: OmissionDiagnostic,
   ): Promise<ConversionResult> => {
     const record = {
       ...source(token, grpid, context),
       manual: MANUAL.has(attrib),
     };
-    if (category !== 1) return omitted(record, "category", "not-admitted");
-    if (attrib === 1) return omitted(record, "attrib", "not-admitted");
+    if (category !== 1) return omitted(record, "category", "unsupported-value");
+    if (attrib === 1) return omitted(record, "attrib", "unsupported-value");
     return reason === undefined
       ? convertSource(record, context, effective, new Map([[path, value]]))
-      : omitted(record, path, reason);
+      : omitted(record, path, reason, diagnostic);
   };
   if (values.size === 0) {
     const reason = "missing-required-evidence";
@@ -156,6 +159,7 @@ export const convertMeasureGroup = async (
         "measure-group",
         { diastolic: scaled(values.get(9)), systolic: scaled(values.get(10)) },
         pair ? undefined : "missing-required-evidence",
+        "mobile-input.required-component-missing",
       ),
     );
   }
@@ -174,6 +178,7 @@ export const convertMeasureGroup = async (
         WITHOUT_EVIDENCE.has(type) || (!element.omission && repeated.has(type))
           ? "missing-required-evidence"
           : element.omission,
+        element.diagnostic,
       ),
     );
   }
@@ -288,6 +293,6 @@ export const convertWorkout = async (
     manual: MANUAL.has(attrib),
   };
   return attrib === 1
-    ? omitted(record, "attrib", "not-admitted")
+    ? omitted(record, "attrib", "unsupported-value")
     : convertActivityType(record, context, effective, category?.toString());
 };

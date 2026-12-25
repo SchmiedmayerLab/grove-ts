@@ -236,10 +236,11 @@ describe("sleep", () => {
       [0, "min"],
       [31, "min"],
     ]);
-    expect(result.omissions).toEqual([
+    expect(result.omissions).toMatchObject([
       {
         element: "sleep.summary.stagesSummary[type=RESTLESS].minutes",
-        reason: "not-admitted",
+        reason: "unsupported-value",
+        diagnostic: "mobile-input.unsupported-source-value",
       },
     ]);
   });
@@ -261,7 +262,7 @@ describe("sleep", () => {
 test.each([
   [
     "bloodGlucose.specimen",
-    "not-admitted",
+    "unsupported-value",
     "blood-glucose",
     {
       bloodGlucose: {
@@ -272,8 +273,20 @@ test.each([
     },
   ],
   [
+    "bloodGlucose.specimen",
+    "unsupported-value",
+    "blood-glucose",
+    {
+      bloodGlucose: {
+        bloodGlucoseMilligramsPerDeciliter: 104,
+        specimen: "",
+        sampleTime,
+      },
+    },
+  ],
+  [
     "exercise.exerciseType",
-    "not-admitted",
+    "unsupported-value",
     "exercise",
     { exercise: { interval, exerciseType: "EXERCISE_TYPE_UNSPECIFIED" } },
   ],
@@ -309,7 +322,7 @@ test.each([
     await context(),
   );
   expect(result.record).toBeUndefined();
-  expect(result.omissions).toEqual([{ element, reason }]);
+  expect(result.omissions).toMatchObject([{ element, reason }]);
 });
 
 test("ignores members it does not know", async () => {
@@ -334,7 +347,13 @@ test.each<[string, object]>([
   expect(result).toEqual({
     id: "point-1",
     sourceToken: type,
-    omissions: [{ element: type, reason: "not-admitted" }],
+    omissions: [
+      {
+        element: type,
+        reason: "not-admitted",
+        diagnostic: "mobile-input.unsupported-source-type",
+      },
+    ],
   });
 });
 

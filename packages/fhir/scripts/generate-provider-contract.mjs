@@ -176,7 +176,11 @@ const element = (token, { path, status, ...facts }) => {
   if (expected ? unitConversion !== expected : !UNSCALED.has(unitConversion)) {
     throw new Error(`${token} ${path} converts by "${unitConversion}".`);
   }
-  if (["deferred", "intentionally-unsupported", "unmodeled"].includes(status)) {
+  if (status === "intentionally-unsupported") {
+    const diagnostic = "mobile-input.intentionally-unsupported-source-type";
+    return { path, omission: "not-admitted", diagnostic };
+  }
+  if (["deferred", "unmodeled"].includes(status)) {
     return { path, omission: "not-admitted" };
   }
   if (status === "mapped-standard") {
@@ -236,18 +240,22 @@ const sources = Object.fromEntries(
 );
 // The modules omit rows and recognize manual entries by hand, so other rules fail the generation.
 const RULES = [
-  "withings attrib 1 getmeas,getworkouts omitted",
-  "withings category 2 getmeas omitted",
+  "withings attrib 1 getmeas,getworkouts mobile-input.unsupported-source-value",
+  "withings category 2 getmeas mobile-input.unsupported-source-value",
   "google-health-api dataSource.recordingMethod MANUAL all manual-entry",
   "oura source manual workout manual-entry",
   "withings attrib 2,4 getmeas,getworkouts manual-entry",
 ];
 const rules = adapter.providers.flatMap(
   ({ id, rowExclusions = [], captureModes = [] }) => [
-    ...rowExclusions.map(({ sourceField, values, services }) =>
-      [id, sourceField, values.toSorted(), services.toSorted(), "omitted"].join(
-        " ",
-      ),
+    ...rowExclusions.map(({ sourceField, values, services, diagnostic }) =>
+      [
+        id,
+        sourceField,
+        values.toSorted(),
+        services.toSorted(),
+        diagnostic,
+      ].join(" "),
     ),
     ...captureModes.map(
       ({ sourceField, values, appliesTo = ["all"], recordingMethod }) =>

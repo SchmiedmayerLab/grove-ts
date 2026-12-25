@@ -26,6 +26,7 @@ import { periodIn, Zone } from "./zone.js";
 export type {
   ConversionResult,
   Omission,
+  OmissionDiagnostic,
   OmissionReason,
 } from "./conversion.js";
 
@@ -156,7 +157,7 @@ export const convertSleep: Convert<OuraContext> = async (document, context) => {
   const values = parsePayload(sleep, document);
   const record = source("sleep", values.id, context);
   if (values.type === "deleted" || values.type === "rest") {
-    return omitted(record, "type", "not-admitted");
+    return omitted(record, "type", "unsupported-value");
   }
   const start = timestamp(values.bedtime_start, "bedtime_start");
   const end = timestamp(values.bedtime_end, "bedtime_end");
