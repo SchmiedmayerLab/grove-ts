@@ -66,3 +66,6 @@ eslint_report.json
 
 # OS
 Thumbs.db
+
+# FHIR core packages downloaded by the schema generator
+packages/fhir/.fhir-cache/

@@ -1,7 +1,7 @@
 {
   "name": "@schmiedmayerlab/grove-fhir",
   "version": "0.0.0",
-  "description": "FHIR schemas for Grove applications",
+  "description": "FHIR R4 schemas generated from the HL7 StructureDefinitions",
   "keywords": [
     "fhir",
     "grove"
@@ -47,12 +47,13 @@
     "test": "vitest run --coverage",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit && tsc -p test/tsconfig.json",
-    "prepublishOnly": "pnpm run clean && pnpm run build"
+    "typecheck": "pnpm run check:zod && tsc --noEmit && tsc -p test/tsconfig.json",
+    "prepublishOnly": "pnpm run clean && pnpm run build",
+    "generate:zod": "node scripts/generate-zod-schemas.mjs --release r4",
+    "check:zod": "node scripts/generate-zod-schemas.mjs --release r4 --check"
   },
   "dependencies": {
-    "@types/fhir": "^0.0.44",
-    "zod": "^4.6.7"
+    "@types/fhir": "^0.0.44"
   },
   "devDependencies": {
     "@schmiedmayerlab/grove-configurations": "workspace:*",
@@ -64,7 +65,11 @@
     "oxlint-tsgolint": "^7.0.2009",
     "rimraf": "^6.1.5",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "zod": "^4.6.7"
   },
   "engines": {
     "node": ">=24.15"

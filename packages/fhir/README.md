@@ -13,215 +13,81 @@ SPDX-License-Identifier: MIT
 [![Build and Test](https://github.com/SchmiedmayerLab/grove-ts/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/SchmiedmayerLab/grove-ts/actions/workflows/build-and-test.yml)
 [![codecov](https://codecov.io/gh/SchmiedmayerLab/grove-ts/graph/badge.svg)](https://codecov.io/gh/SchmiedmayerLab/grove-ts)
 
-Type-safe FHIR R4B resource schemas and utilities for TypeScript applications. This package provides comprehensive [Zod](https://zod.dev) schemas for FHIR (Fast Healthcare Interoperability Resources) data validation, making it easy to work with healthcare data in TypeScript applications, including those built on Firebase Functions and Firestore.
-
-This package is part of the [Grove](https://github.com/SchmiedmayerLab/grove-ts) project, bringing standardized healthcare data exchange to TypeScript applications.
-
-## Why Use This Package?
-
-Working with FHIR resources in TypeScript can be challenging due to their complex, nested structures and strict validation requirements. This package solves that by providing:
-
-- **Type Safety**: Leverage TypeScript's type system with automatically generated types from Zod schemas
-- **Runtime Validation**: Validate FHIR resources at runtime to catch data issues early
-- **Framework Agnostic**: Plain TypeScript/Zod schemas that work anywhere, including Firebase Functions and Firestore
-- **Standards Compliance**: Schemas based on FHIR R4B specification
-- **Developer Experience**: Intuitive API with helpful utility methods
+[Zod](https://zod.dev) schemas for every FHIR R4 resource and datatype, generated from the HL7 StructureDefinitions of `hl7.fhir.r4.core` 4.0.1.
+The [Grove FHIR Implementation Guides](https://github.com/SchmiedmayerLab/grove-fhir) build on FHIR R4, and so does this package.
 
 ## Installation
 
 ```bash
-npm install @schmiedmayerlab/grove-fhir
+npm install @schmiedmayerlab/grove-fhir zod
 ```
 
-## Features
+`zod` 4 is a peer dependency, so the schemas and the application share one Zod instance.
 
-- **Comprehensive FHIR Resources**: Schemas for 40+ FHIR resources including Patient, Observation, Medication, Appointment, and more
-- **FHIR Elements**: Support for all FHIR data types (CodeableConcept, Quantity, Reference, etc.)
-- **Value Sets**: Pre-defined schemas for FHIR value sets and enumerations
-- **Helper Methods**: Convenient utilities for working with coded concepts and extensions
-- **Full Type Inference**: Get complete TypeScript autocompletion and type checking
+## Validating Resources
 
-### Supported FHIR Resources
-
-Patient, Practitioner, Observation, Medication, MedicationRequest, Appointment, AllergyIntolerance, Condition, Procedure, DiagnosticReport, Immunization, Questionnaire, QuestionnaireResponse, and many more. See the [full list](./src/index.ts).
-
-## Quick Start
-
-### Validating FHIR Resources
+Each FHIR type has a schema named after it, such as `patientSchema`, `observationSchema`, `questionnaireSchema` or `codingSchema`.
+A schema's output type is the matching type from [`@types/fhir`](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/fhir) (`fhir4`), adjusted by `FhirJson` to the JSON form.
 
 ```typescript
-import { FhirPatient } from "@schmiedmayerlab/grove-fhir";
+import { observationSchema } from "@schmiedmayerlab/grove-fhir";
 
-// Parse and validate a patient resource
-const rawData = {
-  resourceType: "Patient",
-  id: "patient-123",
-  name: [
-    {
-      use: "official",
-      family: "Smith",
-      given: ["John", "Michael"],
-    },
-  ],
-  gender: "male",
-  birthDate: "1980-01-15",
-};
-
-// Validate the data and get a typed resource
-const patient = FhirPatient.parse(rawData);
-console.log(patient.value.name?.[0]?.family); // 'Smith'
-```
-
-### Working with Observations
-
-```typescript
-import { FhirObservation } from "@schmiedmayerlab/grove-fhir";
-
-const observationData = {
+const result = observationSchema.safeParse({
   resourceType: "Observation",
   status: "final",
-  code: {
-    coding: [
-      {
-        system: "http://loinc.org",
-        code: "29463-7",
-        display: "Body Weight",
-      },
-    ],
-  },
-  subject: {
-    reference: "Patient/patient-123",
-  },
+  code: { coding: [{ system: "http://loinc.org", code: "29463-7" }] },
   valueQuantity: {
     value: 72.5,
     unit: "kg",
     system: "http://unitsofmeasure.org",
     code: "kg",
   },
-};
-
-const observation = FhirObservation.parse(observationData);
-console.log(observation.value.valueQuantity?.value); // 72.5
-```
-
-### Using Helper Methods
-
-```typescript
-import { FhirCondition } from "@schmiedmayerlab/grove-fhir";
-
-const condition = FhirCondition.parse({
-  resourceType: "Condition",
-  code: {
-    coding: [
-      {
-        system: "http://snomed.info/sct",
-        code: "73211009",
-        display: "Diabetes mellitus",
-      },
-    ],
-  },
-  // ... other fields
 });
 
-// Check if condition contains specific coding
-const hasDiabetes = condition.containsCoding(condition.value.code, [
-  {
-    system: "http://snomed.info/sct",
-    code: "73211009",
-  },
-]);
-
-// Extract codes from CodeableConcept
-const codes = condition.codes(condition.value.code, {
-  system: "http://snomed.info/sct",
-});
-console.log(codes); // ['73211009']
+if (!result.success) {
+  console.log(result.error.issues);
+}
 ```
 
-### Firebase Functions Integration
+Each value set that a required binding names has a schema, its codes and a literal union type, for example `observationStatusSchema`, `observationStatusCodes` and `ObservationStatus`.
+The resource schemas use these value-set schemas for their bound codes.
 
-```typescript
-import { FhirPatient } from "@schmiedmayerlab/grove-fhir";
-import { getFirestore } from "firebase-admin/firestore";
-import { onCall } from "firebase-functions/v2/https";
+`FhirJson<T>` is the JSON form of an `@types/fhir` type: a repeating primitive may hold `null` beside its `_field` metadata, and a primitive may exist through its `_field` element alone.
+It types parsed data, and data an application builds can use it or the plain `@types/fhir` type.
 
-export const createPatient = onCall(async (request) => {
-  const patientData = request.data;
+`resourceSchema` accepts any resource and validates it with the schema its `resourceType` names.
+`contained` resources and `Bundle.entry.resource` are validated the same way.
 
-  // Validate the patient data
-  const patient = FhirPatient.parse(patientData);
+## Validation Rules
 
-  // Store in Firestore
-  const firestore = getFirestore();
-  await firestore
-    .collection("patients")
-    .doc(patient.value.id)
-    .set(patient.value);
+The schemas check what a StructureDefinition states structurally:
 
-  return { success: true, id: patient.value.id };
-});
+- cardinality, including the required elements and non-empty arrays;
+- choice elements such as `value[x]`, with one property per admitted type and at most one present;
+- primitive formats from the release's regular expressions, with a calendar check for dates;
+- required bindings to code systems the release enumerates, without codes the code system marks as abstract, such as the item type `question`;
+- the `id` pattern on every resource id;
+- primitive extensions in `_field` siblings, and `null` placeholders in repeating primitives;
+- no properties beyond the ones the release defines;
+- the invariants `ele-1`, `ext-1`, `obs-3`, `obs-6`, `per-1` and `qty-3`.
+
+Every other invariant the release states, including those written in FHIRPath against other parts of the resource such as `ref-1`, is listed per path in the exported `UNCHECKED_CONSTRAINTS`.
+Required bindings on a Coding or CodeableConcept, and bindings to value sets the release does not enumerate, are listed in `UNCHECKED_BINDINGS`.
+`per-1` rejects a Period only when its start lies after its end in every reading: a partial date covers its whole period in any time zone.
+Profile rules are out of scope; the official FHIR Validator checks them.
+Decimals are JavaScript numbers after `JSON.parse`, so their lexical precision is not preserved.
+`STRUCTURAL_SCHEMA_CAPABILITIES` and `STRUCTURAL_SCHEMA_SOURCE` state these limits and the pinned source in code.
+
+## Generation
+
+`scripts/generate-zod-schemas.mjs` writes `src/zod/r4/schemas.generated.ts` and `src/zod/r4/value-sets.generated.ts` from the core package, which it downloads from the FHIR package registry and checks against a pinned SHA-512 digest.
+
+```sh
+pnpm run generate:zod   # rewrite the generated schemas
+pnpm run check:zod      # fail if they differ from a fresh generation
 ```
 
-### Firestore Integration
-
-```typescript
-import { FhirObservation } from "@schmiedmayerlab/grove-fhir";
-import { getFirestore } from "firebase-admin/firestore";
-
-const firestore = getFirestore();
-
-// Read and validate from Firestore
-const doc = await firestore.collection("observations").doc("obs-123").get();
-const observation = FhirObservation.parse(doc.data());
-
-// Write validated data to Firestore
-const newObservation = FhirObservation.parse({/* ... */});
-await firestore
-  .collection("observations")
-  .doc(newObservation.value.id)
-  .set(newObservation.value);
-```
-
-## API Overview
-
-### Resource Classes
-
-All FHIR resources are exported as classes that extend `FhirDomainResource`:
-
-```typescript
-import {
-  FhirPatient,
-  FhirObservation,
-  FhirMedicationRequest,
-  FhirAppointment,
-} from "@schmiedmayerlab/grove-fhir";
-
-// Each resource has a parse method
-const patient = FhirPatient.parse(rawData);
-
-// Access the validated value
-console.log(patient.value); // Typed FHIR Patient resource
-```
-
-### Helper Methods
-
-The `FhirDomainResource` base class provides useful utilities:
-
-- **`codes(concept, filter)`**: Extract code values from a CodeableConcept
-- **`containsCoding(concept, filter)`**: Check if a CodeableConcept contains specific codings
-- **`getExtension(url)`**: Retrieve extensions by URL
-
-### Type Safety
-
-All schemas provide full TypeScript type inference:
-
-```typescript
-import { type Patient } from "fhir/r4b.js";
-
-// The parsed value is fully typed
-const patient = FhirPatient.parse(data);
-const name: string | undefined = patient.value.name?.[0]?.family;
-```
+Generation fails when the release states one of the implemented invariants with an expression other than the one its implementation was written for.
 
 ## License
 

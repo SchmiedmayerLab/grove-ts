@@ -520,9 +520,6 @@ importers:
       '@types/fhir':
         specifier: ^0.0.44
         version: 0.0.44
-      zod:
-        specifier: ^4.6.7
-        version: 4.6.7
     devDependencies:
       '@schmiedmayerlab/grove-configurations':
         specifier: workspace:*
@@ -554,6 +551,9 @@ importers:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.0))(vite@8.4.4(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
   packages/firebase-cloud-messaging:
     dependencies:

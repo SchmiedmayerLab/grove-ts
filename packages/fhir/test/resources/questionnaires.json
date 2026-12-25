@@ -1011,7 +1011,6 @@
     "status": "active",
     "publisher": "Grove Project",
     "subjectType": ["Patient"],
-    "useContext": [],
     "contact": [
       {
         "name": "http://schmiedmayerlab.github.io/grove-ts"
@@ -3100,7 +3099,6 @@
     "status": "active",
     "publisher": "Grove Project",
     "subjectType": ["Patient"],
-    "useContext": [],
     "contact": [
       {
         "name": "http://schmiedmayerlab.github.io/grove-ts"
@@ -5150,7 +5148,6 @@
     "status": "active",
     "publisher": "Grove Project",
     "subjectType": ["Patient"],
-    "useContext": [],
     "contact": [
       {
         "name": "http://schmiedmayerlab.github.io/grove-ts"
