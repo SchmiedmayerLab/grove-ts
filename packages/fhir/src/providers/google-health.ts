@@ -251,12 +251,14 @@ export const convertDataPoint = async (
     scope: requireScope("account", context.account),
     manual: dataSource?.recordingMethod === "MANUAL",
   };
-  const [first] = tokens.get(token) ?? [];
-  if (member === undefined || first === undefined) {
-    return omitted(source, token, "not-admitted");
-  }
+  const [first, ...rest] = tokens.get(token) ?? [];
+  if (first === undefined) return omitted(source, token, "not-admitted");
   const { path, measurement, omission: refused, diagnostic } = first;
   if (refused) return omitted(source, path, refused, diagnostic);
+  if (member === undefined) {
+    const element = rest.length === 0 ? path : token;
+    return omitted(source, element, "missing-required-evidence");
+  }
   const data = members[member];
   if (member === "sleep") return convertSleep(source, data, context);
   if (member === "bloodGlucose") {

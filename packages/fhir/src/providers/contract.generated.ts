@@ -10,6 +10,25 @@
 
 import type { Measurement, ProviderSources } from "./contract.js";
 
+/** The guide's codes for a source element without an output, which a producer reports. */
+export type OmissionDiagnostic =
+  | "mobile-input.unclassified"
+  | "mobile-input.unsupported-source-type"
+  | "mobile-input.intentionally-unsupported-source-type"
+  | "mobile-input.not-yet-convertible"
+  | "mobile-input.platform-exclusive-source-type"
+  | "mobile-input.value-shape-invalid"
+  | "mobile-input.value-outside-domain"
+  | "mobile-input.unsupported-source-value"
+  | "mobile-input.required-metadata-missing"
+  | "mobile-input.required-component-missing"
+  | "mobile-input.effective-period-invalid"
+  | "mobile-input.conversion-instant-precedes-source-version"
+  | "mobile-input.text-not-unicode-scalar"
+  | "mobile-input.native-identifier-invalid"
+  | "mobile-input.recording-payload-too-large"
+  | "mobile-input.empty-recording-series";
+
 /** The measurements the connected providers report, from the Grove FHIR catalogs. */
 export const measurements: Readonly<Record<string, Measurement>> = {
   "active-energy": {

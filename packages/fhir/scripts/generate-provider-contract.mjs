@@ -238,21 +238,41 @@ const sources = Object.fromEntries(
     },
   ]),
 );
-// The modules omit rows and recognize manual entries by hand, so other rules fail the generation.
+// The modules pair readings, omit rows and recognize manual entries by hand, so other rules fail
+// the generation.
 const RULES = [
-  "withings attrib 1 getmeas,getworkouts mobile-input.unsupported-source-value",
-  "withings category 2 getmeas mobile-input.unsupported-source-value",
-  "google-health-api dataSource.recordingMethod MANUAL all manual-entry",
-  "oura source manual workout manual-entry",
-  "withings attrib 2,4 getmeas,getworkouts manual-entry",
+  "withings attrib [1] getmeas,getworkouts mobile-input.unsupported-source-value",
+  "withings category [2] getmeas mobile-input.unsupported-source-value",
+  "withings getmeas:9+10 getmeas:9,getmeas:10 blood-pressure",
+  "withings getmeas:9 diastolic getmeas:9+10",
+  "withings getmeas:10 systolic getmeas:9+10",
+  'google-health-api dataSource.recordingMethod ["MANUAL"] all manual-entry',
+  'oura source ["manual"] workout manual-entry',
+  "withings attrib [2,4] getmeas,getworkouts manual-entry",
 ];
 const rules = adapter.providers.flatMap(
-  ({ id, rowExclusions = [], captureModes = [] }) => [
+  ({
+    id,
+    rowExclusions = [],
+    captureModes = [],
+    groupedMappings,
+    sourceTypes,
+  }) => [
+    ...sourceTypes.flatMap(({ token, elements }) =>
+      elements
+        .filter(({ component }) => component !== undefined)
+        .map(({ component, groupedMapping }) =>
+          [id, token, component, groupedMapping].join(" "),
+        ),
+    ),
+    ...(groupedMappings ?? []).map(({ token, members, measurementIds }) =>
+      [id, token, members, measurementIds].join(" "),
+    ),
     ...rowExclusions.map(({ sourceField, values, services, diagnostic }) =>
       [
         id,
         sourceField,
-        values.toSorted(),
+        JSON.stringify(values.toSorted()),
         services.toSorted(),
         diagnostic,
       ].join(" "),
@@ -262,7 +282,7 @@ const rules = adapter.providers.flatMap(
         [
           id,
           sourceField,
-          values.toSorted(),
+          JSON.stringify(values.toSorted()),
           appliesTo.toSorted(),
           recordingMethod.code,
         ].join(" "),
@@ -324,6 +344,13 @@ const protocol = {
   },
 };
 
+const diagnostics = exchange.producerDiagnostics
+  .filter(
+    ({ code, emittedBy }) =>
+      emittedBy === "client" && code.startsWith("mobile-input."),
+  )
+  .map(({ code }) => code);
+
 const HEADER = `//
 // This source file is part of the Grove open-source project
 //
@@ -340,6 +367,9 @@ const outputs = {
 export const protocol = ${JSON.stringify(protocol)} as const;
 `,
   "src/providers/contract.generated.ts": `${HEADER}import type { Measurement, ProviderSources } from "./contract.js";
+
+/** The guide's codes for a source element without an output, which a producer reports. */
+export type OmissionDiagnostic = ${diagnostics.map((code) => JSON.stringify(code)).join(" | ")};
 
 /** The measurements the connected providers report, from the Grove FHIR catalogs. */
 export const measurements: Readonly<Record<string, Measurement>> = ${JSON.stringify(measurements)};

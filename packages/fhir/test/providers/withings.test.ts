@@ -241,13 +241,13 @@ describe("convertMeasureGroup", () => {
     expect(
       results.map(({ sourceToken, omissions }) => [
         sourceToken,
-        ...omissions.map(({ reason }) => reason),
+        ...omissions.map(({ diagnostic }) => diagnostic),
       ]),
     ).toEqual([
-      ["getmeas:9+10", "missing-required-evidence"],
+      ["getmeas:9+10", "mobile-input.required-component-missing"],
       ["getmeas:1"],
-      ["getmeas:77", "missing-required-evidence"],
-      ["getmeas:174", "not-admitted"],
+      ["getmeas:77", "mobile-input.required-metadata-missing"],
+      ["getmeas:174", "mobile-input.intentionally-unsupported-source-type"],
     ]);
   });
 
