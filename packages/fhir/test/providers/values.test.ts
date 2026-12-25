@@ -186,6 +186,17 @@ describe("zones", () => {
     ["America/Los_Angeles", "0050-01-01", "day"],
     ["+02:00", "2026-08-20", "timeZone"],
     ["Mars/Olympus", "2026-08-20", "timeZone"],
+    // Some runtimes accept these spellings.
+    ["IST", "2026-08-20", "timeZone"],
+    ["PST", "2026-08-20", "timeZone"],
+    ["SystemV/PST8PDT", "2026-08-20", "timeZone"],
+    ["Systemv/PST8PDT", "2026-08-20", "timeZone"],
+    ["US/Pacific-New", "2026-08-20", "timeZone"],
+    ["utc", "2026-08-20", "timeZone"],
+    ["Utc", "2026-08-20", "timeZone"],
+    ["US/pacific", "2026-08-20", "timeZone"],
+    ["AMERICA/LOS_ANGELES", "2026-08-20", "timeZone"],
+    ["Asia/KOLKATA", "2026-08-20", "timeZone"],
   ])("refuses %s on %s", (zone, date, path) => {
     expect(() => day(zone, date)).toThrow(
       expect.objectContaining({ code: "invalid-payload", path }),

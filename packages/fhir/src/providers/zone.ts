@@ -12,6 +12,20 @@ import { dateTimeAt } from "../exchange/instant.js";
 
 const DAY = 86_400_000;
 
+/** The names Intl takes from ICU that the IANA database does not have, such as `PST`. */
+const NOT_IANA = new Set(
+  "ACT AET AGT ART AST BET BST CAT CNT CST CTT EAT ECT IET IST JST MIT NET NST PLT PNT PRT PST SST VST US/PACIFIC-NEW CANADA/EAST-SASKATCHEWAN".split(
+    " ",
+  ),
+);
+
+/**
+ * An offset, or a name in a case that no IANA name has, such as `utc`, `US/pacific` or `JAPAN`.
+ * Only `NZ-CHAT` has four capitals in a row.
+ */
+const MISSPELLED =
+  /(?:^[^A-Z])|(?:^[A-Z][a-z]{1,2}$)|\/[a-z]|(?<!NZ-)[A-Z]{4}/u;
+
 type Effective = Pick<
   R4.Observation,
   "_effectiveDateTime" | "effectiveDateTime" | "effectivePeriod"
@@ -27,8 +41,14 @@ export class Zone {
     this.name = requireText("invalid-payload", path, name);
     this.#path = path;
     try {
-      // Intl also takes an offset such as `+02:00`, which names no zone.
-      if (!/^[A-Za-z]/u.test(this.name)) throw new RangeError();
+      // Intl also takes an offset such as `+02:00`, and names in any case.
+      if (
+        MISSPELLED.test(this.name) ||
+        /^SystemV\//iu.test(this.name) ||
+        NOT_IANA.has(this.name.toUpperCase())
+      ) {
+        throw new RangeError();
+      }
       this.#formatter = new Intl.DateTimeFormat("en-US", {
         calendar: "gregory",
         day: "numeric",
