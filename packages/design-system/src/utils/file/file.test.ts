@@ -9,33 +9,48 @@
 import { base64ToBlob, downloadFile } from "./file";
 
 describe("downloadFile", () => {
-  it("clicks a download link and releases its URL", () => {
-    // jsdom does not implement object URLs.
-    const createObjectURL = vi.fn(() => "blob:report");
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("clicks a download link in the document and releases the URL afterwards", () => {
+    vi.useFakeTimers();
+    const createObjectURL = vi.fn(() => "blob:file");
     const revokeObjectURL = vi.fn();
     vi.stubGlobal(
       "URL",
       Object.assign(class extends URL {}, { createObjectURL, revokeObjectURL }),
     );
-    const clickedLinks: Array<{ href: string; download: string }> = [];
-    const click = vi
-      .spyOn(HTMLAnchorElement.prototype, "click")
-      .mockImplementation(function (this: HTMLAnchorElement) {
-        expect(revokeObjectURL).not.toHaveBeenCalled();
-        clickedLinks.push({ href: this.href, download: this.download });
+    const clicked: Array<{
+      href: string;
+      download: string;
+      connected: boolean;
+    }> = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      clicked.push({
+        href: this.href,
+        download: this.download,
+        connected: this.isConnected,
       });
-    const file = new Blob(["content"]);
+    });
 
-    downloadFile(file, "report.txt");
+    const file = new Blob(["{}"]);
+
+    downloadFile(file, "data.json");
 
     expect(createObjectURL).toHaveBeenCalledExactlyOnceWith(file);
-    expect(clickedLinks).toEqual([
-      { href: "blob:report", download: "report.txt" },
+    expect(clicked).toEqual([
+      { href: "blob:file", download: "data.json", connected: true },
     ]);
-    expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith("blob:report");
-
-    click.mockRestore();
-    vi.unstubAllGlobals();
+    expect(document.querySelector("a[download]")).toBeNull();
+    vi.advanceTimersByTime(39_999);
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(revokeObjectURL).toHaveBeenCalledExactlyOnceWith("blob:file");
   });
 });
 

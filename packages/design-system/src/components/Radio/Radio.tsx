@@ -50,13 +50,12 @@ export const Radio = ({
     data-slot="radio"
     className={cn(
       "focus-ring flex items-center justify-center border-input size-4 shrink-0 rounded-full border disabled:cursor-not-allowed disabled:opacity-50",
+      // The dot is a pseudo-element, so checking a radio changes a color and no layout.
+      "after:size-2 after:rounded-full data-[state=checked]:after:bg-primary",
+      // In forced colors, a system color keeps the dot visible.
+      "forced-colors:after:forced-color-adjust-none forced-colors:data-[state=checked]:after:bg-[Highlight]",
       className,
     )}
     {...props}
-  >
-    <RadioGroupPrimitive.Indicator
-      data-slot="radio-indicator"
-      className="bg-primary flex size-2 items-center justify-center rounded-full"
-    />
-  </RadioGroupPrimitive.Item>
+  />
 );

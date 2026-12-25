@@ -41,6 +41,24 @@ describe("DropdownMenu", () => {
     expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 
+  it("lines up inset entries with checkbox and radio items", () => {
+    render(
+      <DropdownMenu open={true}>
+        <DropdownMenuTrigger>Trigger</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuLabel inset>Account</DropdownMenuLabel>
+          <DropdownMenuItem inset>Settings</DropdownMenuItem>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger inset>Share</DropdownMenuSubTrigger>
+          </DropdownMenuSub>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+
+    for (const text of ["Account", "Settings", "Share"])
+      expect(screen.getByText(text)).toHaveClass("pl-8");
+  });
+
   it("renders label, separator, and shortcut", () => {
     render(
       <DropdownMenu open={true}>

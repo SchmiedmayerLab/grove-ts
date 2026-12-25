@@ -43,4 +43,25 @@ describe("Radio", () => {
     expect(option2).toBeChecked();
     expect(option1).not.toBeChecked();
   });
+
+  it("draws the dot from its state, without an indicator element", () => {
+    render(
+      <RadioRoot defaultValue="a" aria-label="Choice">
+        <Radio value="a" data-testid="a" />
+        <Radio value="b" data-testid="b" />
+      </RadioRoot>,
+    );
+    const b = screen.getByTestId("b");
+    expect(b).toBeEmptyDOMElement();
+    expect(b).toHaveClass("data-[state=checked]:after:bg-primary");
+    expect(b).toHaveClass(
+      "forced-colors:data-[state=checked]:after:bg-[Highlight]",
+    );
+    expect(b).toHaveAttribute("data-state", "unchecked");
+
+    fireEvent.click(b);
+
+    expect(b).toHaveAttribute("data-state", "checked");
+    expect(screen.getByTestId("a")).toHaveAttribute("data-state", "unchecked");
+  });
 });

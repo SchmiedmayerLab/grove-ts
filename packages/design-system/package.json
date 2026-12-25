@@ -79,6 +79,10 @@
       "types": "./dist/components/Command.d.ts",
       "default": "./dist/components/Command.js"
     },
+    "./components/ContextMenu": {
+      "types": "./dist/components/ContextMenu.d.ts",
+      "default": "./dist/components/ContextMenu.js"
+    },
     "./components/CopyText": {
       "types": "./dist/components/CopyText.d.ts",
       "default": "./dist/components/CopyText.js"
@@ -134,6 +138,10 @@
     "./components/MultiSelect": {
       "types": "./dist/components/MultiSelect.d.ts",
       "default": "./dist/components/MultiSelect.js"
+    },
+    "./components/NativeSelect": {
+      "types": "./dist/components/NativeSelect.d.ts",
+      "default": "./dist/components/NativeSelect.js"
     },
     "./components/Pagination": {
       "types": "./dist/components/Pagination.d.ts",
@@ -218,6 +226,10 @@
     "./components/StateContainer": {
       "types": "./dist/components/StateContainer.d.ts",
       "default": "./dist/components/StateContainer.js"
+    },
+    "./components/Slider": {
+      "types": "./dist/components/Slider.d.ts",
+      "default": "./dist/components/Slider.js"
     },
     "./components/Spinner": {
       "types": "./dist/components/Spinner.d.ts",

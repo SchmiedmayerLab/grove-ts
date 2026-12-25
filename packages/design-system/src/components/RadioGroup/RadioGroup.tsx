@@ -19,7 +19,7 @@ export interface RadioGroupProps<T extends string> extends Omit<
   /**
    * Array of options to be displayed in the radio group.
    */
-  options: Array<{ label: ReactNode; value: T }>;
+  options: Array<{ label: ReactNode; value: T; disabled?: boolean }>;
   /**
    * The currently selected value.
    */
@@ -112,7 +112,7 @@ export const RadioGroup = <T extends string>({
   >
     {options.map((option) => (
       <SideLabel key={option.value} label={option.label}>
-        <Radio value={option.value} />
+        <Radio value={option.value} disabled={option.disabled} />
       </SideLabel>
     ))}
   </RadioGroupPrimitive.Root>
