@@ -13,6 +13,7 @@ import { measurements, sources } from "./contract.generated.js";
 import {
   convertActivityType,
   convertSource,
+  omission,
   omitted,
   parsePayload,
   readMembers,
@@ -36,6 +37,7 @@ import { periodIn, Zone } from "./zone.js";
 export type {
   ConversionResult,
   Omission,
+  OmissionDiagnostic,
   OmissionReason,
 } from "./conversion.js";
 
@@ -179,7 +181,7 @@ const convertSleep = async (
     const seconds = Number(value) * 60;
     if (admitted.has(path)) {
       values.set(path, duration(seconds, divisor, fits(seconds, start, end)));
-    } else omissions.push({ element: path, reason: "not-admitted" });
+    } else omissions.push(omission(path, "unsupported-value"));
   };
   state("sleep.summary.minutesAsleep", summary?.minutesAsleep, 3600);
   for (const { type, minutes: stage } of stages) {
@@ -253,8 +255,8 @@ export const convertDataPoint = async (
   if (member === undefined || first === undefined) {
     return omitted(source, token, "not-admitted");
   }
-  const { path, measurement, omission } = first;
-  if (omission) return omitted(source, path, omission);
+  const { path, measurement, omission: refused, diagnostic } = first;
+  if (refused) return omitted(source, path, refused, diagnostic);
   const data = members[member];
   if (member === "sleep") return convertSleep(source, data, context);
   if (member === "bloodGlucose") {
@@ -263,8 +265,8 @@ export const convertDataPoint = async (
       z.object({ specimen: z.string().nullish() }),
       data,
     );
-    if (specimen && specimen !== "SPECIMEN_UNSPECIFIED") {
-      return omitted(source, "bloodGlucose.specimen", "not-admitted");
+    if ((specimen ?? "SPECIMEN_UNSPECIFIED") !== "SPECIMEN_UNSPECIFIED") {
+      return omitted(source, "bloodGlucose.specimen", "unsupported-value");
     }
   }
   const effective = effectiveOf(

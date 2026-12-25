@@ -119,7 +119,7 @@ describe("convertMeasureGroup", () => {
       ["getmeas:1", true],
       ["getmeas:54", false, "measure.value*10^unit: invalid-value"],
       ["getmeas:77", false, "measure.value*10^unit: invalid-value"],
-      ["getmeas:130", false, "measure.value: invalid-value"],
+      ["getmeas:130", false, "measure.value: unsupported-value"],
       [
         "getmeas:135",
         false,
@@ -197,8 +197,8 @@ describe("convertMeasureGroup", () => {
         await context(),
       );
       expect(result?.record === undefined).toBe(element !== undefined);
-      expect(result?.omissions).toEqual(
-        element === undefined ? [] : [{ element, reason: "not-admitted" }],
+      expect(result?.omissions).toMatchObject(
+        element === undefined ? [] : [{ element, reason: "unsupported-value" }],
       );
     },
   );
@@ -251,14 +251,40 @@ describe("convertMeasureGroup", () => {
     ]);
   });
 
+  test("reports the guide's diagnostic of each omission", async () => {
+    const results = await convertMeasures(
+      [1, -1, 0],
+      [9, 80, 0],
+      [130, 14, 0],
+      [135, 90, 0],
+      [139, 1, 0],
+      [174, 3400, -3],
+      [9999, 1, 0],
+    );
+    expect(
+      results.map(({ sourceToken, omissions }) => [
+        sourceToken,
+        ...omissions.map(({ diagnostic }) => diagnostic),
+      ]),
+    ).toEqual([
+      ["getmeas:9+10", "mobile-input.required-component-missing"],
+      ["getmeas:1", "mobile-input.value-outside-domain"],
+      ["getmeas:130", "mobile-input.unsupported-source-value"],
+      ["getmeas:135", "mobile-input.required-metadata-missing"],
+      ["getmeas:139", "mobile-input.unsupported-source-type"],
+      ["getmeas:174", "mobile-input.intentionally-unsupported-source-type"],
+      ["getmeas:9999", "mobile-input.unsupported-source-type"],
+    ]);
+  });
+
   test("reports what disqualifies a group before its missing measures", async () => {
     const [result] = await convertMeasureGroup(
       { ...group, category: 2, measures: [] },
       zone,
       await context(),
     );
-    expect(result?.omissions).toEqual([
-      { element: "category", reason: "not-admitted" },
+    expect(result?.omissions).toMatchObject([
+      { element: "category", reason: "unsupported-value" },
     ]);
   });
 
@@ -268,7 +294,11 @@ describe("convertMeasureGroup", () => {
         id: "4759723856",
         sourceToken: "getmeas",
         omissions: [
-          { element: "measures", reason: "missing-required-evidence" },
+          {
+            element: "measures",
+            reason: "missing-required-evidence",
+            diagnostic: "mobile-input.required-metadata-missing",
+          },
         ],
       },
     ]);
@@ -342,7 +372,7 @@ describe("convertActivity", () => {
       { ...row, steps: -1 },
       { ...(await context()), importKey: "import-1" },
     );
-    expect(steps?.omissions).toEqual([
+    expect(steps?.omissions).toMatchObject([
       { element: "steps", reason: "invalid-value" },
     ]);
   });
@@ -504,13 +534,13 @@ describe("convertWorkout", () => {
   });
 
   test.each([
-    [{ category: 128 }, "category", "not-admitted"],
+    [{ category: 128 }, "category", "unsupported-value"],
     [{ category: null }, "category", "missing-required-evidence"],
-    [{ attrib: 1 }, "attrib", "not-admitted"],
+    [{ attrib: 1 }, "attrib", "unsupported-value"],
   ])("omits %o", async (change, element, reason) => {
     const result = await convertWorkout({ ...row, ...change }, await context());
     expect(result.record).toBeUndefined();
-    expect(result.omissions).toEqual([{ element, reason }]);
+    expect(result.omissions).toMatchObject([{ element, reason }]);
   });
 
   test.each([
