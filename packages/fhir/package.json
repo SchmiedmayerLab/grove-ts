@@ -20,7 +20,8 @@
   "files": [
     "dist",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "GROVE-FHIR-NOTICE.md"
   ],
   "type": "module",
   "sideEffects": false,
@@ -30,6 +31,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./questionnaire-authoring": {
+      "types": "./dist/questionnaire-authoring.d.ts",
+      "default": "./dist/questionnaire-authoring.js"
     }
   },
   "publishConfig": {
