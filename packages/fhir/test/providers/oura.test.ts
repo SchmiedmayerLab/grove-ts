@@ -128,6 +128,30 @@ describe("convertSleep", () => {
   });
 
   test.each([
+    ["bedtime_start", { bedtime_start: null }],
+    ["bedtime_start", { bedtime_start: null, bedtime_end: null }],
+    ["bedtime_end", { bedtime_end: undefined }],
+  ])("omits a sleep without %s", async (element, change) => {
+    const result = await convertSleep({ ...sleep, ...change }, await context());
+    expect(result.record).toBeUndefined();
+    expect(result.omissions).toMatchObject([
+      {
+        element,
+        reason: "missing-required-evidence",
+        diagnostic: "mobile-input.required-metadata-missing",
+      },
+    ]);
+  });
+
+  test("refuses a malformed bedtime beside a missing one", async () => {
+    const document = { ...sleep, bedtime_start: null, bedtime_end: "late" };
+    await expect(convertSleep(document, await context())).rejects.toMatchObject(
+      { code: "invalid-payload", path: "bedtime_end" },
+    );
+  });
+
+  test.each([
+    ["bedtime_start", ""],
     ["bedtime_start", "2026-11-01T01:30:00"],
     ["bedtime_start", "2026-02-30T01:30:00Z"],
     ["bedtime_start", "0000-02-28T01:30:00Z"],
