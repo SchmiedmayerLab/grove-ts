@@ -29,11 +29,6 @@ allowBuilds:
 
 # Wait seven days before installing newly published releases.
 minimumReleaseAge: 10080
-minimumReleaseAgeExclude:
-  # TypeScript 7.1 ships the compiler API that Storybook's component docs need.
-  # Remove both once 7.1.2 is older than minimumReleaseAge, on 2026-12-25.
-  - typescript@7.1.2
-  - "@typescript/typescript-*"
 
 overrides:
   # TypeDoc still requests minimatch 10. Remove this override and the TypeDoc patch below once a release
