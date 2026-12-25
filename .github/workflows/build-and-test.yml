@@ -49,12 +49,12 @@ jobs:
           node-version-file: .nvmrc
           cache: true
           require-lockfile: true
-      # The FHIR schema generator downloads the HL7 core packages it checks against pinned digests.
-      - name: Cache the FHIR core packages
+      # The generators download the HL7 and Grove FHIR packages they check against pinned digests.
+      - name: Cache the FHIR packages
         uses: actions/cache@v6
         with:
           path: packages/fhir/.fhir-cache
-          key: fhir-packages-${{ hashFiles('packages/fhir/scripts/generate-zod-schemas.mjs') }}
+          key: fhir-packages-${{ hashFiles('packages/fhir/scripts/generate-zod-schemas.mjs', 'packages/fhir/grove-fhir.json') }}
       - name: Check formatting
         run: pnpm run format:check
       - name: Build packages with strict TypeScript checks
@@ -89,12 +89,12 @@ jobs:
           runtime: node@24
           cache: true
           require-lockfile: true
-      # The FHIR schema generator downloads the HL7 core packages it checks against pinned digests.
-      - name: Cache the FHIR core packages
+      # The generators download the HL7 and Grove FHIR packages they check against pinned digests.
+      - name: Cache the FHIR packages
         uses: actions/cache@v6
         with:
           path: packages/fhir/.fhir-cache
-          key: fhir-packages-${{ hashFiles('packages/fhir/scripts/generate-zod-schemas.mjs') }}
+          key: fhir-packages-${{ hashFiles('packages/fhir/scripts/generate-zod-schemas.mjs', 'packages/fhir/grove-fhir.json') }}
       - name: Build packages
         run: pnpm run build
       - name: Type-check source and tests
