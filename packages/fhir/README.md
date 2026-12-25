@@ -15,7 +15,7 @@ SPDX-License-Identifier: MIT
 
 [Zod](https://zod.dev) schemas for every FHIR R4 resource and datatype, generated from the HL7 StructureDefinitions of `hl7.fhir.r4.core` 4.0.1.
 The [Grove FHIR Implementation Guides](https://github.com/SchmiedmayerLab/grove-fhir) build on FHIR R4, and so does this package.
-The package also provides the data of these guides that a Questionnaire editor needs.
+The package also provides the data of these guides that a Questionnaire editor needs, and converts records of Withings, Oura and Google Health to FHIR.
 
 ## Installation
 
@@ -193,6 +193,7 @@ const point = await convertDataPoint(dataPoint, {
 A result has a `record` with its Bundle, or `omissions` that name each element left out and the reason.
 Workouts and native heart rate series are omitted.
 A `ConversionError` names the faulty member in `path`: `invalid-payload` is a fault in this record, including its `recordedAt`, `timeZone` or `importKey`, and `invalid-configuration` one that every record would repeat.
+The [Grove FHIR notice](GROVE-FHIR-NOTICE.md) covers the identifiers of the providers.
 
 ## Validation Rules
 
