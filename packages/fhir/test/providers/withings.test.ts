@@ -149,7 +149,7 @@ describe("convertMeasureGroup", () => {
     },
   );
 
-  test.each(["Asia/Kolkata", "US/Pacific", "UTC"])(
+  test.each(["Asia/Kolkata", "US/Pacific", "UTC", "GMT", "EST", "Etc/GMT+8"])(
     "states the zone %s as the payload spells it",
     async (timezone) => {
       const [result] = await convertMeasureGroup(
