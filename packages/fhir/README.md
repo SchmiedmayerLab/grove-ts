@@ -15,7 +15,7 @@ SPDX-License-Identifier: MIT
 
 [Zod](https://zod.dev) schemas for every FHIR R4 resource and datatype, generated from the HL7 StructureDefinitions of `hl7.fhir.r4.core` 4.0.1.
 The [Grove FHIR Implementation Guides](https://github.com/SchmiedmayerLab/grove-fhir) build on FHIR R4, and so does this package.
-The package also provides the data of these guides that a Questionnaire editor needs.
+The package also provides the data of these guides that a Questionnaire editor needs, and converts records of Withings, Oura and Google Health to FHIR.
 
 ## Installation
 
@@ -127,6 +127,74 @@ for (const language of questionnaireLanguages(questionnaire)) {
 `questionnaireTranslatableTexts` has the rules themselves, and its `revision` names the guide commit they come from.
 The guide's shared test cases are published as `@schmiedmayerlab/grove-fhir/questionnaire-translation-cases.json`.
 
+## Provider Records
+
+The subpaths `./withings`, `./oura` and `./google-health` convert the JSON these providers return into the exchange records of the [Grove FHIR provider guides](https://grovealliance.org/fhir/providers/).
+The application fetches the data; the package only converts it, in Node.js and in browsers.
+
+`createProducer` takes what the records of one participant for one destination share:
+
+```typescript
+import { createProducer } from "@schmiedmayerlab/grove-fhir/exchange";
+
+const producer = await createProducer({
+  identity: {
+    root: "https://study.example.org/fhir",
+    keyId: "study-1",
+    epoch: 1,
+    key, // Uint8Array, at least 32 secret bytes
+  },
+  subject: {
+    system: "https://study.example.org/fhir/identifiers/participant",
+    value: "participant-001",
+  },
+  application: { name: "Study Backend", version: "1.4.0" },
+});
+```
+
+```typescript
+import { convertDataPoint } from "@schmiedmayerlab/grove-fhir/google-health";
+import { convertDailyActivity } from "@schmiedmayerlab/grove-fhir/oura";
+import { convertMeasureGroup } from "@schmiedmayerlab/grove-fhir/withings";
+
+// One group of a getmeas response: one result for each source token of the group.
+const { measuregrps, timezone } = response.body;
+const measures = await convertMeasureGroup(measuregrps[0], timezone, {
+  producer,
+  account,
+  recordedAt,
+});
+
+// A daily_activity document: one result whose record holds steps, energy and distance.
+const activity = await convertDailyActivity(document, {
+  producer,
+  documentKeySpace,
+  recordedAt,
+  timeZone,
+});
+
+// A data point of any structured type, such as weight or sleep.
+const point = await convertDataPoint(dataPoint, {
+  producer,
+  account,
+  recordedAt,
+  timeZone,
+});
+```
+
+- `account` is the deployment's pseudonym of the provider account, and `documentKeySpace` its name for Oura's global document identifiers.
+- `recordedAt` belongs to one source record and is stored with it.
+  A first conversion uses the current time.
+  Convert fetched data with the stored instant first: if `record.version` differs from the stored version, or the conversion is refused at `recordedAt` because Withings states a later change, the content changed, so convert it again with the current time.
+- `timeZone` is the participant's zone on that day, from the device or the participant, never the server's.
+- `importKey` identifies a source record that has no identifier of its own: a Withings activity row, or a Google Health data point without a `name`.
+  The application assigns one key to each such record, not to a batch, and keeps it.
+
+A result has a `record` with its Bundle, or `omissions` that name each element left out and the reason.
+Workouts and native heart rate series are omitted.
+A `ConversionError` names the faulty member in `path`: `invalid-payload` is a fault in this record, including its `recordedAt`, `timeZone` or `importKey`, and `invalid-configuration` one that every record would repeat.
+The [Grove FHIR notice](GROVE-FHIR-NOTICE.md) covers the identifiers of the providers.
+
 ## Validation Rules
 
 The schemas check what a StructureDefinition states structurally:
@@ -158,6 +226,8 @@ A hand-written `src/modules/<name>.custom.ts` adds functions to a module; it may
 
 `scripts/generate-questionnaire-translation.mjs` writes the catalog of translatable texts and the shared cases from the Grove FHIR files that `grove-fhir.json` pins by commit and SHA-256 digests.
 
+`scripts/generate-provider-contract.mjs` writes the exchange protocol constants and the measurements and source rows of the providers from the pinned release.
+
 ```sh
 pnpm run generate:zod       # rewrite the generated schemas
 pnpm run check:zod          # fail if they differ from a fresh generation
@@ -167,6 +237,8 @@ pnpm run generate:authoring # rewrite the authoring data from the pinned release
 pnpm run check:authoring    # fail if it differs from a fresh generation
 pnpm run generate:translation # rewrite the translatable texts and shared cases
 pnpm run check:translation    # fail if they differ from a fresh generation
+pnpm run generate:providers # rewrite the provider contract from the pinned release
+pnpm run check:providers    # fail if it differs from a fresh generation
 ```
 
 Generation fails when the release states one of the implemented invariants with an expression other than the one its implementation was written for.

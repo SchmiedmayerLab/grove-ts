@@ -1,0 +1,1740 @@
+{
+  "withings": {
+    "versions": {
+      "getmeas:9+10": "v0:provider-test:1:zbicc_bazb6Qg4NJ2_6IPEcURDV9rjVOYJeXQImVAlc",
+      "getmeas:1": "v0:provider-test:1:VO_R828z2BvzNTvcOSX4ibny81xPRyQ263DbDy6stSc",
+      "getmeas:4": "v0:provider-test:1:L4BNT5HArK9laRic5JbKM8UcsQ1P4crthKpcj_2CeFg",
+      "getmeas:5": "v0:provider-test:1:B_zaEikQsH92Nss98ncxFA8-ex4a_DTyWAC9yyHGGRA",
+      "getmeas:6": "v0:provider-test:1:itepQdc8QFnivuWeL03sgikmj6Ya8BN2izZfgPkHWYQ",
+      "getmeas:8": "v0:provider-test:1:vCL5IfqpZTJ50_EsozeFDpdrT9-nxZr_mG_0quHc-OU",
+      "getmeas:11": "v0:provider-test:1:9dh8a6sY3Fu0NTqw7B6HO-elPfKMljFFNUkataGbbdU",
+      "getmeas:54": "v0:provider-test:1:aRXKgf5AachdfVVYVHBeGT7qmSFZsXTIjVZr9fhOTwI",
+      "getmeas:71": "v0:provider-test:1:DXtnAtFrvlbO7519CwTa8F-_YKi6KYZplXlrna6j_II",
+      "getmeas:73": "v0:provider-test:1:IQtcclZyaybRKOp8bf0It71XXVboaMU504Nh9T9dFtw",
+      "getmeas:76": "v0:provider-test:1:G0E_I6j10W4JsX4Gf9CcBqohmo1jDwgaz6AwM4Mr7kc",
+      "getmeas:77": "v0:provider-test:1:de_drXF04HipOQUR9E3lSRtVCBVjCmk5L51yUiRyv10",
+      "getmeas:88": "v0:provider-test:1:Rjy9gwsK_RZ8R_KRskHZY_2sw0CiRMp909kgdZhbPgw",
+      "getmeas:91": "v0:provider-test:1:muUlMzZjgltW8DaQnOvKOQXEtIcWHf4pjN7IZW1XvRc",
+      "getmeas:123": "v0:provider-test:1:Js6DfaOgU20rWPEYlugWLfiIq_d8qbI_i2HaYDdGy-A",
+      "getmeas:155": "v0:provider-test:1:PZqJOv_8fVffBm1lTWLQ1oqblQN6NzYx0mfBJTW3bOI",
+      "getmeas:167": "v0:provider-test:1:SEcXFRTP6dthJtJJMduv8vJ6E3WliPIbA5AtFqAMBzI",
+      "getmeas:168": "v0:provider-test:1:nesjOlDfS-vB6_NXVrA8_jm_3BQGHElj1hr_uTVPMGY",
+      "getmeas:169": "v0:provider-test:1:6hvyr3RtyG-Mz2gLFJbjVG3i7SMsmDw7TbydTP3OwIs",
+      "getmeas:170": "v0:provider-test:1:Qm1AFKo494ZM93K0c4zb1dOcmFG04S6nhGapSgd00n8",
+      "getactivity:steps": "v0:provider-test:1:w9jtm7gyf7lK2Gtkeh05ns_wMOS9f7eQgpOL0_NZO58",
+      "getactivity:distance": "v0:provider-test:1:gupcIfT5k88HWNd_fcDsc79I7iw30_jQ0H69UJOpsEw",
+      "getactivity:calories": "v0:provider-test:1:BbMdWGUZxiZhwOdI4IekttcnNpSZf6-GlG6VdQNOsUQ",
+      "getsummary:deepsleepduration": "v0:provider-test:1:VEKE_smxL3kMVPqRlyv9QvZ698Hn-1IrrkB_25llnU4",
+      "getsummary:remsleepduration": "v0:provider-test:1:zYTxYNZE0cspJZt5VuH7h06wRn-K1N7MQX6tbpupykk",
+      "getsummary:lightsleepduration": "v0:provider-test:1:KZmghUF39mg8EMr5v76FYlVP4FgjawKmQeI_wdgSj-A",
+      "getsummary:wakeupduration": "v0:provider-test:1:xS6R7AfvyZBQ6CI4UnWaviOBQ8TpRmc-Q65ntzapWng",
+      "getsummary:hr_average": "v0:provider-test:1:PRrnRpN7Tt7QYxi04kxJbCTDD8oYWogWiV5_8M2pkdM",
+      "getsummary:rr_average": "v0:provider-test:1:TplVLJqN3VVjLzEE6dU3T3cs4HbP3gtAVBbE2dqkJe4"
+    },
+    "golden": {
+      "sourceToken": "getmeas:9+10",
+      "bundle": {
+        "resourceType": "Bundle",
+        "meta": {
+          "profile": [
+            "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"
+          ]
+        },
+        "type": "collection",
+        "timestamp": "2027-01-15T08:01:00Z",
+        "entry": [
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:HtcEy-3Qu-YgNydgFOcHRQ8Y8ds0872NelciVDiN324"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:ef2565eb-c531-5574-909a-3189311e4c9b",
+            "resource": {
+              "resourceType": "Observation",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-blood-pressure",
+                  "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation"
+                ]
+              },
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+                      "code": "vital-signs",
+                      "display": "Vital Signs"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "85354-9"
+                  }
+                ]
+              },
+              "effectiveDateTime": "2027-01-15T00:00:00-08:00",
+              "_effectiveDateTime": {
+                "extension": [
+                  {
+                    "url": "http://hl7.org/fhir/StructureDefinition/timezone",
+                    "valueCode": "America/Los_Angeles"
+                  }
+                ]
+              },
+              "component": [
+                {
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "8480-6"
+                      }
+                    ]
+                  },
+                  "valueQuantity": {
+                    "value": 120,
+                    "unit": "mmHg",
+                    "system": "http://unitsofmeasure.org",
+                    "code": "mm[Hg]"
+                  }
+                },
+                {
+                  "code": {
+                    "coding": [
+                      {
+                        "system": "http://loinc.org",
+                        "code": "8462-4"
+                      }
+                    ]
+                  },
+                  "valueQuantity": {
+                    "value": 80,
+                    "unit": "mmHg",
+                    "system": "http://unitsofmeasure.org",
+                    "code": "mm[Hg]"
+                  }
+                }
+              ],
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-record-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-record",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:Rt_ctm1zyh_R-EUa_A2tROU9GiYzEK0-E5bb7UW6rQ4"
+                },
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:HtcEy-3Qu-YgNydgFOcHRQ8Y8ds0872NelciVDiN324"
+                }
+              ],
+              "subject": {
+                "identifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/participant",
+                  "value": "one"
+                },
+                "type": "Patient"
+              },
+              "extension": [
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
+                  "valueCode": "withings"
+                },
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+                  "valueCode": "withings/getmeas:9+10"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-device-snapshot-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "device-snapshot",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:3ewB3K2onNvftMfdhJT3aW7MW0OQR5uqeUxNsIOsJUY"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:d9b87cd7-39b9-5f86-bc8e-5220feb637af",
+            "resource": {
+              "resourceType": "Device",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-host-device"
+                ]
+              },
+              "status": "active",
+              "deviceName": [
+                {
+                  "name": "Worker",
+                  "type": "user-friendly-name"
+                }
+              ],
+              "manufacturer": "Example",
+              "modelNumber": "server",
+              "version": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "os-version",
+                        "display": "Operating system version",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-application-version-type"
+                      }
+                    ]
+                  },
+                  "value": "1"
+                }
+              ],
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-device-snapshot-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "device-snapshot",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:3ewB3K2onNvftMfdhJT3aW7MW0OQR5uqeUxNsIOsJUY"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-device-snapshot-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "device-snapshot",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:2k8p8K1RqkeBUQ3HSgnRe8tXdRRkqAuJRhY9EcqS2hU"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:366e256f-c44c-5184-8a08-13ac5f225cd9",
+            "resource": {
+              "resourceType": "Device",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-application-device"
+                ]
+              },
+              "status": "active",
+              "deviceName": [
+                {
+                  "name": "Provider worker",
+                  "type": "user-friendly-name"
+                }
+              ],
+              "version": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "531975",
+                        "display": "MDC_ID_PROD_SPEC_SW",
+                        "system": "urn:iso:std:iso:11073:10101"
+                      }
+                    ]
+                  },
+                  "value": "1"
+                }
+              ],
+              "parent": {
+                "reference": "urn:uuid:d9b87cd7-39b9-5f86-bc8e-5220feb637af"
+              },
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-device-snapshot-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "device-snapshot",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:2k8p8K1RqkeBUQ3HSgnRe8tXdRRkqAuJRhY9EcqS2hU"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-record-version-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "record-version",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:zbicc_bazb6Qg4NJ2_6IPEcURDV9rjVOYJeXQImVAlc"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:a697a996-701a-5ace-91a7-9f7daf2dbe7e",
+            "resource": {
+              "resourceType": "Provenance",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/providers/StructureDefinition/providers-conversion-provenance"
+                ]
+              },
+              "target": [
+                {
+                  "reference": "urn:uuid:ef2565eb-c531-5574-909a-3189311e4c9b"
+                }
+              ],
+              "occurredDateTime": "2027-01-15T08:01:00Z",
+              "recorded": "2027-01-15T08:01:00Z",
+              "activity": {
+                "coding": [
+                  {
+                    "code": "transform",
+                    "display": "Transform/Translate Record Lifecycle Event",
+                    "system": "http://terminology.hl7.org/CodeSystem/iso-21089-lifecycle"
+                  }
+                ]
+              },
+              "agent": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "assembler",
+                        "display": "Assembler",
+                        "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type"
+                      }
+                    ]
+                  },
+                  "who": {
+                    "reference": "urn:uuid:366e256f-c44c-5184-8a08-13ac5f225cd9"
+                  }
+                }
+              ],
+              "entity": [
+                {
+                  "role": "source",
+                  "what": {
+                    "identifier": {
+                      "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-record-v0/provider-test/1",
+                      "type": {
+                        "coding": [
+                          {
+                            "code": "source-record",
+                            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                          }
+                        ]
+                      },
+                      "value": "v0:provider-test:1:Rt_ctm1zyh_R-EUa_A2tROU9GiYzEK0-E5bb7UW6rQ4"
+                    }
+                  }
+                }
+              ],
+              "extension": [
+                {
+                  "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-record-version",
+                  "valueIdentifier": {
+                    "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-record-version-v0/provider-test/1",
+                    "type": {
+                      "coding": [
+                        {
+                          "code": "record-version",
+                          "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                        }
+                      ]
+                    },
+                    "value": "v0:provider-test:1:zbicc_bazb6Qg4NJ2_6IPEcURDV9rjVOYJeXQImVAlc"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "oura": {
+    "versions": {
+      "daily_activity": "v0:provider-test:1:-WBDcqoEO4r6SrdMr-KbSxoWtKCRx-_XP6ecbObauQ8",
+      "sleep": "v0:provider-test:1:6n-kyWz4UHr0O0DQSxFh5zaAFosePEOWaUT7zoahu5g",
+      "daily_spo2": "v0:provider-test:1:46vPVwgVLEnDadiN8G8cIGMdSBHtdTTlX9rw7ao2k8o",
+      "vO2_max": "v0:provider-test:1:F9Y5uZvqAf2tLVzdmdvD1JNVvpUhS_bo8dohmnyiqOw",
+      "daily_cardiovascular_age": "v0:provider-test:1:OCFtK1EBYrEVgYxZFlIgeybyIz1NzYPhfChWDH4n2DM",
+      "daily_readiness": "v0:provider-test:1:C5SYGZuwTA9y2C27k3_tDf-YKL2ZpApkNq2YqEM62Qc"
+    },
+    "golden": {
+      "sourceToken": "sleep",
+      "bundle": {
+        "resourceType": "Bundle",
+        "meta": {
+          "profile": [
+            "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"
+          ]
+        },
+        "type": "collection",
+        "timestamp": "2027-01-15T08:01:00Z",
+        "entry": [
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:QEe6qgUYDHJkTiuwbP1SZrQUaQEBTDaEaAamyXbo3w4"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:d4fda802-d304-599a-b485-bbfa6789b0d6",
+            "resource": {
+              "resourceType": "Observation",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-sleep-duration",
+                  "https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation"
+                ]
+              },
+              "status": "final",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "93832-4"
+                  }
+                ]
+              },
+              "effectivePeriod": {
+                "start": "2027-01-15T00:00:00Z",
+                "end": "2027-01-15T08:00:00Z"
+              },
+              "valueQuantity": {
+                "value": 7,
+                "unit": "h",
+                "system": "http://unitsofmeasure.org",
+                "code": "h"
+              },
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-record-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-record",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:jOxGcXEIt8nHmj65xpDwG10iMbFoWK3rs9CSADo4r4M"
+                },
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:QEe6qgUYDHJkTiuwbP1SZrQUaQEBTDaEaAamyXbo3w4"
+                }
+              ],
+              "subject": {
+                "identifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/participant",
+                  "value": "one"
+                },
+                "type": "Patient"
+              },
+              "extension": [
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
+                  "valueCode": "oura"
+                },
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+                  "valueCode": "oura/sleep"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:ENFTX-yI80S3nxVaAZ9ZhxEBHvPxyOz2WjTU5Y47jfI"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:f310b0da-bb57-54d1-9706-7ec8656d9af3",
+            "resource": {
+              "resourceType": "Observation",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-deep-sleep-duration",
+                  "https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation"
+                ]
+              },
+              "status": "final",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "93831-6",
+                    "display": "Deep sleep duration"
+                  }
+                ]
+              },
+              "effectivePeriod": {
+                "start": "2027-01-15T00:00:00Z",
+                "end": "2027-01-15T08:00:00Z"
+              },
+              "valueQuantity": {
+                "value": 60,
+                "unit": "min",
+                "system": "http://unitsofmeasure.org",
+                "code": "min"
+              },
+              "method": {
+                "coding": [
+                  {
+                    "code": "session-total",
+                    "display": "Session total",
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                  }
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-record-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-record",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:jOxGcXEIt8nHmj65xpDwG10iMbFoWK3rs9CSADo4r4M"
+                },
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:ENFTX-yI80S3nxVaAZ9ZhxEBHvPxyOz2WjTU5Y47jfI"
+                }
+              ],
+              "subject": {
+                "identifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/participant",
+                  "value": "one"
+                },
+                "type": "Patient"
+              },
+              "extension": [
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
+                  "valueCode": "oura"
+                },
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+                  "valueCode": "oura/sleep"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:aCmKLgPSYwmTSFwMiuFt13kbgMEzjmYaCt9RRzixVB0"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:4787bfde-63e3-509b-b2c7-aebf9ea1549c",
+            "resource": {
+              "resourceType": "Observation",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-rem-sleep-duration",
+                  "https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation"
+                ]
+              },
+              "status": "final",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "93829-0",
+                    "display": "REM sleep duration"
+                  }
+                ]
+              },
+              "effectivePeriod": {
+                "start": "2027-01-15T00:00:00Z",
+                "end": "2027-01-15T08:00:00Z"
+              },
+              "valueQuantity": {
+                "value": 120,
+                "unit": "min",
+                "system": "http://unitsofmeasure.org",
+                "code": "min"
+              },
+              "method": {
+                "coding": [
+                  {
+                    "code": "session-total",
+                    "display": "Session total",
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                  }
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-record-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-record",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:jOxGcXEIt8nHmj65xpDwG10iMbFoWK3rs9CSADo4r4M"
+                },
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:aCmKLgPSYwmTSFwMiuFt13kbgMEzjmYaCt9RRzixVB0"
+                }
+              ],
+              "subject": {
+                "identifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/participant",
+                  "value": "one"
+                },
+                "type": "Patient"
+              },
+              "extension": [
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
+                  "valueCode": "oura"
+                },
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+                  "valueCode": "oura/sleep"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:KwP5R7-aU-UypMPPi_edjBqOrnGLz6oYKwEk40UctQo"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:e17e4d4d-9038-5f27-9a9b-dfbb8b53f2ec",
+            "resource": {
+              "resourceType": "Observation",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-light-sleep-duration",
+                  "https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation"
+                ]
+              },
+              "status": "final",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "93830-8",
+                    "display": "Light sleep duration"
+                  }
+                ]
+              },
+              "effectivePeriod": {
+                "start": "2027-01-15T00:00:00Z",
+                "end": "2027-01-15T08:00:00Z"
+              },
+              "valueQuantity": {
+                "value": 240,
+                "unit": "min",
+                "system": "http://unitsofmeasure.org",
+                "code": "min"
+              },
+              "method": {
+                "coding": [
+                  {
+                    "code": "session-total",
+                    "display": "Session total",
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                  }
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-record-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-record",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:jOxGcXEIt8nHmj65xpDwG10iMbFoWK3rs9CSADo4r4M"
+                },
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:KwP5R7-aU-UypMPPi_edjBqOrnGLz6oYKwEk40UctQo"
+                }
+              ],
+              "subject": {
+                "identifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/participant",
+                  "value": "one"
+                },
+                "type": "Patient"
+              },
+              "extension": [
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
+                  "valueCode": "oura"
+                },
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+                  "valueCode": "oura/sleep"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:FP2JyCkjTWdWvn0g9kCkKqL2zM0cePfJDGO89sqj0i4"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:282eabd2-22d1-5f7c-94f4-d3d08c3b403a",
+            "resource": {
+              "resourceType": "Observation",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-sleep-awake-duration",
+                  "https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation"
+                ]
+              },
+              "status": "final",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "93828-2",
+                    "display": "Nighttime awakening duration"
+                  }
+                ]
+              },
+              "effectivePeriod": {
+                "start": "2027-01-15T00:00:00Z",
+                "end": "2027-01-15T08:00:00Z"
+              },
+              "valueQuantity": {
+                "value": 60,
+                "unit": "min",
+                "system": "http://unitsofmeasure.org",
+                "code": "min"
+              },
+              "method": {
+                "coding": [
+                  {
+                    "code": "session-total",
+                    "display": "Session total",
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                  }
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-record-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-record",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:jOxGcXEIt8nHmj65xpDwG10iMbFoWK3rs9CSADo4r4M"
+                },
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:FP2JyCkjTWdWvn0g9kCkKqL2zM0cePfJDGO89sqj0i4"
+                }
+              ],
+              "subject": {
+                "identifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/participant",
+                  "value": "one"
+                },
+                "type": "Patient"
+              },
+              "extension": [
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
+                  "valueCode": "oura"
+                },
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+                  "valueCode": "oura/sleep"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:yo3R8phZbnpX4Q2vD0uNUbDVDMYJvN_HluIwimIfhPw"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:ef2d0536-7673-5c92-8a24-9f27cbe5bbe9",
+            "resource": {
+              "resourceType": "Observation",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-sleep-heart-rate",
+                  "https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation"
+                ]
+              },
+              "status": "final",
+              "code": {
+                "coding": [
+                  {
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement",
+                    "code": "sleep-heart-rate",
+                    "display": "Sleep heart rate"
+                  }
+                ]
+              },
+              "effectivePeriod": {
+                "start": "2027-01-15T00:00:00Z",
+                "end": "2027-01-15T08:00:00Z"
+              },
+              "valueQuantity": {
+                "value": 50,
+                "unit": "beats/minute",
+                "system": "http://unitsofmeasure.org",
+                "code": "/min"
+              },
+              "method": {
+                "coding": [
+                  {
+                    "code": "session-minimum",
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                  }
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-record-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-record",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:jOxGcXEIt8nHmj65xpDwG10iMbFoWK3rs9CSADo4r4M"
+                },
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:yo3R8phZbnpX4Q2vD0uNUbDVDMYJvN_HluIwimIfhPw"
+                }
+              ],
+              "subject": {
+                "identifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/participant",
+                  "value": "one"
+                },
+                "type": "Patient"
+              },
+              "extension": [
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
+                  "valueCode": "oura"
+                },
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+                  "valueCode": "oura/sleep"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:BL2frujau_qN9UWgCDiA3betjFG4w8qUVlc90VJxpI0"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:6d8d91ac-aa06-530f-b56c-edf9ede9475a",
+            "resource": {
+              "resourceType": "Observation",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-respiratory-rate-average",
+                  "https://grovealliance.org/fhir/oura/StructureDefinition/oura-observation"
+                ]
+              },
+              "status": "final",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "103217-6",
+                    "display": "Mean respiratory rate"
+                  }
+                ]
+              },
+              "effectivePeriod": {
+                "start": "2027-01-15T00:00:00Z",
+                "end": "2027-01-15T08:00:00Z"
+              },
+              "valueQuantity": {
+                "value": 15,
+                "unit": "breaths/minute",
+                "system": "http://unitsofmeasure.org",
+                "code": "/min"
+              },
+              "method": {
+                "coding": [
+                  {
+                    "code": "session-mean",
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                  }
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-record-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-record",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:jOxGcXEIt8nHmj65xpDwG10iMbFoWK3rs9CSADo4r4M"
+                },
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:BL2frujau_qN9UWgCDiA3betjFG4w8qUVlc90VJxpI0"
+                }
+              ],
+              "subject": {
+                "identifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/participant",
+                  "value": "one"
+                },
+                "type": "Patient"
+              },
+              "extension": [
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
+                  "valueCode": "oura"
+                },
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+                  "valueCode": "oura/sleep"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-device-snapshot-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "device-snapshot",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:3ewB3K2onNvftMfdhJT3aW7MW0OQR5uqeUxNsIOsJUY"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:d9b87cd7-39b9-5f86-bc8e-5220feb637af",
+            "resource": {
+              "resourceType": "Device",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-host-device"
+                ]
+              },
+              "status": "active",
+              "deviceName": [
+                {
+                  "name": "Worker",
+                  "type": "user-friendly-name"
+                }
+              ],
+              "manufacturer": "Example",
+              "modelNumber": "server",
+              "version": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "os-version",
+                        "display": "Operating system version",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-application-version-type"
+                      }
+                    ]
+                  },
+                  "value": "1"
+                }
+              ],
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-device-snapshot-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "device-snapshot",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:3ewB3K2onNvftMfdhJT3aW7MW0OQR5uqeUxNsIOsJUY"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-device-snapshot-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "device-snapshot",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:2k8p8K1RqkeBUQ3HSgnRe8tXdRRkqAuJRhY9EcqS2hU"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:366e256f-c44c-5184-8a08-13ac5f225cd9",
+            "resource": {
+              "resourceType": "Device",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-application-device"
+                ]
+              },
+              "status": "active",
+              "deviceName": [
+                {
+                  "name": "Provider worker",
+                  "type": "user-friendly-name"
+                }
+              ],
+              "version": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "531975",
+                        "display": "MDC_ID_PROD_SPEC_SW",
+                        "system": "urn:iso:std:iso:11073:10101"
+                      }
+                    ]
+                  },
+                  "value": "1"
+                }
+              ],
+              "parent": {
+                "reference": "urn:uuid:d9b87cd7-39b9-5f86-bc8e-5220feb637af"
+              },
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-device-snapshot-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "device-snapshot",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:2k8p8K1RqkeBUQ3HSgnRe8tXdRRkqAuJRhY9EcqS2hU"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-record-version-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "record-version",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:6n-kyWz4UHr0O0DQSxFh5zaAFosePEOWaUT7zoahu5g"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:24a35f10-7bd2-54fd-ad83-955f9a00f058",
+            "resource": {
+              "resourceType": "Provenance",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/providers/StructureDefinition/providers-conversion-provenance"
+                ]
+              },
+              "target": [
+                {
+                  "reference": "urn:uuid:d4fda802-d304-599a-b485-bbfa6789b0d6"
+                },
+                {
+                  "reference": "urn:uuid:f310b0da-bb57-54d1-9706-7ec8656d9af3"
+                },
+                {
+                  "reference": "urn:uuid:4787bfde-63e3-509b-b2c7-aebf9ea1549c"
+                },
+                {
+                  "reference": "urn:uuid:e17e4d4d-9038-5f27-9a9b-dfbb8b53f2ec"
+                },
+                {
+                  "reference": "urn:uuid:282eabd2-22d1-5f7c-94f4-d3d08c3b403a"
+                },
+                {
+                  "reference": "urn:uuid:ef2d0536-7673-5c92-8a24-9f27cbe5bbe9"
+                },
+                {
+                  "reference": "urn:uuid:6d8d91ac-aa06-530f-b56c-edf9ede9475a"
+                }
+              ],
+              "occurredDateTime": "2027-01-15T08:01:00Z",
+              "recorded": "2027-01-15T08:01:00Z",
+              "activity": {
+                "coding": [
+                  {
+                    "code": "transform",
+                    "display": "Transform/Translate Record Lifecycle Event",
+                    "system": "http://terminology.hl7.org/CodeSystem/iso-21089-lifecycle"
+                  }
+                ]
+              },
+              "agent": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "assembler",
+                        "display": "Assembler",
+                        "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type"
+                      }
+                    ]
+                  },
+                  "who": {
+                    "reference": "urn:uuid:366e256f-c44c-5184-8a08-13ac5f225cd9"
+                  }
+                }
+              ],
+              "entity": [
+                {
+                  "role": "source",
+                  "what": {
+                    "identifier": {
+                      "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-record-v0/provider-test/1",
+                      "type": {
+                        "coding": [
+                          {
+                            "code": "source-record",
+                            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                          }
+                        ]
+                      },
+                      "value": "v0:provider-test:1:jOxGcXEIt8nHmj65xpDwG10iMbFoWK3rs9CSADo4r4M"
+                    }
+                  }
+                }
+              ],
+              "extension": [
+                {
+                  "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-record-version",
+                  "valueIdentifier": {
+                    "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-record-version-v0/provider-test/1",
+                    "type": {
+                      "coding": [
+                        {
+                          "code": "record-version",
+                          "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                        }
+                      ]
+                    },
+                    "value": "v0:provider-test:1:6n-kyWz4UHr0O0DQSxFh5zaAFosePEOWaUT7zoahu5g"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "google-health-api": {
+    "versions": {
+      "steps": "v0:provider-test:1:iso02HqDMWEOiVg9phA8tcN9tyfVBzrr8ksc9azDRmY",
+      "distance": "v0:provider-test:1:QBEnIrkcNyRzfC_adRVvC7ILe8BQutoJllujXiyx_Rg",
+      "active-energy-burned": "v0:provider-test:1:TekjOy7o7wa4Ram0N3SrY9M8thoBp10tGYhg9TMdLdU",
+      "weight": "v0:provider-test:1:gWLU_1sWWMvFYlrGzqNzi_Sm7a11J0dfpJIrz8vMzz8",
+      "body-fat": "v0:provider-test:1:s0u2JqdgFZTY5X5jofE0a6xAKQPE2Wps1igP7zNnYAo",
+      "height": "v0:provider-test:1:dsp4R7H7XgI1vgNxx8PmouiJKVA_IzadM1jX0aoewqw",
+      "vo2-max": "v0:provider-test:1:OrUCV36_fSql9RFrDYAhRDKp7NKKcjcTi9fCzfR5zSU",
+      "daily-oxygen-saturation": "v0:provider-test:1:_-bLORD1iFlEFtvaOJQpkDY12-oem2EkM2cFySMKMVk",
+      "heart-rate-variability": "v0:provider-test:1:qymbecxvhHyX6n_fdwdpNvot7VEUs01dkcT6tT15a8E",
+      "daily-resting-heart-rate": "v0:provider-test:1:NPQjdabkTkdcLics2t4qxugEsiD4NYr-wVYIBpKsvWw",
+      "daily-respiratory-rate": "v0:provider-test:1:Y1ogcGk9w-Pw0mV6xZ7F3h94zzgDl81CckuFzGe4j_8",
+      "blood-glucose": "v0:provider-test:1:N-7FqVkgdg9Hr3Cqzy0-w-htJiMYzk2J44E45zrxPnA",
+      "core-body-temperature": "v0:provider-test:1:EsKp4yah0jUsEDX7A32OIS4epyS3VJvF7zkzbyHJzGA",
+      "floors": "v0:provider-test:1:GOdwngCPz3o_WdXxZzKOtn3GLTmYyY6HuPt2jVW4Z4M",
+      "basal-energy-burned": "v0:provider-test:1:_w3MVU5JJz_xrD9twc_40TVv8UiVvG1q5cta_7-j_Xg",
+      "sleep": "v0:provider-test:1:UmFaxXBWQIqH1wCYrzNWINBhgfLwB2x_Y9Tg9RpCgHQ"
+    },
+    "golden": {
+      "sourceToken": "daily-oxygen-saturation",
+      "bundle": {
+        "resourceType": "Bundle",
+        "meta": {
+          "profile": [
+            "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-exchange-bundle"
+          ]
+        },
+        "type": "collection",
+        "timestamp": "2027-01-15T08:01:00Z",
+        "entry": [
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:qNSmANjTw085iYCbyf2G3gq4e5h9rYcd5-vKd2SGb1A"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:f6cd24a0-2444-5b6e-a3e3-7c74dc982906",
+            "resource": {
+              "resourceType": "Observation",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-oxygen-saturation-daily-average",
+                  "https://grovealliance.org/fhir/google-health/StructureDefinition/google-health-observation"
+                ]
+              },
+              "status": "final",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "103209-3",
+                    "display": "Mean oxygen saturation"
+                  }
+                ]
+              },
+              "effectivePeriod": {
+                "start": "2026-11-01T00:00:00-07:00",
+                "end": "2026-11-02T00:00:00-08:00"
+              },
+              "valueQuantity": {
+                "value": 97,
+                "unit": "%",
+                "system": "http://unitsofmeasure.org",
+                "code": "%"
+              },
+              "method": {
+                "coding": [
+                  {
+                    "code": "daily-mean",
+                    "display": "Daily mean",
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                  }
+                ]
+              },
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-record-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-record",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:Hqff85D1ccMwv-SrrWyYd8RLLM_7YF3sI7mOEe0a264"
+                },
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-output-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "source-output",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:qNSmANjTw085iYCbyf2G3gq4e5h9rYcd5-vKd2SGb1A"
+                }
+              ],
+              "subject": {
+                "identifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/participant",
+                  "value": "one"
+                },
+                "type": "Patient"
+              },
+              "extension": [
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
+                  "valueCode": "google-health-api"
+                },
+                {
+                  "url": "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+                  "valueCode": "google-health-api/daily-oxygen-saturation"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-device-snapshot-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "device-snapshot",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:3ewB3K2onNvftMfdhJT3aW7MW0OQR5uqeUxNsIOsJUY"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:d9b87cd7-39b9-5f86-bc8e-5220feb637af",
+            "resource": {
+              "resourceType": "Device",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-host-device"
+                ]
+              },
+              "status": "active",
+              "deviceName": [
+                {
+                  "name": "Worker",
+                  "type": "user-friendly-name"
+                }
+              ],
+              "manufacturer": "Example",
+              "modelNumber": "server",
+              "version": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "os-version",
+                        "display": "Operating system version",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-application-version-type"
+                      }
+                    ]
+                  },
+                  "value": "1"
+                }
+              ],
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-device-snapshot-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "device-snapshot",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:3ewB3K2onNvftMfdhJT3aW7MW0OQR5uqeUxNsIOsJUY"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-device-snapshot-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "device-snapshot",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:2k8p8K1RqkeBUQ3HSgnRe8tXdRRkqAuJRhY9EcqS2hU"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:366e256f-c44c-5184-8a08-13ac5f225cd9",
+            "resource": {
+              "resourceType": "Device",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-application-device"
+                ]
+              },
+              "status": "active",
+              "deviceName": [
+                {
+                  "name": "Provider worker",
+                  "type": "user-friendly-name"
+                }
+              ],
+              "version": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "531975",
+                        "display": "MDC_ID_PROD_SPEC_SW",
+                        "system": "urn:iso:std:iso:11073:10101"
+                      }
+                    ]
+                  },
+                  "value": "1"
+                }
+              ],
+              "parent": {
+                "reference": "urn:uuid:d9b87cd7-39b9-5f86-bc8e-5220feb637af"
+              },
+              "identifier": [
+                {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-device-snapshot-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "device-snapshot",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:2k8p8K1RqkeBUQ3HSgnRe8tXdRRkqAuJRhY9EcqS2hU"
+                }
+              ]
+            }
+          },
+          {
+            "extension": [
+              {
+                "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-exchange-entry-key",
+                "valueIdentifier": {
+                  "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-record-version-v0/provider-test/1",
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "record-version",
+                        "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                      }
+                    ]
+                  },
+                  "value": "v0:provider-test:1:_-bLORD1iFlEFtvaOJQpkDY12-oem2EkM2cFySMKMVk"
+                }
+              }
+            ],
+            "fullUrl": "urn:uuid:cea2bd9a-d24b-5e3b-9a22-6643fd80bd10",
+            "resource": {
+              "resourceType": "Provenance",
+              "meta": {
+                "profile": [
+                  "https://grovealliance.org/fhir/providers/StructureDefinition/providers-conversion-provenance"
+                ]
+              },
+              "target": [
+                {
+                  "reference": "urn:uuid:f6cd24a0-2444-5b6e-a3e3-7c74dc982906"
+                }
+              ],
+              "occurredDateTime": "2027-01-15T08:01:00Z",
+              "recorded": "2027-01-15T08:01:00Z",
+              "activity": {
+                "coding": [
+                  {
+                    "code": "transform",
+                    "display": "Transform/Translate Record Lifecycle Event",
+                    "system": "http://terminology.hl7.org/CodeSystem/iso-21089-lifecycle"
+                  }
+                ]
+              },
+              "agent": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "code": "assembler",
+                        "display": "Assembler",
+                        "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type"
+                      }
+                    ]
+                  },
+                  "who": {
+                    "reference": "urn:uuid:366e256f-c44c-5184-8a08-13ac5f225cd9"
+                  }
+                }
+              ],
+              "entity": [
+                {
+                  "role": "source",
+                  "what": {
+                    "identifier": {
+                      "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-provider-record-v0/provider-test/1",
+                      "type": {
+                        "coding": [
+                          {
+                            "code": "source-record",
+                            "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                          }
+                        ]
+                      },
+                      "value": "v0:provider-test:1:Hqff85D1ccMwv-SrrWyYd8RLLM_7YF3sI7mOEe0a264"
+                    }
+                  }
+                }
+              ],
+              "extension": [
+                {
+                  "url": "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-record-version",
+                  "valueIdentifier": {
+                    "system": "https://grovealliance.org/fhir/testing/identifiers/providers/NamingSystem/grove-record-version-v0/provider-test/1",
+                    "type": {
+                      "coding": [
+                        {
+                          "code": "record-version",
+                          "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-identifier-role"
+                        }
+                      ]
+                    },
+                    "value": "v0:provider-test:1:_-bLORD1iFlEFtvaOJQpkDY12-oem2EkM2cFySMKMVk"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
