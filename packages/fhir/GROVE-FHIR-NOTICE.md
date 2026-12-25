@@ -22,7 +22,7 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMA
 ## Terminology and FHIR notices
 
 The questionnaire authoring data includes LOINC codes and UCUM units from the Grove FHIR measurement catalog.
-The shared translation cases also contain LOINC and UCUM codes.
+The shared translation cases also contain UCUM codes.
 This material contains content from LOINC (https://loinc.org). LOINC is copyright © 1995-2026 Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at https://loinc.org/license. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.
 This material contains UCUM unit codes. UCUM is copyright © 1999-2026 Regenstrief Institute, Inc. and available under the license at https://ucum.org/trac.
 FHIR® is the registered trademark of HL7 and is used with the permission of HL7. HL7 R4 material is copyright © HL7 International.

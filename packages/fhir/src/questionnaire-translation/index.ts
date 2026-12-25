@@ -233,9 +233,9 @@ export const isTranslated = (
 ): boolean => !isBlank(textTranslation(text.holder, text.member, language));
 
 /**
- * The FHIRPaths of the listed texts without a translation with content into `language`. Every
- * text is listed for the base `Questionnaire.language`, because a text is not a translation of
- * itself; leave that language out when looking for missing translations.
+ * The FHIRPaths of the listed texts without a translation with content into `language`. For the
+ * base `Questionnaire.language` that is usually every text, because a text is not a translation
+ * of itself; leave that language out when looking for missing translations.
  */
 export const untranslatedTexts = (
   questionnaire: unknown,
