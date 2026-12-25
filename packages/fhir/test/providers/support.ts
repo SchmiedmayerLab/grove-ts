@@ -45,3 +45,22 @@ export const observations = (result: ConversionResult): R4.Observation[] =>
       ? [resource as R4.Observation]
       : [],
   );
+
+/** The recording methods a result's Observations state, each at the first extension. */
+export const recordingMethods = (result: ConversionResult) =>
+  observations(result).map(({ extension }) => {
+    const [first, ...others] = extension ?? [];
+    expect(others.some(({ valueCoding }) => valueCoding)).toBe(false);
+    if (!first?.valueCoding) return undefined;
+    expect(first.url).toBe(
+      "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-recording-method",
+    );
+    return first.valueCoding;
+  });
+
+export const manualEntry = {
+  system:
+    "https://grovealliance.org/fhir/mobile/CodeSystem/grove-recording-method",
+  code: "manual-entry",
+  display: "Manual entry",
+};

@@ -190,8 +190,10 @@ const point = await convertDataPoint(dataPoint, {
 - `importKey` identifies a source record that has no identifier of its own: a Withings activity row, or a Google Health data point without a `name`.
   The application assigns one key to each such record, not to a batch, and keeps it.
 
-A result has a `record` with its Bundle, or `omissions` that name each element left out and the reason.
-Workouts and native heart rate series are omitted.
+Each result lists its omissions with their element, reason and diagnostic code.
+A successful conversion also returns the record and its Bundle.
+A workout states a shared activity beside the provider's own type; Oura documents no types, so its text is kept instead.
+Native heart rate series are omitted.
 A `ConversionError` names the faulty member in `path`: `invalid-payload` is a fault in this record, including its `recordedAt`, `timeZone` or `importKey`, and `invalid-configuration` one that every record would repeat.
 The [Grove FHIR notice](GROVE-FHIR-NOTICE.md) covers the identifiers of the providers.
 
@@ -226,7 +228,7 @@ A hand-written `src/modules/<name>.custom.ts` adds functions to a module; it may
 
 `scripts/generate-questionnaire-translation.mjs` writes the catalog of translatable texts and the shared cases from the Grove FHIR files that `grove-fhir.json` pins by commit and SHA-256 digests.
 
-`scripts/generate-provider-contract.mjs` writes the exchange protocol constants and the measurements and source rows of the providers from the pinned release.
+`scripts/generate-provider-contract.mjs` writes the exchange protocol constants and the measurements and source rows of the providers from catalogs pinned the same way.
 
 ```sh
 pnpm run generate:zod       # rewrite the generated schemas
@@ -237,7 +239,7 @@ pnpm run generate:authoring # rewrite the authoring data from the pinned release
 pnpm run check:authoring    # fail if it differs from a fresh generation
 pnpm run generate:translation # rewrite the translatable texts and shared cases
 pnpm run check:translation    # fail if they differ from a fresh generation
-pnpm run generate:providers # rewrite the provider contract from the pinned release
+pnpm run generate:providers # rewrite the provider contract from the pinned catalogs
 pnpm run check:providers    # fail if it differs from a fresh generation
 ```
 

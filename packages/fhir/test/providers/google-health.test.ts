@@ -7,7 +7,14 @@
 //
 
 import { convertDataPoint } from "../../src/providers/google-health.js";
-import { account, observations, producer, recordedAt } from "./support.js";
+import {
+  account,
+  manualEntry,
+  observations,
+  producer,
+  recordedAt,
+  recordingMethods,
+} from "./support.js";
 
 const context = async () => ({
   producer: await producer,
@@ -229,10 +236,11 @@ describe("sleep", () => {
       [0, "min"],
       [31, "min"],
     ]);
-    expect(result.omissions).toEqual([
+    expect(result.omissions).toMatchObject([
       {
         element: "sleep.summary.stagesSummary[type=RESTLESS].minutes",
-        reason: "not-admitted",
+        reason: "unsupported-value",
+        diagnostic: "mobile-input.unsupported-source-value",
       },
     ]);
   });
@@ -254,7 +262,7 @@ describe("sleep", () => {
 test.each([
   [
     "bloodGlucose.specimen",
-    "not-admitted",
+    "unsupported-value",
     "blood-glucose",
     {
       bloodGlucose: {
@@ -265,13 +273,32 @@ test.each([
     },
   ],
   [
-    "exercise.interval",
-    "not-yet-implemented",
+    "bloodGlucose.specimen",
+    "unsupported-value",
+    "blood-glucose",
+    {
+      bloodGlucose: {
+        bloodGlucoseMilligramsPerDeciliter: 104,
+        specimen: "",
+        sampleTime,
+      },
+    },
+  ],
+  [
+    "exercise.exerciseType",
+    "unsupported-value",
     "exercise",
-    { exercise: { interval, exerciseType: "RUNNING" } },
+    { exercise: { interval, exerciseType: "EXERCISE_TYPE_UNSPECIFIED" } },
+  ],
+  [
+    "exercise.exerciseType",
+    "missing-required-evidence",
+    "exercise",
+    { exercise: { interval } },
   ],
   ["payload", "not-yet-implemented", "heart-rate", { heartRate: {} }],
   ["altitude", "not-admitted", "altitude", { altitude: {} }],
+  ["weight.weightGrams", "missing-required-evidence", "weight", {}],
   [
     "bodyFat.percentage",
     "invalid-value",
@@ -296,11 +323,54 @@ test.each([
     await context(),
   );
   expect(result.record).toBeUndefined();
-  expect(result.omissions).toEqual([{ element, reason }]);
+  expect(result.omissions).toMatchObject([{ element, reason }]);
+});
+
+test.each([
+  [
+    "mobile-input.unclassified",
+    "distance",
+    { distance: { millimeters: "90071992547409931", interval } },
+  ],
+  [
+    "mobile-input.value-outside-domain",
+    "distance",
+    { distance: { millimeters: "-90071992547409931", interval } },
+  ],
+  [
+    "mobile-input.value-outside-domain",
+    "body-fat",
+    { bodyFat: { percentage: 101, sampleTime } },
+  ],
+  [
+    "mobile-input.unsupported-source-value",
+    "blood-glucose",
+    {
+      bloodGlucose: {
+        bloodGlucoseMilligramsPerDeciliter: 104,
+        specimen: "TEARS",
+        sampleTime,
+      },
+    },
+  ],
+  ["mobile-input.not-yet-convertible", "heart-rate", { heartRate: {} }],
+  ["mobile-input.required-metadata-missing", "weight", {}],
+  ["mobile-input.required-metadata-missing", "weight", { weight: null }],
+])("reports %s", async (diagnostic, type, data) => {
+  const { omissions } = await convertDataPoint(
+    { name: nameOf(type), ...data },
+    await context(),
+  );
+  expect(omissions).toMatchObject([{ diagnostic }]);
 });
 
 test("ignores members it does not know", async () => {
-  const point = { ...weight, updateTime: "2026-08-20T15:26:00Z", labels: {} };
+  const point = {
+    ...weight,
+    updateTime: "2026-08-20T15:26:00Z",
+    labels: {},
+    steps: null,
+  };
   const [known, extended] = [
     await convertDataPoint(weight, await context()),
     await convertDataPoint(point, await context()),
@@ -321,7 +391,13 @@ test.each<[string, object]>([
   expect(result).toEqual({
     id: "point-1",
     sourceToken: type,
-    omissions: [{ element: type, reason: "not-admitted" }],
+    omissions: [
+      {
+        element: type,
+        reason: "not-admitted",
+        diagnostic: "mobile-input.unsupported-source-type",
+      },
+    ],
   });
 });
 
@@ -400,4 +476,63 @@ test.each<[string, object]>([
     code: "invalid-payload",
     path,
   });
+});
+
+test.each([
+  ["WEIGHTLIFTING", ["strength-training", "WEIGHTLIFTING"], undefined],
+  ["OTHER", ["other", "OTHER"], undefined],
+  ["EXERCISE_TYPE_FROM_LATER", ["other"], "EXERCISE_TYPE_FROM_LATER"],
+  // A name every object inherits.
+  ["constructor", ["other"], "constructor"],
+])("converts an exercise of the type %s", async (exerciseType, codes, text) => {
+  const result = await convertDataPoint(
+    { name: nameOf("exercise"), exercise: { interval, exerciseType } },
+    await context(),
+  );
+  const systems = [
+    "https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity",
+    "https://grovealliance.org/fhir/google-health/CodeSystem/google-health-exercise-type",
+  ];
+  const [observation] = observations(result);
+  expect(observation?.effectivePeriod).toMatchObject({
+    start: "2026-08-19T23:00:00-07:00",
+  });
+  expect(observation?.valueCodeableConcept).toStrictEqual({
+    coding: codes.map((code, index) => ({ system: systems[index], code })),
+    ...(text !== undefined && { text }),
+  });
+});
+
+test.each([
+  ["MANUAL", manualEntry],
+  ["ACTIVELY_MEASURED", undefined],
+  [undefined, undefined],
+])("states the recording method %s", async (recordingMethod, method) => {
+  const dataSource = { platform: "FITBIT", recordingMethod };
+  const data = [
+    weight,
+    { name: nameOf("exercise"), exercise: { interval, exerciseType: "GOLF" } },
+    {
+      name: nameOf("sleep"),
+      sleep: {
+        interval,
+        summary: {
+          minutesAsleep: "60",
+          stagesSummary: [{ type: "DEEP", minutes: "60" }],
+        },
+      },
+    },
+  ];
+  const results = await Promise.all(
+    data.map(async (point) =>
+      convertDataPoint({ ...point, dataSource }, await context()),
+    ),
+  );
+  // One each, and the two outputs of the sleep.
+  expect(results.flatMap(recordingMethods)).toEqual([
+    method,
+    method,
+    method,
+    method,
+  ]);
 });

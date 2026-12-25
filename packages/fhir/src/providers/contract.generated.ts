@@ -10,7 +10,26 @@
 
 import type { Measurement, ProviderSources } from "./contract.js";
 
-/** The measurements the connected providers report, from the Grove FHIR 0.10.0 release. */
+/** The guide's codes for a source element without an output, which a producer reports. */
+export type OmissionDiagnostic =
+  | "mobile-input.unclassified"
+  | "mobile-input.unsupported-source-type"
+  | "mobile-input.intentionally-unsupported-source-type"
+  | "mobile-input.not-yet-convertible"
+  | "mobile-input.platform-exclusive-source-type"
+  | "mobile-input.value-shape-invalid"
+  | "mobile-input.value-outside-domain"
+  | "mobile-input.unsupported-source-value"
+  | "mobile-input.required-metadata-missing"
+  | "mobile-input.required-component-missing"
+  | "mobile-input.effective-period-invalid"
+  | "mobile-input.conversion-instant-precedes-source-version"
+  | "mobile-input.text-not-unicode-scalar"
+  | "mobile-input.native-identifier-invalid"
+  | "mobile-input.recording-payload-too-large"
+  | "mobile-input.empty-recording-series";
+
+/** The measurements the connected providers report, from the Grove FHIR catalogs. */
 export const measurements: Readonly<Record<string, Measurement>> = {
   "active-energy": {
     profile:
@@ -26,6 +45,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "Period",
     quantity: {
       unit: { unit: "kcal", system: "http://unitsofmeasure.org", code: "kcal" },
+      minimum: 0,
     },
   },
   "basal-energy": {
@@ -42,6 +62,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "Period",
     quantity: {
       unit: { unit: "kcal", system: "http://unitsofmeasure.org", code: "kcal" },
+      minimum: 0,
     },
   },
   "blood-glucose-unspecified-specimen": {
@@ -61,6 +82,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
         system: "http://unitsofmeasure.org",
         code: "mg/dL",
       },
+      minimum: 0,
     },
   },
   "blood-pressure": {
@@ -83,6 +105,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
             system: "http://unitsofmeasure.org",
             code: "mm[Hg]",
           },
+          minimum: 0,
         },
       },
       {
@@ -94,6 +117,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
             system: "http://unitsofmeasure.org",
             code: "mm[Hg]",
           },
+          minimum: 0,
         },
       },
     ],
@@ -111,6 +135,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "kg", system: "http://unitsofmeasure.org", code: "kg" },
+      minimum: 0,
     },
   },
   "body-fat-percentage": {
@@ -142,6 +167,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "cm", system: "http://unitsofmeasure.org", code: "cm" },
+      minimum: 0,
     },
   },
   "body-temperature": {
@@ -156,6 +182,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "Cel", system: "http://unitsofmeasure.org", code: "Cel" },
+      minimum: -273.15,
     },
   },
   "body-water-mass": {
@@ -171,6 +198,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "kg", system: "http://unitsofmeasure.org", code: "kg" },
+      minimum: 0,
     },
   },
   "body-weight": {
@@ -185,6 +213,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "kg", system: "http://unitsofmeasure.org", code: "kg" },
+      minimum: 0,
     },
   },
   "bone-mass": {
@@ -200,6 +229,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "kg", system: "http://unitsofmeasure.org", code: "kg" },
+      minimum: 0,
     },
   },
   "corrected-qt-interval": {
@@ -215,6 +245,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "ms", system: "http://unitsofmeasure.org", code: "ms" },
+      minimum: 0,
     },
   },
   "deep-sleep-duration": {
@@ -230,8 +261,14 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "Period",
     quantity: {
       unit: { unit: "min", system: "http://unitsofmeasure.org", code: "min" },
+      minimum: 0,
     },
-    method: { code: "session-total", display: "Session total" },
+    method: {
+      system:
+        "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+      code: "session-total",
+      display: "Session total",
+    },
   },
   distance: {
     profile:
@@ -240,22 +277,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "Period",
     quantity: {
       unit: { unit: "m", system: "http://unitsofmeasure.org", code: "m" },
-    },
-  },
-  "electrodermal-activity": {
-    profile:
-      "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-electrodermal-activity",
-    codes: [
-      {
-        system:
-          "https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement",
-        code: "electrodermal-activity",
-        display: "Electrodermal activity",
-      },
-    ],
-    effective: "dateTime",
-    quantity: {
-      unit: { unit: "uS", system: "http://unitsofmeasure.org", code: "uS" },
+      minimum: 0,
     },
   },
   "extracellular-water-mass": {
@@ -272,6 +294,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "kg", system: "http://unitsofmeasure.org", code: "kg" },
+      minimum: 0,
     },
   },
   "flights-climbed": {
@@ -292,7 +315,6 @@ export const measurements: Readonly<Record<string, Measurement>> = {
         code: "{flights}",
       },
       minimum: 0,
-      integer: true,
     },
   },
   "heart-rate": {
@@ -311,6 +333,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
         system: "http://unitsofmeasure.org",
         code: "/min",
       },
+      minimum: 0,
     },
   },
   "heart-rate-variability-rmssd": {
@@ -327,6 +350,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime-or-Period",
     quantity: {
       unit: { unit: "ms", system: "http://unitsofmeasure.org", code: "ms" },
+      minimum: 0,
     },
   },
   "heart-rate-variability-sdnn": {
@@ -342,6 +366,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "ms", system: "http://unitsofmeasure.org", code: "ms" },
+      minimum: 0,
     },
   },
   "intracellular-water-mass": {
@@ -358,6 +383,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "kg", system: "http://unitsofmeasure.org", code: "kg" },
+      minimum: 0,
     },
   },
   "lean-body-mass": {
@@ -373,6 +399,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "kg", system: "http://unitsofmeasure.org", code: "kg" },
+      minimum: 0,
     },
   },
   "light-sleep-duration": {
@@ -388,8 +415,14 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "Period",
     quantity: {
       unit: { unit: "min", system: "http://unitsofmeasure.org", code: "min" },
+      minimum: 0,
     },
-    method: { code: "session-total", display: "Session total" },
+    method: {
+      system:
+        "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+      code: "session-total",
+      display: "Session total",
+    },
   },
   "muscle-mass": {
     profile:
@@ -404,6 +437,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "kg", system: "http://unitsofmeasure.org", code: "kg" },
+      minimum: 0,
     },
   },
   "oura-cardiovascular-age": {
@@ -420,6 +454,8 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "Period",
     quantity: {
       unit: { unit: "years", system: "http://unitsofmeasure.org", code: "a" },
+      minimum: 18,
+      maximum: 100,
     },
   },
   "oura-readiness-score": {
@@ -474,7 +510,12 @@ export const measurements: Readonly<Record<string, Measurement>> = {
       minimum: 0,
       maximum: 100,
     },
-    method: { code: "daily-mean", display: "Daily mean" },
+    method: {
+      system:
+        "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+      code: "daily-mean",
+      display: "Daily mean",
+    },
   },
   "pr-interval": {
     profile:
@@ -485,6 +526,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "ms", system: "http://unitsofmeasure.org", code: "ms" },
+      minimum: 0,
     },
   },
   "qrs-duration": {
@@ -496,6 +538,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "ms", system: "http://unitsofmeasure.org", code: "ms" },
+      minimum: 0,
     },
   },
   "qt-interval": {
@@ -507,6 +550,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "ms", system: "http://unitsofmeasure.org", code: "ms" },
+      minimum: 0,
     },
   },
   "rem-sleep-duration": {
@@ -522,8 +566,14 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "Period",
     quantity: {
       unit: { unit: "min", system: "http://unitsofmeasure.org", code: "min" },
+      minimum: 0,
     },
-    method: { code: "session-total", display: "Session total" },
+    method: {
+      system:
+        "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+      code: "session-total",
+      display: "Session total",
+    },
   },
   "respiratory-rate-average": {
     profile:
@@ -542,6 +592,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
         system: "http://unitsofmeasure.org",
         code: "/min",
       },
+      minimum: 0,
     },
   },
   "resting-heart-rate-daily-average": {
@@ -562,8 +613,14 @@ export const measurements: Readonly<Record<string, Measurement>> = {
         system: "http://unitsofmeasure.org",
         code: "/min",
       },
+      minimum: 0,
     },
-    method: { code: "daily-mean", display: "Daily mean" },
+    method: {
+      system:
+        "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+      code: "daily-mean",
+      display: "Daily mean",
+    },
   },
   "skin-temperature": {
     profile:
@@ -578,6 +635,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "Cel", system: "http://unitsofmeasure.org", code: "Cel" },
+      minimum: -273.15,
     },
   },
   "sleep-awake-duration": {
@@ -593,8 +651,14 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "Period",
     quantity: {
       unit: { unit: "min", system: "http://unitsofmeasure.org", code: "min" },
+      minimum: 0,
     },
-    method: { code: "session-total", display: "Session total" },
+    method: {
+      system:
+        "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+      code: "session-total",
+      display: "Session total",
+    },
   },
   "sleep-duration": {
     profile:
@@ -603,6 +667,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "Period",
     quantity: {
       unit: { unit: "h", system: "http://unitsofmeasure.org", code: "h" },
+      minimum: 0,
     },
   },
   "sleep-heart-rate": {
@@ -623,6 +688,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
         system: "http://unitsofmeasure.org",
         code: "/min",
       },
+      minimum: 0,
     },
   },
   "step-count": {
@@ -644,7 +710,6 @@ export const measurements: Readonly<Record<string, Measurement>> = {
         code: "{steps}",
       },
       minimum: 0,
-      integer: true,
     },
   },
   "vo2-max": {
@@ -665,6 +730,46 @@ export const measurements: Readonly<Record<string, Measurement>> = {
         system: "http://unitsofmeasure.org",
         code: "mL/kg/min",
       },
+      minimum: 0,
+    },
+  },
+  "withings-ecg-classification": {
+    profile:
+      "https://grovealliance.org/fhir/withings/StructureDefinition/withings-ecg-classification",
+    codes: [
+      {
+        system:
+          "https://grovealliance.org/fhir/withings/CodeSystem/withings-measurement",
+        code: "withings-ecg-classification",
+        display: "Withings ECG classification",
+      },
+    ],
+    effective: "dateTime",
+    method: {
+      system:
+        "https://grovealliance.org/fhir/withings/CodeSystem/withings-algorithm",
+      code: "ecg-atrial-fibrillation",
+      display: "Withings ECG atrial fibrillation algorithm",
+    },
+    result: {
+      system:
+        "https://grovealliance.org/fhir/withings/CodeSystem/withings-ecg-classification",
+      codes: [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+      ],
     },
   },
   "withings-nerve-health-score": {
@@ -701,6 +806,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "m/s", system: "http://unitsofmeasure.org", code: "m/s" },
+      minimum: 0,
     },
   },
   "withings-vascular-age": {
@@ -717,6 +823,7 @@ export const measurements: Readonly<Record<string, Measurement>> = {
     effective: "dateTime",
     quantity: {
       unit: { unit: "years", system: "http://unitsofmeasure.org", code: "a" },
+      minimum: 0,
     },
   },
   "withings-visceral-fat-index": {
@@ -739,9 +846,56 @@ export const measurements: Readonly<Record<string, Measurement>> = {
       },
     },
   },
+  workout: {
+    profile:
+      "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-mobile-workout",
+    codes: [
+      {
+        system:
+          "https://grovealliance.org/fhir/mobile/CodeSystem/grove-mobile-measurement",
+        code: "workout",
+        display: "Workout session",
+      },
+    ],
+    effective: "Period",
+    result: {
+      system:
+        "https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity",
+      codes: [
+        "running",
+        "walking",
+        "cycling",
+        "hiking",
+        "swimming",
+        "strength-training",
+        "high-intensity-interval-training",
+        "yoga",
+        "pilates",
+        "rowing",
+        "elliptical",
+        "stair-climbing",
+        "dancing",
+        "tennis",
+        "table-tennis",
+        "badminton",
+        "squash",
+        "basketball",
+        "soccer",
+        "american-football",
+        "baseball",
+        "volleyball",
+        "golf",
+        "boxing",
+        "martial-arts",
+        "skiing",
+        "snowboarding",
+        "other",
+      ],
+    },
+  },
 };
 
-/** The source rows of each provider, from the Grove FHIR 0.10.0 release. */
+/** The source rows of each provider, from the Grove FHIR catalogs. */
 export const sources: ProviderSources = {
   "google-health-api": {
     profile:
@@ -786,7 +940,11 @@ export const sources: ProviderSources = {
         {
           path: "dailyRespiratoryRate.breathsPerMinute",
           measurement: "respiratory-rate-average",
-          method: "daily-mean",
+          method: {
+            system:
+              "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+            code: "daily-mean",
+          },
         },
       ],
       "blood-glucose": [
@@ -825,7 +983,392 @@ export const sources: ProviderSources = {
         },
       ],
       exercise: [
-        { path: "exercise.interval", omission: "not-yet-implemented" },
+        {
+          path: "exercise.interval",
+          measurement: "workout",
+          activity: {
+            path: "exercise.exerciseType",
+            system:
+              "https://grovealliance.org/fhir/google-health/CodeSystem/google-health-exercise-type",
+            types: {
+              ACTIVITY: "other",
+              AEROBATICS: "other",
+              AEROBIC_WORKOUT: "other",
+              AFROBEATS: "dancing",
+              AIKIDO: "martial-arts",
+              AQUATHLON: "other",
+              AQUA_CYCLING: "other",
+              ARCHERY: "other",
+              ASSAULT_BIKE: "cycling",
+              ATV_RIDING: "other",
+              AXE_THROWING: "other",
+              BABY_CARRYING: "other",
+              BACHATA: "dancing",
+              BACKCOUNTRY_SKIING: "skiing",
+              BACKPACKING: "hiking",
+              BADMINTON: "badminton",
+              BALLET: "dancing",
+              BALLROOM_DANCE: "dancing",
+              BARRE3: "other",
+              BARRE_CLASS: "other",
+              BARRYS: "other",
+              BASEBALL: "baseball",
+              BASKETBALL: "basketball",
+              BATTLE_ROPES: "other",
+              BELLY_DANCE: "dancing",
+              BHANGRA: "dancing",
+              BIATHLON: "other",
+              BIKEPACKING: "cycling",
+              BIKING: "cycling",
+              BILLIARDS: "other",
+              BLIND_FOOTBALL: "soccer",
+              BMX: "cycling",
+              BOBSLEIGH: "other",
+              BOCCE_BALL: "other",
+              BODYBOARDING: "other",
+              BODY_FIT_TRAINING: "other",
+              BODY_WEIGHT: "strength-training",
+              BOLLYWOOD_DANCE: "dancing",
+              BOLLYX: "dancing",
+              BOOTCAMP: "other",
+              BOULDERING: "other",
+              BOULES: "other",
+              BOWLING: "other",
+              BOXING: "boxing",
+              BREAKDANCING: "dancing",
+              CALISTHENICS: "strength-training",
+              CAMOGIE: "other",
+              CANICROSS: "running",
+              CANOEING: "other",
+              CANOE_POLO: "other",
+              CANYONING: "other",
+              CAPOEIRA: "martial-arts",
+              CARDIO_KICKBOXING: "other",
+              CARDIO_SCULPT: "other",
+              CARDIO_WORKOUT: "other",
+              CARPENTRY: "other",
+              CATCH_WRESTLING: "martial-arts",
+              CAVING: "other",
+              CHEERLEADING: "other",
+              CHILDCARE: "other",
+              CIRCUIT_TRAINING: "other",
+              CLEANING: "other",
+              CLIMBING: "other",
+              CLOGGING: "dancing",
+              CLUB_PILATES: "pilates",
+              COLD_PLUNGE: "other",
+              CONTEMPORARY_DANCE: "dancing",
+              CONTRAST_THERAPY: "other",
+              COOKING: "other",
+              COREPOWER_YOGA: "yoga",
+              CORE_TRAINING: "strength-training",
+              CORNHOLE: "other",
+              COUNTRY_TWO_STEP: "dancing",
+              CRICKET: "other",
+              CROQUET: "other",
+              CROSSFIT: "other",
+              CROSS_COUNTRY_SKI: "skiing",
+              CROSS_TRAINING: "other",
+              CURLING: "other",
+              CYCLOCROSS: "cycling",
+              DANCEHALL_DANCE: "dancing",
+              DANCE_CARDIO: "dancing",
+              DANCING: "dancing",
+              DARTS: "other",
+              DEEP_WATER_SOLOING: "other",
+              DISC_GOLF: "other",
+              DIVING: "other",
+              DODGEBALL: "other",
+              DOG_WALKING: "walking",
+              DOWNHILL_SKI: "skiing",
+              DRAGON_BOATING: "other",
+              DRIVING: "other",
+              DRIVING_RANGE: "other",
+              DRY_TOOLING: "other",
+              DUATHLON: "other",
+              ELECTRIC_BIKE: "cycling",
+              ELECTRIC_SCOOTER: "other",
+              ELLIPTICAL: "elliptical",
+              EQUESTRIAN_SPORTS: "other",
+              ESPORTS: "other",
+              EXERCISE_CLASS: "other",
+              F45_TRAINING: "other",
+              FENCING: "other",
+              FIELD_HOCKEY: "other",
+              FIGURE_SKATING: "other",
+              FISHING: "other",
+              FITNESS_GAMING: "other",
+              FLAG_FOOTBALL: "other",
+              FLAMENCO: "dancing",
+              FLOORBALL: "other",
+              FOAM_ROLLING: "other",
+              FOILING: "other",
+              FOOTBALL_AMERICAN: "american-football",
+              FOOTBALL_AUSTRALIAN: "other",
+              FREEDIVING: "other",
+              FREE_WEIGHTS: "strength-training",
+              FRISBEE_PLAYING_GENERAL: "other",
+              FRONTENIS: "other",
+              FUNCTIONAL_STRENGTH_TRAINING: "strength-training",
+              FUTSAL: "soccer",
+              GAELIC_FOOTBALL: "other",
+              GARDENING: "other",
+              GOALBALL: "other",
+              GOLF: "golf",
+              GO_KARTING: "other",
+              GRAVEL_BIKING: "cycling",
+              GROCERY_SHOPPING: "other",
+              GYMNASTICS: "other",
+              HANDBALL: "other",
+              HAND_CYCLING: "cycling",
+              HEELS_DANCE: "dancing",
+              HEMA: "other",
+              HIIT: "high-intensity-interval-training",
+              HIKING: "hiking",
+              HIP_HOP: "dancing",
+              HOCKEY: "other",
+              HOEING: "other",
+              HOME_IMPROVEMENT: "other",
+              HORSEBACK_RIDING: "other",
+              HORSESHOES: "other",
+              HOUSEHOLD_CHORES: "other",
+              HOUSE_DANCE: "dancing",
+              HOUSE_MOVING: "other",
+              HUNTING: "other",
+              HURLING: "other",
+              HYROX: "other",
+              ICE_CLIMBING: "other",
+              ICE_SKATING: "other",
+              INCLINE_RUN: "running",
+              INCLINE_WALK: "walking",
+              INDOOR_CLIMBING: "other",
+              INTERVAL_WORKOUT: "other",
+              ISOMETRIC_TRAINING: "strength-training",
+              JAZZ_DANCE: "dancing",
+              JET_SKIING: "other",
+              JIU_JITSU: "martial-arts",
+              JUDO: "martial-arts",
+              JUMPING_ROPE: "other",
+              KABADDI: "other",
+              KARATE: "martial-arts",
+              KAYAKING: "other",
+              KENDO: "martial-arts",
+              KICKBOXING: "martial-arts",
+              KITESURFING: "other",
+              KIZOMBA: "dancing",
+              KNEEBOARDING: "other",
+              KRAV_MAGA: "martial-arts",
+              KRUMPING: "dancing",
+              KUNG_FU: "martial-arts",
+              KYUDO: "other",
+              LACROSSE: "other",
+              LATIN_BALLROOM: "dancing",
+              LAUNDRY: "other",
+              LAWN_BOWLING: "other",
+              LES_MILLS_BODY_COMBAT: "other",
+              LES_MILLS_THE_TRIP: "other",
+              LETHWEI: "martial-arts",
+              LINE_DANCING: "dancing",
+              LUGE: "other",
+              LYRICAL_DANCE: "dancing",
+              MARTIAL_ARTS: "martial-arts",
+              MAT_PILATES: "pilates",
+              MEDITATE: "other",
+              MERENGUE: "dancing",
+              MIXED_MARTIAL_ARTS: "martial-arts",
+              MOBILITY_TRAINING: "other",
+              MODERN_DANCE: "dancing",
+              MOTOCROSS: "other",
+              MOTORCYCLE: "other",
+              MOUNTAINEERING: "other",
+              MOUNTAIN_BIKE: "cycling",
+              MOWING_LAWN: "other",
+              MUAY_THAI: "martial-arts",
+              MULTISPORT: "other",
+              MUSICAL_PERFORMANCE: "other",
+              MUSICAL_THEATRE_DANCE: "dancing",
+              NETBALL: "other",
+              NORDIC_WALKING: "walking",
+              OBSTACLE_COURSE_RACING: "other",
+              OLYMPIC_WEIGHTLIFTING: "strength-training",
+              ONE_REBEL: "other",
+              ORANGETHEORY: "other",
+              ORIENTEERING: "other",
+              OTHER: "other",
+              OUTDOOR_BIKE: "cycling",
+              OUTDOOR_WORKOUT: "other",
+              OUTRIGGER_CANOEING: "other",
+              PADDLEBOARDING: "other",
+              PADEL: "other",
+              PAINTING: "other",
+              PARAGLIDING: "other",
+              PARA_ICE_HOCKEY: "other",
+              PARKOUR: "other",
+              PETANQUE: "other",
+              PHYSICAL_THERAPY: "other",
+              PICKELBALL: "other",
+              PILATES: "pilates",
+              PILATES_REFORMER: "pilates",
+              PLATFORM_TENNIS: "other",
+              PLYOMETRICS: "other",
+              POLE_FITNESS: "other",
+              POLO: "other",
+              POPPING_AND_LOCKING: "dancing",
+              POWERLIFTING: "strength-training",
+              POWER_WALKING: "walking",
+              PRANAYAMA: "other",
+              PURE_BARRE: "other",
+              PVOLVE: "other",
+              RACE_CAR_DRIVING: "other",
+              RACE_WALKING: "walking",
+              RACING_WHEELCHAIR: "other",
+              RACKETLON: "other",
+              RACKET_SPORTS: "other",
+              RACQUETBALL: "other",
+              RESISTANCE_BANDS: "strength-training",
+              ROCK_CLIMBING: "other",
+              ROLLERBLADING: "other",
+              ROLLER_SKATING: "other",
+              ROLLER_SKIING: "other",
+              ROWING: "rowing",
+              ROWING_MACHINE: "rowing",
+              ROW_HOUSE: "rowing",
+              RUCKING: "walking",
+              RUGBY: "other",
+              RUMBLE_BOXING: "boxing",
+              RUNNING: "running",
+              SAILING: "other",
+              SALSA: "dancing",
+              SAMBO: "martial-arts",
+              SANDBAG_TRAINING: "strength-training",
+              SAUNA: "other",
+              SAVATE: "martial-arts",
+              SCOOTERING: "other",
+              SCUBA_DIVING: "other",
+              SEPAK_TAKRAW: "other",
+              SHOOTING: "other",
+              SHOVELING: "other",
+              SHOWERING: "other",
+              SHUFFLE_DANCE: "dancing",
+              SKATEBOARDING: "other",
+              SKATING: "other",
+              SKELETON: "other",
+              SKIING: "skiing",
+              SKIJORING: "other",
+              SKIMBOARDING: "other",
+              SKI_ERG: "other",
+              SKYDIVING: "other",
+              SKYRUNNING: "running",
+              SLACKLINING: "other",
+              SLEDDING: "other",
+              SLED_PUSH: "other",
+              SNORKELING: "other",
+              SNOWBOARDING: "snowboarding",
+              SNOWMOBILING: "other",
+              SNOWSHOEING: "other",
+              SNOW_SPORT: "other",
+              SOCCER: "soccer",
+              SOFTBALL: "other",
+              SOLIDCORE: "other",
+              SOMATIC_MOVEMENT: "other",
+              SOULCYCLE: "cycling",
+              SPEARFISHING: "other",
+              SPEED_SKATING: "other",
+              SPIKEBALL: "other",
+              SPINNING: "cycling",
+              SPLITBOARDING: "snowboarding",
+              SPORT: "other",
+              SQUASH: "squash",
+              STAIRCLIMBER: "stair-climbing",
+              STATIONARY_BIKE: "cycling",
+              STEAM_ROOM: "other",
+              STEP_AEROBICS: "other",
+              STEP_TRAINING: "other",
+              STRENGTH_TRAINING: "strength-training",
+              STRETCHING: "other",
+              STROLLER_FITNESS: "other",
+              STROLLER_RUN: "running",
+              STROLLER_WALK: "walking",
+              SUMO_WRESTLING: "martial-arts",
+              SURFING: "other",
+              SURFSKI: "other",
+              SWIMMING: "swimming",
+              SWIMMING_OPEN_WATER: "swimming",
+              SWIMMING_POOL: "swimming",
+              SWIM_RUN: "other",
+              SWING_DANCE: "dancing",
+              SYNCHRONIZED_SWIMMING: "other",
+              TABATA_WORKOUT: "high-intensity-interval-training",
+              TABLE_TENNIS: "table-tennis",
+              TAEKWONDO: "martial-arts",
+              TAI_CHI: "martial-arts",
+              TANGO: "dancing",
+              TAP_DANCE: "dancing",
+              TCHOUKBALL: "other",
+              TECHNICAL_DIVING: "other",
+              TENNIS: "tennis",
+              TITLE_BOXING_CLUB: "boxing",
+              TRACK_AND_FIELD: "other",
+              TRACK_CYCLING: "cycling",
+              TRACK_RUN: "running",
+              TRAIL_RUN: "running",
+              TRAIN_TRAVEL: "other",
+              TRAMPOLINE: "other",
+              TREADMILL: "other",
+              TREADMILL_WALK: "walking",
+              TRIATHLON: "other",
+              TRX: "strength-training",
+              ULTIMATE_FRISBEE: "other",
+              ULTRA_RUNNING: "running",
+              UNICYCLING: "other",
+              VIA_FERRATA: "other",
+              VOGUING: "dancing",
+              VOLLEYBALL: "volleyball",
+              VOLLEYBALL_BEACH: "volleyball",
+              VR_FITNESS: "other",
+              WAKEBOARDING: "other",
+              WAKESURFING: "other",
+              WALKING: "walking",
+              WALK_WITH_WEIGHTS: "walking",
+              WATER_AEROBICS: "other",
+              WATER_JOGGING: "other",
+              WATER_POLO: "other",
+              WATER_SKIING: "other",
+              WATER_SPORT: "other",
+              WATER_TUBING: "other",
+              WATER_VOLLEYBALL: "other",
+              WEEDING: "other",
+              WEIGHTLIFTING: "strength-training",
+              WEIGHTS: "strength-training",
+              WEIGHT_MACHINES: "strength-training",
+              WHEELCHAIR: "other",
+              WHEELCHAIR_BASKETBALL: "basketball",
+              WHEELCHAIR_RACKET_SPORTS: "other",
+              WHEELCHAIR_RUGBY: "other",
+              WHEELCHAIR_TENNIS: "tennis",
+              WHITEWATER_RAFTING: "other",
+              WINDSURFING: "other",
+              WING_CHUN: "martial-arts",
+              WORKOUT: "other",
+              WRESTLING: "martial-arts",
+              Y7_STUDIO: "yoga",
+              YARD_WORK: "other",
+              YOGA: "yoga",
+              YOGA_ACRO: "yoga",
+              YOGA_AERIAL: "yoga",
+              YOGA_ASHTANGA: "yoga",
+              YOGA_BIKRAM: "yoga",
+              YOGA_HATHA: "yoga",
+              YOGA_KUNDALINI: "yoga",
+              YOGA_POWER: "yoga",
+              YOGA_RESTORATIVE: "yoga",
+              YOGA_VINYASA: "yoga",
+              YOGA_YIN: "yoga",
+              ZUMBA: "dancing",
+              EXERCISE_TYPE_UNSPECIFIED: null,
+            },
+          },
+        },
       ],
       "heart-rate": [{ path: "payload", omission: "not-yet-implemented" }],
     },
@@ -848,13 +1391,21 @@ export const sources: ProviderSources = {
         {
           path: "lowest_heart_rate",
           measurement: "sleep-heart-rate",
-          method: "session-minimum",
+          method: {
+            system:
+              "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+            code: "session-minimum",
+          },
         },
         { path: "average_hrv", omission: "not-admitted" },
         {
           path: "average_breath",
           measurement: "respiratory-rate-average",
-          method: "session-mean",
+          method: {
+            system:
+              "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+            code: "session-mean",
+          },
         },
       ],
       daily_spo2: [
@@ -866,7 +1417,8 @@ export const sources: ProviderSources = {
       workout: [
         {
           path: "start_datetime/end_datetime",
-          omission: "not-yet-implemented",
+          measurement: "workout",
+          activity: { path: "activity", types: {} },
         },
       ],
       vO2_max: [{ path: "vo2_max", measurement: "vo2-max" }],
@@ -935,18 +1487,195 @@ export const sources: ProviderSources = {
         {
           path: "data.hr_average",
           measurement: "sleep-heart-rate",
-          method: "session-mean",
+          method: {
+            system:
+              "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+            code: "session-mean",
+          },
         },
       ],
       "getsummary:rr_average": [
         {
           path: "data.rr_average",
           measurement: "respiratory-rate-average",
-          method: "session-mean",
+          method: {
+            system:
+              "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+            code: "session-mean",
+          },
         },
       ],
       "getworkouts:interval": [
-        { path: "startdate/enddate", omission: "not-yet-implemented" },
+        {
+          path: "startdate/enddate",
+          measurement: "workout",
+          activity: {
+            path: "category",
+            system:
+              "https://grovealliance.org/fhir/withings/CodeSystem/withings-workout-category",
+            types: {
+              "1": "walking",
+              "2": "running",
+              "3": "hiking",
+              "4": "other",
+              "5": "cycling",
+              "6": "cycling",
+              "7": "swimming",
+              "8": "other",
+              "9": "other",
+              "10": "other",
+              "11": "other",
+              "12": "tennis",
+              "13": "table-tennis",
+              "14": "squash",
+              "15": "badminton",
+              "16": "strength-training",
+              "17": "other",
+              "18": "elliptical",
+              "19": "pilates",
+              "20": "basketball",
+              "21": "soccer",
+              "22": "other",
+              "23": "other",
+              "24": "volleyball",
+              "25": "other",
+              "26": "other",
+              "27": "golf",
+              "28": "yoga",
+              "29": "dancing",
+              "30": "boxing",
+              "31": "other",
+              "32": "martial-arts",
+              "33": "martial-arts",
+              "34": "skiing",
+              "35": "snowboarding",
+              "36": "other",
+              "128": null,
+              "187": "rowing",
+              "188": "dancing",
+              "191": "baseball",
+              "192": "other",
+              "193": "other",
+              "194": "other",
+              "195": "other",
+              "196": "other",
+              "272": "other",
+              "306": "walking",
+              "307": "running",
+              "308": "cycling",
+              "455": "other",
+              "456": "other",
+              "457": "other",
+              "490": "volleyball",
+              "491": "stair-climbing",
+              "492": "other",
+              "493": "other",
+              "494": "other",
+              "495": "other",
+              "496": "other",
+              "497": "other",
+              "498": "running",
+              "499": "other",
+              "500": "other",
+              "501": "other",
+              "502": "other",
+              "503": "other",
+              "504": "other",
+              "505": "other",
+              "506": "other",
+              "507": "other",
+              "508": "other",
+              "509": "other",
+              "510": "other",
+              "511": "other",
+              "512": "other",
+              "513": "other",
+              "514": "other",
+              "515": "other",
+              "516": "other",
+              "517": "other",
+              "518": "cycling",
+              "519": "other",
+              "520": "other",
+              "521": "other",
+              "522": "other",
+              "523": "cycling",
+              "524": "cycling",
+              "525": "cycling",
+              "526": "cycling",
+              "527": "cycling",
+              "528": "cycling",
+              "529": "skiing",
+              "530": "skiing",
+              "531": "other",
+              "532": "other",
+              "534": "dancing",
+              "535": "martial-arts",
+              "536": "martial-arts",
+              "537": "martial-arts",
+              "538": "other",
+              "539": "other",
+              "540": "strength-training",
+              "541": "other",
+              "542": "walking",
+              "543": "walking",
+              "544": "dancing",
+              "545": "other",
+              "546": "other",
+              "547": "cycling",
+              "548": "other",
+              "549": "dancing",
+              "550": "high-intensity-interval-training",
+              "551": "other",
+              "552": "other",
+              "553": "other",
+              "554": "other",
+              "555": "other",
+              "556": "other",
+              "557": "other",
+              "558": "other",
+              "559": "walking",
+              "560": "other",
+              "561": "other",
+              "562": "other",
+              "563": "other",
+              "564": "other",
+              "565": "other",
+              "566": "walking",
+              "567": "martial-arts",
+              "568": "other",
+              "569": "other",
+              "570": "other",
+              "571": "strength-training",
+              "572": "other",
+              "573": "other",
+              "574": "other",
+              "575": "other",
+              "576": "other",
+              "577": "martial-arts",
+              "578": "other",
+              "579": "other",
+              "580": "other",
+              "581": "martial-arts",
+              "582": "martial-arts",
+              "583": "other",
+              "584": "other",
+              "585": "soccer",
+              "586": "other",
+              "587": "other",
+              "588": "other",
+              "589": "other",
+              "590": "other",
+              "591": "other",
+              "592": "other",
+              "593": "other",
+              "594": "walking",
+              "595": "rowing",
+              "596": "strength-training",
+              "597": "other",
+            },
+          },
+        },
       ],
       activityIntraday: [
         { path: "steps", omission: "not-yet-implemented" },
@@ -988,7 +1717,7 @@ export const sources: ProviderSources = {
         },
       ],
       "getmeas:130": [
-        { path: "measure.value", omission: "not-yet-implemented" },
+        { path: "measure.value", measurement: "withings-ecg-classification" },
       ],
       "getmeas:135": [
         { path: "measure.value*10^unit", measurement: "qrs-duration" },
@@ -1002,9 +1731,7 @@ export const sources: ProviderSources = {
       "getmeas:138": [
         { path: "measure.value*10^unit", measurement: "corrected-qt-interval" },
       ],
-      "getmeas:139": [
-        { path: "measure.value", omission: "not-yet-implemented" },
-      ],
+      "getmeas:139": [{ path: "measure.value", omission: "not-admitted" }],
       "getmeas:167": [
         {
           path: "measure.value*10^unit",
@@ -1030,16 +1757,24 @@ export const sources: ProviderSources = {
         },
       ],
       "getmeas:174": [
-        { path: "measure.value*10^unit", omission: "not-admitted" },
-      ],
-      "getmeas:175": [
-        { path: "measure.value*10^unit", omission: "not-admitted" },
-      ],
-      "getmeas:196": [
         {
           path: "measure.value*10^unit",
-          measurement: "electrodermal-activity",
+          omission: "not-admitted",
+          diagnostic: "mobile-input.intentionally-unsupported-source-type",
         },
+      ],
+      "getmeas:175": [
+        {
+          path: "measure.value*10^unit",
+          omission: "not-admitted",
+          diagnostic: "mobile-input.intentionally-unsupported-source-type",
+        },
+      ],
+      "getmeas:196": [
+        { path: "measure.value*10^unit", omission: "not-admitted" },
+      ],
+      "getmeas:229": [
+        { path: "measure.value*10^unit", omission: "not-admitted" },
       ],
       "getmeas:9+10": [
         {

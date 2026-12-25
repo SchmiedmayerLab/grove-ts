@@ -32,6 +32,21 @@ export const scale = (value: Decimal, power: number): Decimal | undefined =>
     ? undefined
     : { ...value, exponent: value.exponent + power };
 
+/** Below, at or above zero, as the exact value is less than, equal to or greater than the bound. */
+export const compare = (
+  { coefficient, exponent }: Decimal,
+  bound: number,
+): number => {
+  const other = decimal(bound);
+  if (other === undefined) return Number.NaN;
+  const shared = Math.min(exponent, other.exponent);
+  const difference =
+    coefficient * 10n ** BigInt(exponent - shared) -
+    other.coefficient * 10n ** BigInt(other.exponent - shared);
+  if (difference === 0n) return 0;
+  return difference < 0n ? -1 : 1;
+};
+
 const divideHalfEven = (dividend: bigint, divisor: bigint): bigint => {
   const quotient = dividend / divisor;
   const twice = 2n * (dividend % divisor);

@@ -7,26 +7,26 @@
 //
 
 /**
- * Projects the pinned Grove FHIR release into the constants of the exchange protocol and the
+ * Projects the pinned Grove FHIR catalogs into the constants of the exchange protocol and the
  * measurements and source rows of the connected providers.
  *
  *   node scripts/generate-provider-contract.mjs           rewrite the contract
  *   node scripts/generate-provider-contract.mjs --check   fail if it is stale
  */
 
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import process, { argv, stdout } from "node:process";
 import { fileURLToPath } from "node:url";
 import { formatSource } from "./format-source.mjs";
-import { contract, pin, verifyRelease } from "./grove-fhir-release.mjs";
+import { pin, unreleased } from "./grove-fhir-release.mjs";
 
 const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-await verifyRelease();
-const { value: adapter } = await contract("catalog/providers-adapter.json");
-const { value: catalog } = await contract("catalog/measurement-catalog.json");
-const { value: exchange } = await contract("catalog/exchange-protocol.json");
+const adapter = await unreleased("catalog/providers-adapter.json");
+const catalog = await unreleased("catalog/measurement-catalog.json");
+const exchange = await unreleased("catalog/exchange-protocol.json");
 for (const { schemaVersion, version } of [adapter, catalog, exchange]) {
   if (schemaVersion !== 0) {
     throw new Error(
@@ -53,11 +53,11 @@ const quantity = ({ system, code, unit, valueDomain }) => {
       throw new Error(`A bound of ${code} is not inclusive.`);
     }
   }
+  if (integerOnly) throw new Error(`${code} admits only integers.`);
   return {
     unit: { unit, system, code },
     ...(minimum && { minimum: minimum.value }),
     ...(maximum && { maximum: maximum.value }),
-    ...(integerOnly && { integer: true }),
   };
 };
 
@@ -65,6 +65,9 @@ const profileUrl = ({ owner = "mobile", profile }) => {
   const root = catalog.canonicalRoot.replace("/mobile/", "/" + owner + "/");
   return `${root}/${profile}`;
 };
+
+const AGGREGATION_METHODS =
+  "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method";
 
 /** The facts of a measurement an Observation states. */
 const measurement = (row) => ({
@@ -81,7 +84,10 @@ const measurement = (row) => ({
   effective: row.effective,
   ...(row.quantity && { quantity: quantity(row.quantity) }),
   ...(row.method && {
-    method: { code: row.method.code, display: row.method.display },
+    method: coding({ system: AGGREGATION_METHODS, ...row.method }),
+  }),
+  ...(row.valueKind === "codeableConcept" && {
+    result: { system: row.resultCodeSystem, codes: row.allowedValues },
   }),
   ...(row.valueKind === "components" && {
     components: row.components.map((component) => ({
@@ -93,46 +99,52 @@ const measurement = (row) => ({
 });
 
 /**
- * The conversions the modules scale by hand. A changed text means a changed conversion, so the
- * generation fails until the module follows it.
+ * The shared activity of each type a provider documents, or `null` for a type without an output.
+ * A provider that documents no types has none, and its text stands for the type.
  */
-const SCALED = {
-  "distance.millimeters": "millimetres divided by 1000 to UCUM m",
-  "height.heightMillimeters": "millimetres divided by 10 to UCUM cm",
-  "sleep.summary.minutesAsleep": "minutes divided by 60 to UCUM h",
-  total_sleep_duration: "seconds divided by 3600 to UCUM h",
-  "weight.weightGrams": "grams divided by 1000 to UCUM kg",
-  "getmeas:4": "provider SI value to UCUM cm",
+const activity = (
+  {
+    activityPath,
+    activityCodeSystem,
+    activityTypes = {},
+    activityMapping = {},
+    activityExclusions = [],
+  },
+  { allowedValues },
+) => {
+  const types = Object.keys(activityTypes);
+  if (types.length > 0 !== Boolean(activityCodeSystem)) {
+    throw new Error(`${activityPath} needs both types and a code system.`);
+  }
+  if (!allowedValues.includes("other")) {
+    throw new Error("The workout measurement does not admit other.");
+  }
+  for (const [type, code] of Object.entries(activityMapping)) {
+    if (!types.includes(type) || !allowedValues.includes(code)) {
+      throw new Error(`${activityPath} maps ${type} to ${code}.`);
+    }
+  }
+  return {
+    path: activityPath,
+    ...(activityCodeSystem && { system: activityCodeSystem }),
+    types: Object.fromEntries([
+      ...types.map((type) => [type, activityMapping[type] ?? "other"]),
+      ...activityExclusions.map((type) => [type, null]),
+    ]),
+  };
 };
-const UNSCALED = new Set([
-  undefined,
-  "identity UCUM Cel",
-  "identity UCUM kcal",
-  "identity UCUM m",
-  "integer count to UCUM {steps}",
-  "provider integer years to UCUM a",
-  "provider SI value to UCUM a",
-  "provider SI value to UCUM kg",
-  "provider SI value to UCUM m/s",
-  "provider SI value to UCUM mm[Hg]",
-  "provider SI value to UCUM ms",
-  "provider value to UCUM %",
-  "provider value to UCUM /min",
-  "provider value to UCUM Cel",
-  "unitless provider value to the dimensionless UCUM {score} annotation",
-]);
 
 const rows = new Map(catalog.measurements.map((row) => [row.id, row]));
 const used = new Set();
 
 /** An element with its measurement, or with the reason it has no output. */
 const element = (token, { path, status, ...facts }) => {
-  const { measurementIds = [], aggregationMethod = {}, unitConversion } = facts;
-  const expected = SCALED[token] ?? SCALED[path];
-  if (expected ? unitConversion !== expected : !UNSCALED.has(unitConversion)) {
-    throw new Error(`${token} ${path} converts by "${unitConversion}".`);
+  const { measurementIds = [], aggregationMethod = {} } = facts;
+  if (status === "intentionally-unsupported") {
+    const diagnostic = "mobile-input.intentionally-unsupported-source-type";
+    return { path, omission: "not-admitted", diagnostic };
   }
-  if (["deferred", "intentionally-unsupported", "unmodeled"].includes(status)) {
+  if (["deferred", "unmodeled"].includes(status)) {
     return { path, omission: "not-admitted" };
   }
   if (status === "mapped-standard") {
@@ -146,15 +158,19 @@ const element = (token, { path, status, ...facts }) => {
   }
   const [id] = measurementIds;
   const { valueKind } = rows.get(id);
-  if (valueKind === "codeableConcept") {
-    return { path, omission: "not-yet-implemented" };
-  }
-  if (valueKind !== "quantity" && valueKind !== "components") {
+  if (!["codeableConcept", "components", "quantity"].includes(valueKind)) {
     throw new Error(`${id} has the unknown value kind ${valueKind}.`);
   }
   used.add(id);
   const method = aggregationMethod[id];
-  return { path, measurement: id, ...(method && { method }) };
+  return {
+    path,
+    measurement: id,
+    ...(method && {
+      method: { system: AGGREGATION_METHODS, code: method },
+    }),
+    ...(facts.activityPath && { activity: activity(facts, rows.get(id)) }),
+  };
 };
 
 const sources = Object.fromEntries(
@@ -186,13 +202,36 @@ const sources = Object.fromEntries(
     },
   ]),
 );
-// The modules divide the seconds of these durations by hand, so another unit fails the generation.
-for (const id of used) {
-  const unit = { "sleep-duration": "h" }[id] ?? "min";
-  const { code } = rows.get(id).quantity ?? {};
-  if (/sleep(?:-awake)?-duration$/u.test(id) && code !== unit) {
-    throw new Error(`${id} has the unit ${code}, not ${unit}.`);
-  }
+const [manualEntry, ...others] = new Set(
+  adapter.providers.flatMap(({ captureModes }) =>
+    captureModes.map(({ recordingMethod }) =>
+      JSON.stringify(coding(recordingMethod)),
+    ),
+  ),
+);
+if (others.length > 0) {
+  throw new Error("The guide states manual entries with several codings.");
+}
+// The modules read, scale, pair and omit the providers' elements by hand. After a change of the guide,
+// compare them with its provider rows and the measurements these name, then update this digest. The
+// activity tables are left out, because the contract carries them.
+const REVIEWED =
+  "9c07a985f9ad9805dbc005260670f1b30a55b49ef7e6353de22cc0c2f7a3ae14";
+const reviewed = [
+  adapter.providers,
+  [...used].toSorted().map((id) => rows.get(id)),
+];
+const digest = createHash("sha256")
+  .update(
+    JSON.stringify(reviewed, (key, value) =>
+      /^activity(?:Types|Mapping|Exclusions)$/u.test(key) ? undefined : value,
+    ),
+  )
+  .digest("hex");
+if (digest !== REVIEWED) {
+  throw new Error(
+    `The guide states other provider rows or measurements, with the digest ${digest}. Review the modules against them.`,
+  );
 }
 const measurements = Object.fromEntries(
   [...used].toSorted().map((id) => [id, measurement(rows.get(id))]),
@@ -222,7 +261,18 @@ const protocol = {
   recordVersionExtension: exchange.extensions.recordVersion,
   providerExtension: adapter.providerExtension.url,
   sourceTypeExtension: adapter.sourceTypeExtension.url,
+  manualEntry: {
+    url: profileUrl({ profile: "grove-recording-method" }),
+    valueCoding: JSON.parse(manualEntry),
+  },
 };
+
+const diagnostics = exchange.producerDiagnostics
+  .filter(
+    ({ code, emittedBy }) =>
+      emittedBy === "client" && code.startsWith("mobile-input."),
+  )
+  .map(({ code }) => code);
 
 const HEADER = `//
 // This source file is part of the Grove open-source project
@@ -236,15 +286,18 @@ const HEADER = `//
 
 `;
 const outputs = {
-  "src/exchange/protocol.generated.ts": `${HEADER}/** The constants of the exchange protocol of the Grove FHIR ${pin.version} release. */
+  "src/exchange/protocol.generated.ts": `${HEADER}/** The constants of the Grove FHIR exchange protocol. */
 export const protocol = ${JSON.stringify(protocol)} as const;
 `,
   "src/providers/contract.generated.ts": `${HEADER}import type { Measurement, ProviderSources } from "./contract.js";
 
-/** The measurements the connected providers report, from the Grove FHIR ${pin.version} release. */
+/** The guide's codes for a source element without an output, which a producer reports. */
+export type OmissionDiagnostic = ${diagnostics.map((code) => JSON.stringify(code)).join(" | ")};
+
+/** The measurements the connected providers report, from the Grove FHIR catalogs. */
 export const measurements: Readonly<Record<string, Measurement>> = ${JSON.stringify(measurements)};
 
-/** The source rows of each provider, from the Grove FHIR ${pin.version} release. */
+/** The source rows of each provider, from the Grove FHIR catalogs. */
 export const sources: ProviderSources = ${JSON.stringify(sources)};
 `,
 };
@@ -256,7 +309,7 @@ for (const [name, text] of Object.entries(outputs)) {
     await writeFile(path, source);
     stdout.write(`Wrote ${name}\n`);
   } else if ((await readFile(path, "utf8").catch(() => "")) === source) {
-    stdout.write(`${name} of Grove FHIR ${pin.version} current\n`);
+    stdout.write(`${name} current\n`);
   } else {
     stdout.write(`${name} is stale; run pnpm run generate:providers\n`);
     process.exitCode = 1;

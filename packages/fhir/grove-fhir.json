@@ -8,8 +8,11 @@
     "org.grovealliance.fhir.questionnaire-0.10.0.tgz": "f1967e2a19041f3943f3aa7c0dfa55e931e5adf14914d8c00db03de06cb06dc4"
   },
   "unreleased": {
-    "commit": "9ec7bb431303ee8de54e112c6f237164f9a6a96c",
+    "commit": "8acb79bf9af8badadc65dae667c474931e447820",
     "files": {
+      "catalog/exchange-protocol.json": "ce3d749a845ce60ed61f3713450fa134c31a5e89be81e9792a5eaaaf469cce0d",
+      "catalog/measurement-catalog.json": "533590412e0b7354a8f5e82adf4b73234a50e2e663381f028683008a74bec9ce",
+      "catalog/providers-adapter.json": "db08147b9f8abd04226eb3bfc8b6562710c97a7532f7fbfa11cd49cad814225d",
       "catalog/questionnaire-translatable-texts.json": "439ddc8dc9886efe486b1042c15aaeb180f7b9384f15a7d2c4a8496ef4656435",
       "questionnaire/fixtures/translation/cases.json": "241c8ba2d6bc7ea366380c25b5845e189f7c32bb7b7e17da55ea40fdc651b723"
     }

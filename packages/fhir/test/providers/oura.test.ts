@@ -13,8 +13,15 @@ import {
   convertDailySpo2,
   convertSleep,
   convertVo2Max,
+  convertWorkout,
 } from "../../src/providers/oura.js";
-import { observations, producer, recordedAt } from "./support.js";
+import {
+  manualEntry,
+  observations,
+  producer,
+  recordedAt,
+  recordingMethods,
+} from "./support.js";
 
 const context = async () => ({
   producer: await producer,
@@ -91,7 +98,7 @@ describe("convertSleep", () => {
         method: { coding: [{ code: "session-mean" }] },
       },
     ]);
-    expect(result.omissions).toEqual([
+    expect(result.omissions).toMatchObject([
       { element: "average_hrv", reason: "not-admitted" },
     ]);
   });
@@ -102,7 +109,7 @@ describe("convertSleep", () => {
       await context(),
     );
     expect(result.record).toBeUndefined();
-    expect(result.omissions).toEqual([
+    expect(result.omissions).toMatchObject([
       { element: "total_sleep_duration", reason: "invalid-value" },
     ]);
   });
@@ -115,12 +122,36 @@ describe("convertSleep", () => {
   ])("treats the type %s as converted: %s", async (type, converted) => {
     const result = await convertSleep({ ...sleep, type }, await context());
     expect(result.record !== undefined).toBe(converted);
-    expect(result.omissions).toEqual(
-      converted ? [] : [{ element: "type", reason: "not-admitted" }],
+    expect(result.omissions).toMatchObject(
+      converted ? [] : [{ element: "type", reason: "unsupported-value" }],
     );
   });
 
   test.each([
+    ["bedtime_start", { bedtime_start: null }],
+    ["bedtime_start", { bedtime_start: null, bedtime_end: null }],
+    ["bedtime_end", { bedtime_end: undefined }],
+  ])("omits a sleep without %s", async (element, change) => {
+    const result = await convertSleep({ ...sleep, ...change }, await context());
+    expect(result.record).toBeUndefined();
+    expect(result.omissions).toMatchObject([
+      {
+        element,
+        reason: "missing-required-evidence",
+        diagnostic: "mobile-input.required-metadata-missing",
+      },
+    ]);
+  });
+
+  test("refuses a malformed bedtime beside a missing one", async () => {
+    const document = { ...sleep, bedtime_start: null, bedtime_end: "late" };
+    await expect(convertSleep(document, await context())).rejects.toMatchObject(
+      { code: "invalid-payload", path: "bedtime_end" },
+    );
+  });
+
+  test.each([
+    ["bedtime_start", ""],
     ["bedtime_start", "2026-11-01T01:30:00"],
     ["bedtime_start", "2026-02-30T01:30:00Z"],
     ["bedtime_start", "0000-02-28T01:30:00Z"],
@@ -187,7 +218,13 @@ test("reports a document without its value", async () => {
     ["spo2_percentage.average", "vascular_age", "daily_activity"].map(
       (element) => [
         undefined,
-        [{ element, reason: "missing-required-evidence" }],
+        [
+          {
+            element,
+            reason: "missing-required-evidence",
+            diagnostic: "mobile-input.required-metadata-missing",
+          },
+        ],
       ],
     ),
   );
@@ -211,5 +248,74 @@ test("requires the participant's zone and a key space", async () => {
   ).rejects.toMatchObject({
     code: "invalid-configuration",
     path: "documentKeySpace.system",
+  });
+});
+
+describe("convertWorkout", () => {
+  const workout = {
+    id: "workout-one",
+    activity: "walking",
+    day: "2026-08-20",
+    start_datetime: "2026-08-20T07:00:00.000-07:00",
+    end_datetime: "2026-08-20T07:45:00.000-07:00",
+    intensity: "moderate",
+    source: "confirmed",
+  };
+
+  test("keeps the activity as text and derives none from it", async () => {
+    const result = await convertWorkout(workout, await context());
+    expect(result.sourceToken).toBe("workout");
+    expect(observations(result)[0]).toMatchObject({
+      effectivePeriod: {
+        start: workout.start_datetime,
+        end: workout.end_datetime,
+      },
+    });
+    expect(observations(result)[0]?.valueCodeableConcept).toStrictEqual({
+      coding: [
+        {
+          system:
+            "https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity",
+          code: "other",
+        },
+      ],
+      text: "walking",
+    });
+  });
+
+  test.each([undefined, null, "", " "])(
+    "omits the activity %o",
+    async (activity) => {
+      const result = await convertWorkout(
+        { ...workout, activity },
+        await context(),
+      );
+      expect(result.record).toBeUndefined();
+      expect(result.omissions).toMatchObject([
+        { element: "activity", reason: "missing-required-evidence" },
+      ]);
+    },
+  );
+
+  test("refuses a workout that does not end after its start", async () => {
+    await expect(
+      convertWorkout(
+        { ...workout, end_datetime: workout.start_datetime },
+        await context(),
+      ),
+    ).rejects.toMatchObject({ code: "invalid-payload", path: "end_datetime" });
+  });
+
+  test.each([
+    ["manual", manualEntry],
+    ["MANUAL", undefined],
+    ["confirmed", undefined],
+    [undefined, undefined],
+  ])("states the recording method of the source %s", async (source, method) => {
+    const result = await convertWorkout(
+      { ...workout, source },
+      await context(),
+    );
+    expect(recordingMethods(result)).toEqual([method]);
   });
 });
