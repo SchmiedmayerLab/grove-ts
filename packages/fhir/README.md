@@ -109,6 +109,22 @@ The [Grove FHIR notice](GROVE-FHIR-NOTICE.md) covers the LOINC, UCUM and FHIR co
 ## Questionnaire Translations
 
 `@schmiedmayerlab/grove-fhir/questionnaire-translation` lists the texts of a FHIR Questionnaire that a participant sees, the languages it offers, and the texts without a translation, by the rules of the Grove FHIR Questionnaire guide.
+A text in the base language has no translation of its own, so skip that language when you look for missing ones.
+
+```typescript
+import {
+  questionnaireLanguages,
+  untranslatedTexts,
+} from "@schmiedmayerlab/grove-fhir/questionnaire-translation";
+
+for (const language of questionnaireLanguages(questionnaire)) {
+  if (language !== questionnaire.language) {
+    console.log(language, untranslatedTexts(questionnaire, language));
+  }
+}
+```
+
+`questionnaireTranslatableTexts` has the rules themselves, and its `revision` names the guide commit they come from.
 The guide's shared test cases are published as `@schmiedmayerlab/grove-fhir/questionnaire-translation-cases.json`.
 
 ## Validation Rules

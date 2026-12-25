@@ -28,7 +28,8 @@ const source = await unreleased(
   "catalog/questionnaire-translatable-texts.json",
 );
 requireKnownCatalog(source, pin.version);
-const { version, translationExtension, skippedItems, texts } = source;
+const { translationExtension, skippedItems, texts } = source;
+const revision = pin.unreleased.commit;
 const cases = await unreleased("questionnaire/fixtures/translation/cases.json");
 
 const catalog = `//
@@ -53,14 +54,15 @@ export type TranslatableTextStep =
 
 /** Where a Questionnaire holds the texts a participant sees. */
 export interface TranslatableTextsCatalog {
-  readonly version: string;
+  /** The Grove FHIR commit the catalog comes from. */
+  readonly revision: string;
   readonly translationExtension: string;
   readonly skippedItems: ReadonlyArray<{ readonly extension: string; readonly valueBoolean: boolean }>;
   readonly texts: ReadonlyArray<{ readonly id: string; readonly path: readonly TranslatableTextStep[] }>;
 }
 
 /** The Grove FHIR catalog of the Questionnaire texts a participant sees. */
-export const questionnaireTranslatableTexts: TranslatableTextsCatalog = ${JSON.stringify({ version, translationExtension, skippedItems, texts })};
+export const questionnaireTranslatableTexts: TranslatableTextsCatalog = ${JSON.stringify({ revision, translationExtension, skippedItems, texts })};
 `;
 
 const outputs = [

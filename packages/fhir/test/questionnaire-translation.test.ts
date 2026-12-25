@@ -7,6 +7,7 @@
 //
 
 import fixtures from "../fixtures/questionnaire-translation-cases.json" with { type: "json" };
+import groveFhir from "../grove-fhir.json" with { type: "json" };
 import { requireKnownCatalog } from "../scripts/translatable-texts-catalog.mjs";
 import {
   questionnaireLanguages,
@@ -142,6 +143,60 @@ test("reads only ValueSets among the resources a reference names", () => {
   expect(paths(contained({ compose, resourceType: "CodeSystem" }))).toEqual([]);
 });
 
+test("names a ValueSet used for answers and units by its first kind in the catalog", () => {
+  const questionnaire = {
+    ...contained({ url: "https://example.org/vs", compose }),
+    item: [
+      {
+        answerValueSet: "#answers",
+        extension: [
+          {
+            url: "http://hl7.org/fhir/StructureDefinition/questionnaire-unitValueSet",
+            valueCanonical: "https://example.org/vs",
+          },
+        ],
+      },
+    ],
+  };
+  expect(
+    translatableTexts(questionnaire).map(({ id, path }) => ({ id, path })),
+  ).toEqual([{ id: "unitValueSetDisplay", path: display }]);
+});
+
+test.each([
+  ["https://example.org/vs", true],
+  ["https://example.org/vs|", true],
+  ["https://example.org/vs|1|2", true],
+  ["https://example.org/vs|1", false],
+])("resolves the canonical %s: %s", (answerValueSet, resolved) => {
+  const questionnaire = {
+    ...contained({ url: "https://example.org/vs", version: "1|2", compose }),
+    item: [{ answerValueSet }],
+  };
+  expect(paths(questionnaire)).toEqual(resolved ? [display] : []);
+});
+
+test("names the pinned guide commit", () => {
+  expect(questionnaireTranslatableTexts.revision).toBe(
+    groveFhir.unreleased.commit,
+  );
+});
+
+test("returns a blank translation that does not count", () => {
+  const questionnaire = {
+    language: "en",
+    title: "Sleep",
+    _title: { extension: [translation("de", " ")] },
+  };
+  expect(textTranslation(questionnaire, "title", "de")).toBe(" ");
+  expect(untranslatedTexts(questionnaire, "de")).toEqual([
+    "Questionnaire.title",
+  ]);
+  expect(untranslatedTexts(questionnaire, "en")).toEqual([
+    "Questionnaire.title",
+  ]);
+});
+
 test("reads a ValueSet that several items share once", () => {
   const read = vi.fn(() => compose);
   const questionnaire = contained({}, 50);
@@ -213,6 +268,15 @@ describe("the catalog", () => {
     ["unknown step", withStep({})],
     ["null", withStep(null)],
     ["unless", withStep({ unless: 1 })],
+    ["end in a string", { ...catalog, texts: [{ id: "unit", path: [] }] }],
+    [
+      "end in a string",
+      { ...catalog, texts: [{ id: "unit", path: ["item", { repeat: "x" }] }] },
+    ],
+    [
+      "translationExtension",
+      { ...catalog, translationExtension: "https://example.org/other" },
+    ],
   ])("is refused for its %s", (name, changed) => {
     expect(() => {
       requireKnownCatalog(changed, "0.10.0");
