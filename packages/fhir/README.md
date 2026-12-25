@@ -190,7 +190,8 @@ const point = await convertDataPoint(dataPoint, {
 - `importKey` identifies a source record that has no identifier of its own: a Withings activity row, or a Google Health data point without a `name`.
   The application assigns one key to each such record, not to a batch, and keeps it.
 
-A result has a `record` with its Bundle, unless the conversion is refused, and `omissions` that name each element left out, the reason and the guide's diagnostic code.
+Each result lists its omissions with their element, reason and diagnostic code.
+A successful conversion also returns the record and its Bundle.
 A workout states a shared activity beside the provider's own type; Oura documents no types, so its text is kept instead.
 Native heart rate series are omitted.
 A `ConversionError` names the faulty member in `path`: `invalid-payload` is a fault in this record, including its `recordedAt`, `timeZone` or `importKey`, and `invalid-configuration` one that every record would repeat.
