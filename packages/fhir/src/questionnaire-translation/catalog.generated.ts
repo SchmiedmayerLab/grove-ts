@@ -35,7 +35,7 @@ export interface TranslatableTextsCatalog {
 
 /** The Grove FHIR catalog of the Questionnaire texts a participant sees. */
 export const questionnaireTranslatableTexts: TranslatableTextsCatalog = {
-  revision: "9ec7bb431303ee8de54e112c6f237164f9a6a96c",
+  revision: "8acb79bf9af8badadc65dae667c474931e447820",
   translationExtension: "http://hl7.org/fhir/StructureDefinition/translation",
   skippedItems: [
     {
