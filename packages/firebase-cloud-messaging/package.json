@@ -60,7 +60,7 @@
   },
   "devDependencies": {
     "@schmiedmayerlab/grove-configurations": "workspace:*",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "firebase-admin": "^14.7.0",
