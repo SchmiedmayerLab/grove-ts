@@ -56,12 +56,12 @@
   },
   "devDependencies": {
     "@schmiedmayerlab/grove-configurations": "workspace:*",
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.5",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "expect-type": "^1.4.0",
     "oxlint": "^1.98.0",
-    "oxlint-tsgolint": "^7.0.2009",
+    "oxlint-tsgolint": "^7.1.2000",
     "rimraf": "^6.1.5",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
