@@ -1,0 +1,23 @@
+//
+// This source file is part of the Grove open-source project
+//
+// SPDX-FileCopyrightText: 2026 Stanford University and the project authors (see CONTRIBUTORS.md)
+//
+// SPDX-License-Identifier: MIT
+//
+
+import type { UserInfo as AuthUserInfo } from "firebase/auth";
+
+/**
+ * Converts complete Firebase UserInfo to plain object with properties
+ */
+export const getUserInfo = (user: AuthUserInfo) => ({
+  displayName: user.displayName,
+  email: user.email,
+  phoneNumber: user.phoneNumber,
+  photoURL: user.photoURL,
+  providerId: user.providerId,
+  uid: user.uid,
+});
+
+export type UserInfo = ReturnType<typeof getUserInfo>;

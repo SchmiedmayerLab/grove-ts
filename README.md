@@ -102,6 +102,9 @@ Configurations needs TypeScript 6 as `typescript` for typescript-eslint, so it p
 ESLint in every package loads typescript-eslint through configurations, so it uses TypeScript 6 there.
 The documentation site keeps TypeScript 6 because TypeDoc supports up to TypeScript 6.0.
 
+The repository scripts in `scripts` are TypeScript files that Node.js runs directly, so they may only use syntax that Node.js can strip.
+`pnpm run typecheck` checks them together with the packages.
+
 Run the complete local quality gate before requesting review:
 
 ```bash

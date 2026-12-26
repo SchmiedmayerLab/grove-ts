@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import * as sonner from "sonner";
 import { Toaster, toast } from "./Toaster";
 
@@ -27,6 +27,39 @@ describe("Toaster", () => {
 
     const toastVisible = await screen.findByText("Lorem");
     expect(toastVisible).toBeInTheDocument();
+  });
+
+  it("uses theme tokens and keeps custom styles", async () => {
+    render(
+      <Toaster
+        style={{ zIndex: 5 }}
+        toastOptions={{
+          classNames: { title: "custom-title", description: "custom-text" },
+        }}
+      />,
+    );
+    act(() => {
+      toast("Themed", { description: "Details" });
+    });
+
+    const title = await screen.findByText("Themed");
+    const toaster = title.closest<HTMLElement>("[data-sonner-toaster]");
+    expect(toaster?.style.getPropertyValue("--normal-bg")).toBe(
+      "var(--color-popover)",
+    );
+    expect(toaster?.style.getPropertyValue("--normal-border")).toBe(
+      "var(--color-border)",
+    );
+    expect(toaster?.style.getPropertyValue("--normal-text")).toBe(
+      "var(--color-popover-foreground)",
+    );
+    expect(toaster?.style.fontFamily).toBe("inherit");
+    expect(toaster?.style.zIndex).toBe("5");
+    expect(title).toHaveClass("custom-title");
+    expect(screen.getByText("Details")).toHaveClass(
+      "custom-text",
+      "in-data-[styled=true]:text-inherit!",
+    );
   });
 
   it("calls toast error with default duration 5000ms", () => {

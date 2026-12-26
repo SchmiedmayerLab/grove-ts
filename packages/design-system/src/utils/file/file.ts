@@ -8,6 +8,9 @@
 
 /**
  * Downloads provided file.
+ *
+ * The link is in the document while it is clicked. The object URL is released 40 seconds later,
+ * because a browser can read it after `click()` returns, for example once the user allows the download.
  */
 export const downloadFile = (
   src: File | Blob | MediaSource,
@@ -18,9 +21,11 @@ export const downloadFile = (
   const link = document.createElement("a");
   link.href = url;
   link.download = fileName;
+  document.body.append(link);
   link.click();
+  link.remove();
 
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 40_000);
 };
 
 /**

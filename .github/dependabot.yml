@@ -8,19 +8,24 @@
 
 version: 2
 multi-ecosystem-groups:
-  weekly-dependencies:
+  monthly-dependencies:
     schedule:
-      interval: weekly
+      interval: monthly
 updates:
   - package-ecosystem: github-actions
     directory: /
     patterns: ["*"]
-    multi-ecosystem-group: weekly-dependencies
+    multi-ecosystem-group: monthly-dependencies
+    cooldown:
+      default-days: 7
+      exclude: ["SchmiedmayerLab/*"]
   # Dependabot updates pnpm-lock.yaml through the npm ecosystem, including the documentation site workspace.
   - package-ecosystem: npm
     directory: /
     patterns: ["*"]
-    multi-ecosystem-group: weekly-dependencies
+    multi-ecosystem-group: monthly-dependencies
+    cooldown:
+      default-days: 7
     ignore:
       # `typescript` stays TypeScript 6 for the tools that need its compiler API, such as typescript-eslint and TypeDoc.
       - dependency-name: typescript

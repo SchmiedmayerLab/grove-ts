@@ -29,6 +29,9 @@ interface ErrorProps extends ComponentProps<"p"> {
 /**
  * A component for displaying inline error messages in forms fields and other UI elements.
  *
+ * A message has the `alert` role, so screen readers announce it when it appears.
+ * The empty element is not an alert.
+ *
  * @example
  * ```tsx
  * // Basic usage
@@ -53,6 +56,7 @@ export const Error = ({
   return (
     <p
       data-slot="error"
+      role={children ? "alert" : undefined}
       className={cn(
         "text-destructive mt-1.5 mb-1 text-xs leading-none",
         "min-h-5", // min-h-5 guarantees consistent spacing between Form fields

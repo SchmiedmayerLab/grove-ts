@@ -25,6 +25,7 @@ const entries: Array<readonly [string, string]> = [
   ["GroveProvider", "src/GroveProvider.tsx"],
   ["forms", "src/forms/index.tsx"],
   ["messages", "src/messages/index.ts"],
+  ["firebase", "src/firebase/index.ts"],
   ...fs
     .readdirSync(path.resolve(import.meta.dirname, `src/components`))
     .map((name): readonly [string, string] => [
@@ -36,12 +37,6 @@ const entries: Array<readonly [string, string]> = [
     .map((name): readonly [string, string] => [
       `molecules/${name}`,
       `src/molecules/${name}/index.tsx`,
-    ]),
-  ...fs
-    .readdirSync(path.resolve(import.meta.dirname, `src/modules`))
-    .map((name): readonly [string, string] => [
-      `modules/${name}`,
-      `src/modules/${name}/index.tsx`,
     ]),
   ...fs
     .readdirSync(path.resolve(import.meta.dirname, `src/utils`))

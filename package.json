@@ -20,13 +20,14 @@
     "type": "git",
     "url": "git+https://github.com/SchmiedmayerLab/grove-ts.git"
   },
+  "type": "module",
   "scripts": {
     "build": "pnpm -r --filter \"./packages/*\" run build",
     "build:fhir": "pnpm --filter @schmiedmayerlab/grove-fhir run build",
     "build:utils": "pnpm --filter @schmiedmayerlab/grove-firebase-utils run build",
     "build:cloud-messaging": "pnpm --filter @schmiedmayerlab/grove-firebase-cloud-messaging run build",
     "clean": "pnpm -r --filter \"./packages/*\" run clean",
-    "configure:trusted-publishing": "node scripts/configure-trusted-publishing.mjs",
+    "configure:trusted-publishing": "node scripts/configureTrustedPublishing.ts",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "prelint": "pnpm --filter @schmiedmayerlab/grove-configurations run build",
@@ -38,39 +39,42 @@
     "analyze": "knip --include files,dependencies,unlisted,exports --no-config-hints && knip --cycles --workspace '!packages/fhir' --no-config-hints",
     "pretest": "pnpm run build",
     "test": "pnpm run test:release && pnpm -r --filter \"./packages/*\" run test",
-    "test:release": "node --test scripts/*.test.mjs",
+    "test:release": "node --test scripts/*.test.ts",
     "test:coverage": "pnpm -r --filter \"./packages/*\" run test:coverage",
     "test:fhir": "pnpm --filter @schmiedmayerlab/grove-fhir run test",
     "test:utils": "pnpm --filter @schmiedmayerlab/grove-firebase-utils run test",
     "test:cloud-messaging": "pnpm --filter @schmiedmayerlab/grove-firebase-cloud-messaging run test",
-    "typecheck": "pnpm -r --filter \"./packages/*\" run typecheck",
-    "pack:check": "node scripts/verify-packages.mjs",
+    "typecheck": "tsc -p scripts && pnpm -r --filter \"./packages/*\" run typecheck",
+    "pack:check": "node scripts/verifyPackages.ts",
     "pack:lint": "pnpm -r --filter \"./packages/*\" run lint:package",
-    "audit": "node scripts/audit-dependencies.mjs root",
-    "audit:production": "node scripts/audit-dependencies.mjs production",
+    "audit": "node scripts/auditDependencies.ts root",
+    "audit:production": "node scripts/auditDependencies.ts production",
     "audit:signatures": "pnpm audit signatures",
     "validate": "pnpm run build && pnpm run format:check && pnpm run lint:ci && pnpm run analyze && pnpm run typecheck && pnpm test && pnpm run docs:ci && pnpm run pack:check && pnpm run pack:lint && pnpm run audit",
     "predocs": "pnpm --filter @schmiedmayerlab/grove-configurations run build",
     "docs": "pnpm --filter @schmiedmayerlab/grove-docs run dev",
     "predocs:ci": "pnpm --filter @schmiedmayerlab/grove-configurations run build",
     "docs:ci": "pnpm --filter @schmiedmayerlab/grove-docs run build",
-    "pages:build": "pnpm run showcase && pnpm run docs:ci && node scripts/prepare-pages.mjs",
+    "pages:build": "pnpm run showcase && pnpm run docs:ci && node scripts/preparePages.ts",
     "showcase": "pnpm --filter @schmiedmayerlab/grove-design-system run build-storybook && pnpm run showcase:generate",
-    "showcase:generate": "node scripts/generate-showcase.mjs"
+    "showcase:generate": "node scripts/generateShowcase.ts"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",
-    "@storybook/react-vite": "^11.0.6",
-    "knip": "^6.56.0",
+    "@storybook/react-vite": "^11.0.7",
+    "@types/node": "^24.19.5",
+    "knip": "^6.57.0",
     "oxfmt": "^0.83.0",
-    "playwright": "^1.66.0",
-    "publint": "^0.3.25"
+    "playwright": "^1.66.1",
+    "publint": "^0.3.25",
+    "type-fest": "^2.19.0",
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=24.15",
     "pnpm": ">=12"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.30.1",
   "knip": {
     "ignoreWorkspaces": [
       "packages/design-system/docs"
@@ -78,10 +82,10 @@
     "workspaces": {
       ".": {
         "entry": [
-          "scripts/*.mjs"
+          "scripts/*.ts"
         ],
         "project": [
-          "scripts/**/*.mjs"
+          "scripts/**/*.ts"
         ],
         "ignoreDependencies": [
           "@arethetypeswrong/cli",

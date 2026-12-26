@@ -150,8 +150,13 @@ export const enMessages = {
     submit: "Sign In",
     invalidCredentialsError:
       "Provided credentials are wrong. Please try again.",
-    firebaseError: "Sign in error: {code}. Please try again.",
+    errorWithCode: "Sign in error: {code}. Please try again.",
     unknownError: "Unknown error. Please try again.",
+  },
+  slider: {
+    minimum: "Minimum",
+    maximum: "Maximum",
+    thumb: "Value {position} of {count}",
   },
   spinner: {
     label: "Loading...",

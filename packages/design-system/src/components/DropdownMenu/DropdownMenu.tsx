@@ -9,7 +9,9 @@
 import { Check, ChevronRight, Circle } from "lucide-react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
+import { usePortalContainer } from "@/GroveProvider";
 import { cn } from "@/utils/className";
+import { menuClasses } from "./menuClasses";
 
 /**
  * Root container for DropdownMenu components.
@@ -40,10 +42,17 @@ export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 
 /**
- * Portal for rendering dropdown content outside its parent hierarchy.
- * Prevents layout issues in complex UIs.
+ * Renders dropdown content in a portal, inside the `root` of the nearest `GroveProvider` or `document.body`.
  */
-export const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
+export const DropdownMenuPortal = ({
+  container,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.Portal>) => (
+  <DropdownMenuPrimitive.Portal
+    container={usePortalContainer(container)}
+    {...props}
+  />
+);
 
 /**
  * Creates a submenu within a dropdown menu.
@@ -72,8 +81,8 @@ export const DropdownMenuSubTrigger = ({
   <DropdownMenuPrimitive.SubTrigger
     data-slot="dropdown-menu-sub-trigger"
     className={cn(
-      "focus:bg-accent data-[state=open]:bg-accent flex cursor-default items-center gap-2 rounded-xs px-2 py-1.5 text-sm outline-hidden select-none **:[svg]:size-4",
-      inset && "pl-8",
+      menuClasses.subTrigger,
+      inset && menuClasses.inset,
       className,
     )}
     {...props}
@@ -93,7 +102,8 @@ export const DropdownMenuSubContent = ({
   <DropdownMenuPrimitive.SubContent
     data-slot="dropdown-menu-sub-content"
     className={cn(
-      "animate-entrance-fade-slide bg-popover text-popover-foreground z-50 min-w-32 overflow-hidden rounded-md border p-1",
+      menuClasses.content,
+      "max-h-(--radix-dropdown-menu-content-available-height)",
       className,
     )}
     {...props}
@@ -105,6 +115,7 @@ type DropdownMenuContentProps = ComponentProps<
 > & {
   /**
    * Controls Portal's container.
+   * Defaults to the `root` of the nearest `GroveProvider`, or `document.body`.
    * Pass `null` to disable portal.
    */
   container?: HTMLElement | null;
@@ -142,7 +153,9 @@ export const DropdownMenuContent = ({
       data-slot="dropdown-menu-content"
       sideOffset={sideOffset}
       className={cn(
-        "animate-entrance-fade-slide bg-popover text-popover-foreground z-50 min-w-32 overflow-hidden rounded-md border p-1 shadow-md",
+        menuClasses.content,
+        "shadow-md",
+        "max-h-(--radix-dropdown-menu-content-available-height)",
         className,
       )}
       {...props}
@@ -151,9 +164,7 @@ export const DropdownMenuContent = ({
   return container === null ? (
     content
   ) : (
-    <DropdownMenuPrimitive.Portal container={container}>
-      {content}
-    </DropdownMenuPrimitive.Portal>
+    <DropdownMenuPortal container={container}>{content}</DropdownMenuPortal>
   );
 };
 
@@ -188,11 +199,7 @@ export const DropdownMenuItem = ({
 }) => (
   <DropdownMenuPrimitive.Item
     data-slot="dropdown-menu-item"
-    className={cn(
-      "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center gap-2 rounded-xs px-2 py-1.5 text-sm outline-hidden transition select-none data-disabled:pointer-events-none data-disabled:opacity-50 **:[svg]:size-4",
-      inset && "pl-8",
-      className,
-    )}
+    className={cn(menuClasses.item, inset && menuClasses.inset, className)}
     {...props}
   />
 );
@@ -221,14 +228,11 @@ export const DropdownMenuCheckboxItem = ({
 }: ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) => (
   <DropdownMenuPrimitive.CheckboxItem
     data-slot="dropdown-menu-checkbox-item"
-    className={cn(
-      "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center rounded-xs py-1.5 pr-2 pl-8 text-sm outline-hidden transition select-none data-disabled:pointer-events-none data-disabled:opacity-50",
-      className,
-    )}
+    className={cn(menuClasses.indicatorItem, className)}
     checked={checked}
     {...props}
   >
-    <span className="absolute left-2 flex size-3.5 items-center justify-center">
+    <span className={menuClasses.indicator}>
       <DropdownMenuPrimitive.ItemIndicator>
         <Check className="size-4" />
       </DropdownMenuPrimitive.ItemIndicator>
@@ -256,13 +260,10 @@ export const DropdownMenuRadioItem = ({
 }: ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) => (
   <DropdownMenuPrimitive.RadioItem
     data-slot="dropdown-menu-radio-item"
-    className={cn(
-      "focus:bg-accent focus:text-accent-foreground relative flex cursor-default items-center rounded-xs py-1.5 pr-2 pl-8 text-sm outline-hidden transition select-none data-disabled:pointer-events-none data-disabled:opacity-50",
-      className,
-    )}
+    className={cn(menuClasses.indicatorItem, className)}
     {...props}
   >
-    <span className="absolute left-2 flex size-3.5 items-center justify-center">
+    <span className={menuClasses.indicator}>
       <DropdownMenuPrimitive.ItemIndicator>
         <Circle className="size-2 fill-current" />
       </DropdownMenuPrimitive.ItemIndicator>
@@ -299,11 +300,7 @@ export const DropdownMenuLabel = ({
 }: DropdownMenuLabelProps) => (
   <DropdownMenuPrimitive.Label
     data-slot="dropdown-menu-label"
-    className={cn(
-      "px-2 py-1.5 text-sm font-semibold",
-      inset && "pl-8",
-      className,
-    )}
+    className={cn(menuClasses.label, inset && menuClasses.inset, className)}
     {...props}
   />
 );
@@ -329,7 +326,7 @@ export const DropdownMenuSeparator = ({
 }: ComponentProps<typeof DropdownMenuPrimitive.Separator>) => (
   <DropdownMenuPrimitive.Separator
     data-slot="dropdown-menu-separator"
-    className={cn("bg-muted -mx-1 my-1 h-px", className)}
+    className={cn(menuClasses.separator, className)}
     {...props}
   />
 );
@@ -352,7 +349,7 @@ export const DropdownMenuShortcut = ({
 }: ComponentProps<"span">) => (
   <span
     data-slot="dropdown-menu-shortcut"
-    className={cn("ml-auto text-xs tracking-widest opacity-60", className)}
+    className={cn(menuClasses.shortcut, className)}
     {...props}
   />
 );

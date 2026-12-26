@@ -16,7 +16,7 @@ SPDX-License-Identifier: MIT
   Change both together; src/theme/tailwind.test.ts fails when they differ.
   The dark theme lives only in src/theme/dark.ts and is applied by GroveProvider.
   Theme tokens are emitted as variables on :root, so `var(--color-*)` works anywhere.
-  GroveProvider overrides them below its theme boundary when a color scheme or theme is set.
+  GroveProvider overrides them on the document root when a color scheme or theme is set.
 */
 @theme static {
   --color-surface: rgb(250 250 249);
@@ -65,6 +65,54 @@ SPDX-License-Identifier: MIT
 
 @utility interactive-opacity {
   @apply focus-ring transition hover:opacity-60;
+}
+
+/*
+  The chevron of Select as an image, for `native-select-chevron`.
+  An image can't read theme tokens, so each color scheme has its own, inherited from the element with the theme.
+*/
+@layer theme {
+  :root,
+  [data-grove-color-scheme="light"] {
+    --native-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-opacity='.5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  [data-grove-color-scheme="dark"] {
+    --native-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+
+/*
+  Replaces the arrow of a native select, whose position the browser fixes, with the chevron of Select.
+  A select has no pseudo-elements, so the chevron is a background image.
+*/
+@utility native-select-chevron {
+  appearance: none;
+  background-image: var(--native-select-chevron);
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
+
+  /* More specific than a padding utility such as `px-2`, so the text never runs under the chevron. */
+  select& {
+    padding-inline-end: 2.25rem;
+  }
+
+  &:dir(rtl) {
+    background-position-x: 0.75rem;
+  }
+
+  /* Drawing the half-transparent chevron twice makes it darker, like the one of Select. */
+  &:hover:not(:disabled) {
+    background-image:
+      var(--native-select-chevron), var(--native-select-chevron);
+  }
+
+  /* The arrow of the browser follows the forced colors, an image doesn't. */
+  @media (forced-colors: active) {
+    appearance: auto;
+    background-size: 0;
+  }
 }
 
 @utility hide-all-hidden {
