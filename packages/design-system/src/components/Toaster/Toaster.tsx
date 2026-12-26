@@ -20,11 +20,13 @@ interface ToasterProps extends ToasterPropsBase {}
 
 /**
  * Maps Sonner's color variables to theme tokens, so toasts follow the theme that applies to the toaster.
+ * Sonner also sets a system font, which `inherit` replaces with the font of the page.
  */
 const themeStyle = {
   "--normal-bg": "var(--color-popover)",
   "--normal-border": "var(--color-border)",
   "--normal-text": "var(--color-popover-foreground)",
+  fontFamily: "inherit",
 } as CSSProperties;
 
 /**
@@ -42,7 +44,7 @@ const themeClassNames = {
 
 /**
  * Toaster context provider.
- * Toasts use the colors of the active Grove theme.
+ * Toasts use the colors of the active Grove theme and the font of the page.
  */
 export const Toaster = ({ toastOptions, style, ...props }: ToasterProps) => {
   const t = useGroveTranslations();
