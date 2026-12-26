@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import { getUserName } from "@/modules/auth/user";
+import { getUserName } from "./getUserName";
 
 describe("user", () => {
   describe("getUserName", () => {

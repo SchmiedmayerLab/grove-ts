@@ -9,6 +9,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
+import { findOptionalPeerErrors } from "./optional-peers.mjs";
 import { readPublicWorkspacePackages, repositoryRoot } from "./workspaces.mjs";
 
 const publicPackages = await readPublicWorkspacePackages();
@@ -123,6 +124,15 @@ for (const { manifest, workspace } of publicPackages) {
       `${label}: package target ${target} is missing`,
     );
   }
+
+  errors.push(
+    ...findOptionalPeerErrors({
+      manifest,
+      packageFiles,
+      readPackageFile: (path) =>
+        readFileSync(join(repositoryRoot, workspace, path), "utf8"),
+    }).map((message) => `${label}: ${message}`),
+  );
 
   const exportKeys = new Set(Object.keys(manifest.exports ?? {}));
   for (const path of packageFiles) {

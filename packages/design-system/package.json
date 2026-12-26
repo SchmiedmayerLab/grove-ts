@@ -271,6 +271,10 @@
       "types": "./dist/molecules/NotFound.d.ts",
       "default": "./dist/molecules/NotFound.js"
     },
+    "./molecules/SignInForm": {
+      "types": "./dist/molecules/SignInForm.d.ts",
+      "default": "./dist/molecules/SignInForm.js"
+    },
     "./GroveProvider": {
       "types": "./dist/GroveProvider.d.ts",
       "default": "./dist/GroveProvider.js"
@@ -283,9 +287,9 @@
       "types": "./dist/messages.d.ts",
       "default": "./dist/messages.js"
     },
-    "./modules/auth": {
-      "types": "./dist/modules/auth.d.ts",
-      "default": "./dist/modules/auth.js"
+    "./firebase": {
+      "types": "./dist/firebase.d.ts",
+      "default": "./dist/firebase.js"
     },
     "./utils/className": {
       "types": "./dist/utils/className.d.ts",
@@ -346,6 +350,10 @@
     "./utils/getOrdinalSuffix": {
       "types": "./dist/utils/getOrdinalSuffix.d.ts",
       "default": "./dist/utils/getOrdinalSuffix.js"
+    },
+    "./utils/getUserName": {
+      "types": "./dist/utils/getUserName.d.ts",
+      "default": "./dist/utils/getUserName.js"
     },
     "./utils/notImplementedToast": {
       "types": "./dist/utils/notImplementedToast.d.ts",
@@ -433,6 +441,11 @@
     "firebase": "^13.5.0",
     "react": "^19",
     "react-dom": "^19"
+  },
+  "peerDependenciesMeta": {
+    "firebase": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=24.15"

@@ -35,7 +35,8 @@ export default defineConfig({
     },
     {
       files: [
-        "src/modules/auth/SignInForm/EmailPasswordForm/EmailPasswordForm.test.tsx",
+        "src/firebase/createFirebaseSignIn.test.tsx",
+        "src/molecules/SignInForm/SignInForm.test.tsx",
       ],
       rules: {
         // This credential is synthetic test data.

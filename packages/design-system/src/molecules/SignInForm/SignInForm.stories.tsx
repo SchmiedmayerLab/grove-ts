@@ -7,15 +7,11 @@
 //
 
 import type { Meta, StoryObj } from "@storybook/react";
-import type { Auth, AuthProvider } from "firebase/auth";
 import { fn } from "storybook/test";
 import { SignInForm } from "./SignInForm";
 
-const authMock = {} as Auth;
-const providerMock = {} as AuthProvider;
-
 const meta: Meta<typeof SignInForm> = {
-  title: "Modules/SignInForm",
+  title: "Molecules/SignInForm",
   component: SignInForm,
   decorators: [
     (Story) => (
@@ -25,12 +21,10 @@ const meta: Meta<typeof SignInForm> = {
     ),
   ],
   args: {
-    auth: authMock,
-    signInWithPopup: fn(),
-    signInWithEmailAndPassword: fn(),
+    onEmailPasswordSubmit: fn(() => Promise.resolve()),
     providers: [
-      { name: "Google", provider: providerMock },
-      { name: "Apple", provider: providerMock },
+      { name: "Google", signIn: fn(() => Promise.resolve()) },
+      { name: "Apple", signIn: fn(() => Promise.resolve()) },
     ],
   },
 };
@@ -49,7 +43,7 @@ export const Default: Story = {};
  */
 export const SsoOnly: Story = {
   args: {
-    enableEmailPassword: false,
+    onEmailPasswordSubmit: undefined,
   },
 };
 
@@ -68,5 +62,15 @@ export const EmailPasswordOnly: Story = {
 export const LargeButtons: Story = {
   args: {
     buttonSize: "lg",
+  },
+};
+
+/**
+ * Submit any email and password to see the error for wrong credentials.
+ */
+export const InvalidCredentials: Story = {
+  args: {
+    onEmailPasswordSubmit: () => Promise.reject(new Error("Wrong password")),
+    mapError: () => ({ type: "invalidCredentials" }),
   },
 };
