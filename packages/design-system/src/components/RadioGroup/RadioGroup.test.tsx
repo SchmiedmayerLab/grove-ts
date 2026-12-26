@@ -26,6 +26,40 @@ describe("RadioGroup component", () => {
     expect(screen.getAllByRole("radio")).toHaveLength(3);
   });
 
+  it("disables a single option", () => {
+    const onChange = vitest.fn();
+    render(
+      <RadioGroup
+        options={[
+          { label: "Open", value: "open" },
+          { label: "Closed", value: "closed", disabled: true },
+        ]}
+        onChange={onChange}
+      />,
+    );
+
+    const disabledOption = screen.getByRole("radio", { name: "Closed" });
+    expect(screen.getByRole("radio", { name: "Open" })).toBeEnabled();
+    expect(disabledOption).toBeDisabled();
+
+    fireEvent.click(disabledOption);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("passes the properties of an option to its radio", () => {
+    render(
+      <RadioGroup
+        options={[
+          { label: "Open", value: "open", id: "open", className: "size-5" },
+        ]}
+      />,
+    );
+
+    const radio = screen.getByRole("radio", { name: "Open" });
+    expect(radio).toHaveAttribute("id", "open");
+    expect(radio).toHaveClass("size-5");
+  });
+
   it("respects the defaultValue prop", () => {
     render(<RadioGroup options={options} defaultValue="option2" />);
 
