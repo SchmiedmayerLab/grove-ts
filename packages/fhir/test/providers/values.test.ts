@@ -13,6 +13,7 @@ import {
   nearestDouble,
   scale,
 } from "../../src/providers/decimal.js";
+import { timeZoneNames } from "../../src/providers/time-zones.generated.js";
 import { Zone } from "../../src/providers/zone.js";
 
 const scaled = (value: number | string, power: number): number | undefined => {
@@ -197,9 +198,28 @@ describe("zones", () => {
     ["US/pacific", "2026-08-20", "timeZone"],
     ["AMERICA/LOS_ANGELES", "2026-08-20", "timeZone"],
     ["Asia/KOLKATA", "2026-08-20", "timeZone"],
+    ["America/Los_angeles", "2026-08-20", "timeZone"],
+    ["America/Buenos_aires", "2026-08-20", "timeZone"],
+    ["US/PAcific", "2026-08-20", "timeZone"],
+    ["Etc/Utc", "2026-08-20", "timeZone"],
   ])("refuses %s on %s", (zone, date, path) => {
     expect(() => day(zone, date)).toThrow(
       expect.objectContaining({ code: "invalid-payload", path }),
     );
+  });
+
+  test("accepts every name of the IANA release", () => {
+    expect(timeZoneNames.size).toBeGreaterThan(500);
+    for (const name of timeZoneNames) {
+      expect(new Zone(name, "timeZone").name).toBe(name);
+    }
+  });
+
+  test("accepts a zone the runtime lists and the IANA release lacks", () => {
+    // Stands in for a zone newer than the release: Intl takes PST, and here also lists it.
+    const list = vi.spyOn(Intl, "supportedValuesOf").mockReturnValue(["PST"]);
+    expect(new Zone("PST", "timeZone").name).toBe("PST");
+    list.mockRestore();
+    expect(() => new Zone("PST", "timeZone")).toThrow();
   });
 });

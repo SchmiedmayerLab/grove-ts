@@ -9,22 +9,16 @@
 import type * as R4 from "fhir/r4.js";
 import { ConversionError, requireText } from "../exchange/error.js";
 import { dateTimeAt } from "../exchange/instant.js";
+import { timeZoneNames } from "./time-zones.generated.js";
 
 const DAY = 86_400_000;
 
-/** The names Intl takes from ICU that the IANA database does not have, such as `PST`. */
-const NOT_IANA = new Set(
-  "ACT AET AGT ART AST BET BST CAT CNT CST CTT EAT ECT IET IST JST MIT NET NST PLT PNT PRT PST SST VST US/PACIFIC-NEW CANADA/EAST-SASKATCHEWAN".split(
-    " ",
-  ),
-);
-
 /**
- * An offset, or a name in a case that no IANA name has, such as `utc`, `US/pacific` or `JAPAN`.
- * Only `NZ-CHAT` has four capitals in a row.
+ * Whether the IANA database has a name in this spelling. Intl itself also takes an offset, any
+ * case, and names such as `PST`. Its own list covers zones newer than the generated names.
  */
-const MISSPELLED =
-  /(?:^[^A-Z])|(?:^[A-Z][a-z]{1,2}$)|\/[a-z]|(?<!NZ-)[A-Z]{4}/u;
+const isTimeZoneName = (name: string): boolean =>
+  timeZoneNames.has(name) || Intl.supportedValuesOf("timeZone").includes(name);
 
 type Effective = Pick<
   R4.Observation,
@@ -41,14 +35,7 @@ export class Zone {
     this.name = requireText("invalid-payload", path, name);
     this.#path = path;
     try {
-      // Intl also takes an offset such as `+02:00`, and names in any case.
-      if (
-        MISSPELLED.test(this.name) ||
-        /^SystemV\//iu.test(this.name) ||
-        NOT_IANA.has(this.name.toUpperCase())
-      ) {
-        throw new RangeError();
-      }
+      if (!isTimeZoneName(this.name)) throw new RangeError();
       this.#formatter = new Intl.DateTimeFormat("en-US", {
         calendar: "gregory",
         day: "numeric",

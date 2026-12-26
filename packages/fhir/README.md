@@ -186,7 +186,7 @@ const point = await convertDataPoint(dataPoint, {
 - `recordedAt` belongs to one source record and is stored with it.
   A first conversion uses the current time.
   Convert fetched data with the stored instant first: if `record.version` differs from the stored version, or the conversion is refused at `recordedAt` because Withings states a later change, the content changed, so convert it again with the current time.
-- `timeZone` is the participant's zone on that day, from the device or the participant, never the server's.
+- `timeZone` is the IANA name of the participant's zone on that day, in its exact spelling, from the device or the participant, never the server's.
 - `importKey` identifies a source record that has no identifier of its own: a Withings activity row, or a Google Health data point without a `name`.
   The application assigns one key to each such record, not to a batch, and keeps it.
 
@@ -230,6 +230,8 @@ A hand-written `src/modules/<name>.custom.ts` adds functions to a module; it may
 
 `scripts/generate-provider-contract.mjs` writes the exchange protocol constants and the measurements and source rows of the providers from catalogs pinned the same way.
 
+`scripts/generate-time-zones.mjs` writes the time zone names the provider conversions accept from a release of the IANA Time Zone Database, which it checks against a pinned SHA-256 digest.
+
 ```sh
 pnpm run generate:zod       # rewrite the generated schemas
 pnpm run check:zod          # fail if they differ from a fresh generation
@@ -241,6 +243,8 @@ pnpm run generate:translation # rewrite the translatable texts and shared cases
 pnpm run check:translation    # fail if they differ from a fresh generation
 pnpm run generate:providers # rewrite the provider contract from the pinned catalogs
 pnpm run check:providers    # fail if it differs from a fresh generation
+pnpm run generate:time-zones # rewrite the time zone names
+pnpm run check:time-zones    # fail if they differ from a fresh generation
 ```
 
 Generation fails when the release states one of the implemented invariants with an expression other than the one its implementation was written for.

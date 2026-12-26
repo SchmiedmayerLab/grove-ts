@@ -13,7 +13,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { pid } from "node:process";
 import { fileURLToPath } from "node:url";
 import { fetchBytes } from "./fetch-bytes.mjs";
@@ -24,14 +24,14 @@ const REPOSITORY = "https://github.com/SchmiedmayerLab/grove-fhir";
 export const pin = JSON.parse(
   await readFile(join(PACKAGE_ROOT, "grove-fhir.json"), "utf8"),
 );
-const CACHE = join(PACKAGE_ROOT, ".fhir-cache");
+export const CACHE = join(PACKAGE_ROOT, ".fhir-cache");
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 /** Downloads a file once into the cache and returns its path; `expected` is its SHA-256. */
-const download = async (url, path, expected) => {
+export const download = async (url, path, expected) => {
   if (typeof expected !== "string" || !/^[\da-f]{64}$/u.test(expected)) {
-    throw new Error(`grove-fhir.json pins no SHA-256 digest for ${url}.`);
+    throw new Error(`No SHA-256 digest is pinned for ${url}.`);
   }
   const cached = await readFile(path).catch(() => undefined);
   if (cached !== undefined && sha256(cached) === expected) return path;
@@ -70,20 +70,24 @@ export const unreleased = async (path) => {
   return JSON.parse(await readFile(file, "utf8"));
 };
 
-const archiveMember = async (name, member) => {
+/** The bytes of the members of a gzipped tar archive, one after another. */
+export const archiveMembers = (archive, members) => {
   // A fixed path, so a writable directory early in PATH cannot stand in for tar.
-  const result = spawnSync(
-    "/usr/bin/tar",
-    ["-xzOf", await asset(name), member],
-    { maxBuffer: 64 * 1024 * 1024 },
-  );
+  const result = spawnSync("/usr/bin/tar", ["-xzOf", archive, ...members], {
+    maxBuffer: 64 * 1024 * 1024,
+  });
   if (result.status !== 0 || result.stdout.length === 0) {
     const reason =
       result.error?.message || result.stderr.toString().trim() || "it is empty";
-    throw new Error(`Could not read ${member} from ${name}: ${reason}`);
+    throw new Error(
+      `Could not read ${members.join(", ")} from ${basename(archive)}: ${reason}`,
+    );
   }
   return result.stdout;
 };
+
+const archiveMember = async (name, member) =>
+  archiveMembers(await asset(name), [member]);
 
 /** Fails unless the release records the pinned commit as its source and the pinned packages. */
 export const verifyRelease = async () => {

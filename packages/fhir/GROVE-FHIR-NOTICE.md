@@ -27,4 +27,5 @@ This material contains content from LOINC (https://loinc.org). LOINC is copyrigh
 This material contains UCUM unit codes. UCUM is copyright © 1999-2026 Regenstrief Institute, Inc. and available under the license at https://ucum.org/trac.
 The exchange records use an ISO/IEEE 11073-10101 nomenclature code. These codes are copyright © IEEE and ISO and are used here only to identify standard concepts.
 Google Health API, Oura and Withings API identifiers and field names in the provider contract originate from their respective owners and are used here only to identify source API concepts for interoperability. The MIT license applies to Grove-authored definitions; it does not grant rights in that material.
+The time zone names come from the IANA Time Zone Database, which is in the public domain.
 FHIR® is the registered trademark of HL7 and is used with the permission of HL7. HL7 R4 material is copyright © HL7 International.
