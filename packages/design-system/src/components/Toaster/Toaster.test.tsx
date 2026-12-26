@@ -53,6 +53,7 @@ describe("Toaster", () => {
     expect(toaster?.style.getPropertyValue("--normal-text")).toBe(
       "var(--color-popover-foreground)",
     );
+    expect(toaster?.style.fontFamily).toBe("inherit");
     expect(toaster?.style.zIndex).toBe("5");
     expect(title).toHaveClass("custom-title");
     expect(screen.getByText("Details")).toHaveClass(
