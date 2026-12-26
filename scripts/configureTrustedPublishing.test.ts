@@ -13,7 +13,7 @@ import {
   githubRepositoryFromManifest,
   selectWorkspacePackageNames,
   validateTrustedPublisherTarget,
-} from "./configure-trusted-publishing.mjs";
+} from "./configureTrustedPublishing.ts";
 
 const packages = [
   { name: "@scope/first" },
@@ -58,6 +58,7 @@ describe("Trusted Publisher target validation", () => {
     assert.equal(
       githubRepositoryFromManifest({
         repository: {
+          type: "git",
           url: "git+https://github.com/SchmiedmayerLab/grove-ts.git",
         },
       }),
@@ -111,7 +112,7 @@ describe("Trusted Publisher target validation", () => {
 
 describe("Trusted Publisher configuration", () => {
   it("configures every package for OIDC publishing", async () => {
-    const calls = [];
+    const calls: [command: string, arguments_: string[]][] = [];
     await configureTrustedPublishing({
       execute: async (...arguments_) => {
         calls.push(arguments_);

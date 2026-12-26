@@ -6,10 +6,13 @@
 // SPDX-License-Identifier: MIT
 //
 
+// The page.evaluate callback runs in the browser.
+/// <reference lib="dom" />
+
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize, resolve, sep } from "node:path";
-import { chromium } from "playwright";
+import { type Browser, chromium } from "playwright";
 
 const storybookDirectory = resolve("packages/design-system/storybook-static");
 const documentationImageDirectory = resolve(
@@ -18,7 +21,7 @@ const documentationImageDirectory = resolve(
 const showcaseVariants = [
   { name: "light", story: "light" },
   { name: "dark", story: "dark" },
-];
+] as const;
 
 const contentTypes = new Map([
   [".css", "text/css; charset=utf-8"],
@@ -63,7 +66,7 @@ const server = createServer(async (request, response) => {
   }
 });
 
-await new Promise((resolveServer, reject) => {
+await new Promise<void>((resolveServer, reject) => {
   server.once("error", reject);
   server.listen(0, "127.0.0.1", resolveServer);
 });
@@ -74,7 +77,7 @@ if (!address || typeof address === "string") {
   throw new Error("Unable to determine the showcase server address.");
 }
 
-let browser;
+let browser: Browser | undefined;
 try {
   browser = await chromium.launch({
     channel: process.env.PLAYWRIGHT_BROWSER_CHANNEL ?? "chrome",
@@ -121,5 +124,7 @@ try {
   }
 } finally {
   await browser?.close();
-  await new Promise((resolveServer) => server.close(resolveServer));
+  await new Promise<void>((resolveServer) => {
+    server.close(() => resolveServer());
+  });
 }

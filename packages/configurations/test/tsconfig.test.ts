@@ -144,7 +144,7 @@ describe("TypeScript presets", () => {
     consumerDir = mkdtempSync(join(tmpdir(), "grove-tsconfig-"));
     const packDir = join(consumerDir, "pack");
     mkdirSync(packDir);
-    // pnpm and tar come from PATH, like in scripts/verify-packages.mjs; the test only runs on development machines and CI.
+    // pnpm and tar come from PATH, like in scripts/verifyPackages.ts; the test only runs on development machines and CI.
     // eslint-disable-next-line sonarjs/no-os-command-from-path -- see above
     execFileSync("pnpm", ["pack", "--pack-destination", packDir], {
       cwd: packageDir,

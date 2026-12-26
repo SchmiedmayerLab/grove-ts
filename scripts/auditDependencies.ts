@@ -14,6 +14,25 @@ import { promisify } from "node:util";
 const executeFile = promisify(execFile);
 const repositoryRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
+interface AuditTarget {
+  arguments: string[];
+  /** Reasons by GitHub advisory ID. */
+  exceptions: Map<string, string>;
+}
+
+interface AuditAdvisory {
+  github_advisory_id?: string;
+  title?: string;
+  url?: string;
+}
+
+/** Fields of the `pnpm audit --json` output that the validation reads. */
+interface AuditReport {
+  advisories?: Record<string, AuditAdvisory>;
+  error?: { code?: string; message?: string; summary?: string };
+  metadata?: unknown;
+}
+
 /** Temporary, documented exceptions for each audited dependency tree. */
 export const auditTargets = {
   root: {
@@ -24,12 +43,15 @@ export const auditTargets = {
     arguments: ["--prod"],
     exceptions: new Map(),
   },
-};
+} satisfies Record<string, AuditTarget>;
+
+const isAuditTargetName = (name: string): name is keyof typeof auditTargets =>
+  Object.hasOwn(auditTargets, name);
 
 /** Require every audit finding to resolve to an exact, temporary exception. */
 export const validateAuditReport = (
-  report,
-  exceptions = auditTargets.root.exceptions,
+  report: AuditReport,
+  exceptions: Map<string, string> = auditTargets.root.exceptions,
 ) => {
   if (report.error) {
     throw new Error(
@@ -37,7 +59,7 @@ export const validateAuditReport = (
     );
   }
 
-  const findings = new Set();
+  const findings = new Set<string>();
   for (const advisory of Object.values(report.advisories ?? {})) {
     const id =
       advisory.github_advisory_id ??
@@ -67,15 +89,15 @@ export const validateAuditReport = (
   return [...findings].sort();
 };
 
-const run = async (targetName) => {
-  const target = auditTargets[targetName];
-  if (!target) {
+const run = async (targetName: string) => {
+  if (!isAuditTargetName(targetName)) {
     throw new Error(
       `Unknown audit target "${targetName}"; expected one of: ${Object.keys(auditTargets).join(", ")}`,
     );
   }
 
-  let output;
+  const target: AuditTarget = auditTargets[targetName];
+  let output: string;
   try {
     const { stdout } = await executeFile(
       "pnpm",
@@ -84,11 +106,16 @@ const run = async (targetName) => {
     );
     output = stdout;
   } catch (error) {
-    if (!error.stdout) throw error;
-    output = error.stdout;
+    // pnpm exits with an error when it finds advisories, but still prints the report.
+    const { stdout } = error as { stdout?: string };
+    if (!stdout) throw error;
+    output = stdout;
   }
 
-  const accepted = validateAuditReport(JSON.parse(output), target.exceptions);
+  const accepted = validateAuditReport(
+    JSON.parse(output) as AuditReport,
+    target.exceptions,
+  );
   for (const id of accepted) {
     console.log(`Accepted temporary ${targetName} audit exception: ${id}`);
     console.log(target.exceptions.get(id));

@@ -11,10 +11,28 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import { readPublicWorkspacePackages, repositoryRoot } from "./workspaces.mjs";
+import type { PackageJson } from "type-fest";
+import {
+  readPublicWorkspacePackages,
+  repositoryRoot,
+  type WorkspacePackage,
+} from "./workspaces.ts";
 
-const executeInteractive = (command, arguments_) =>
-  new Promise((resolvePromise, rejectPromise) => {
+interface TrustedPublisherTarget {
+  /** GitHub repository in the owner/repository format. */
+  repository: string;
+  /** File name of the GitHub Actions workflow that publishes the packages. */
+  workflow: string;
+}
+
+interface TrustedPublishingOptions extends TrustedPublisherTarget {
+  execute?: (command: string, arguments_: string[]) => Promise<void>;
+  packageNames: string[];
+  sleep?: (milliseconds: number) => Promise<void>;
+}
+
+const executeInteractive = (command: string, arguments_: string[]) =>
+  new Promise<void>((resolvePromise, rejectPromise) => {
     const child = spawn(command, arguments_, { stdio: "inherit" });
     child.on("error", rejectPromise);
     child.on("exit", (code, signal) => {
@@ -33,7 +51,10 @@ const executeInteractive = (command, arguments_) =>
   });
 
 /** Resolve a validated package selection against public workspace manifests. */
-export const selectWorkspacePackageNames = (packages, value) => {
+export const selectWorkspacePackageNames = (
+  packages: Pick<WorkspacePackage["manifest"], "name">[],
+  value: string,
+) => {
   const selection = new Set(value.split(/[\s,]+/).filter(Boolean));
   if (selection.size === 0) {
     throw new Error("At least one package or * must be selected.");
@@ -59,7 +80,9 @@ export const selectWorkspacePackageNames = (packages, value) => {
 };
 
 /** Resolve the GitHub owner and repository from package metadata. */
-export const githubRepositoryFromManifest = (manifest) => {
+export const githubRepositoryFromManifest = (
+  manifest: Pick<PackageJson, "repository">,
+) => {
   const repositoryUrl =
     typeof manifest.repository === "string"
       ? manifest.repository
@@ -80,7 +103,10 @@ export const githubRepositoryFromManifest = (manifest) => {
 };
 
 /** Validate the GitHub repository and workflow used in npm's OIDC claims. */
-export const validateTrustedPublisherTarget = ({ repository, workflow }) => {
+export const validateTrustedPublisherTarget = ({
+  repository,
+  workflow,
+}: TrustedPublisherTarget) => {
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
     throw new Error(
       `GitHub repository must use the owner/repository format: ${repository}`,
@@ -100,7 +126,7 @@ export const configureTrustedPublishing = async ({
   repository,
   sleep = delay,
   workflow,
-}) => {
+}: TrustedPublishingOptions) => {
   validateTrustedPublisherTarget({ repository, workflow });
 
   for (const [index, packageName] of packageNames.entries()) {
@@ -124,7 +150,7 @@ export const configureTrustedPublishing = async ({
 const readRepositoryConfiguration = async () => {
   const rootManifest = JSON.parse(
     await readFile(resolve(repositoryRoot, "package.json"), "utf8"),
-  );
+  ) as PackageJson;
   return {
     packages: (await readPublicWorkspacePackages()).map(
       ({ manifest }) => manifest,
@@ -133,7 +159,7 @@ const readRepositoryConfiguration = async () => {
   };
 };
 
-const argumentValue = (name) => {
+const argumentValue = (name: string) => {
   const index = process.argv.indexOf(name);
   if (index === -1) return undefined;
   const value = process.argv[index + 1];

@@ -8,14 +8,15 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { findOptionalPeerErrors } from "./optional-peers.mjs";
+import type { PackageJson } from "type-fest";
+import { findOptionalPeerErrors } from "./optionalPeers.ts";
 
-const entry = (name) => ({
+const entry = (name: string) => ({
   types: `./dist/${name}.d.ts`,
   default: `./dist/${name}.js`,
 });
 
-const check = (files, manifest = {}) =>
+const check = (files: Record<string, string>, manifest: PackageJson = {}) =>
   findOptionalPeerErrors({
     manifest: {
       peerDependenciesMeta: { firebase: { optional: true } },
@@ -23,7 +24,7 @@ const check = (files, manifest = {}) =>
       ...manifest,
     },
     packageFiles: new Set(Object.keys(files)),
-    readPackageFile: (path) => files[path],
+    readPackageFile: (path) => files[path] ?? "",
   });
 
 const validFiles = {

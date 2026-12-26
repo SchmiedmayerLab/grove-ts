@@ -8,9 +8,17 @@
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import type { SourceMapPayload } from "node:module";
 import { dirname, join, posix } from "node:path";
-import { findOptionalPeerErrors } from "./optional-peers.mjs";
-import { readPublicWorkspacePackages, repositoryRoot } from "./workspaces.mjs";
+import type { PackageJson } from "type-fest";
+import { findOptionalPeerErrors } from "./optionalPeers.ts";
+import { readPublicWorkspacePackages, repositoryRoot } from "./workspaces.ts";
+
+/** Fields of the `pnpm pack --json` output that the verification reads. */
+interface PackMetadata {
+  name: string;
+  files: { path: string }[];
+}
 
 const publicPackages = await readPublicWorkspacePackages();
 const workspaceNames = new Set(
@@ -35,26 +43,23 @@ const packOutput = execFileSync(
     maxBuffer: 32 * 1024 * 1024,
   },
 );
-const packMetadata = JSON.parse(packOutput);
+const packMetadata = JSON.parse(packOutput) as PackMetadata | PackMetadata[];
 // pnpm returns an array for several packages and a single object for one.
 const packs = Array.isArray(packMetadata) ? packMetadata : [packMetadata];
 const packsByName = new Map(packs.map((pack) => [pack.name, pack]));
-const errors = [];
+const errors: string[] = [];
 
-const check = (condition, message) => {
+const check = (condition: boolean, message: string) => {
   if (!condition) errors.push(message);
 };
 
-const exportTargets = (value) => {
+const exportTargets = (value: PackageJson.Exports): string[] => {
+  if (value === null) return [];
   if (typeof value === "string") return [value];
-  if (Array.isArray(value)) return value.flatMap(exportTargets);
-  if (value && typeof value === "object") {
-    return Object.values(value).flatMap(exportTargets);
-  }
-  return [];
+  return Object.values(value).flatMap(exportTargets);
 };
 
-const forbiddenPackageFile = (path) =>
+const forbiddenPackageFile = (path: string) =>
   /(^|\/)(coverage|test|tests|\.storybook)(\/|$)/.test(path) ||
   /^dist\/src\/.*\.(?:[cm]?js|d\.ts)(?:\.map)?$/.test(path) ||
   /\.(spec|stories|test)\./.test(path) ||
@@ -67,7 +72,7 @@ const emptyImport = /^\s*import\s*\{\s*\}\s*from\s/m;
 for (const { manifest, workspace } of publicPackages) {
   const label = manifest.name;
   const pack = packsByName.get(label);
-  check(pack, `${label}: pnpm did not produce package metadata`);
+  check(pack !== undefined, `${label}: pnpm did not produce package metadata`);
   if (!pack) continue;
 
   const packageFiles = new Set(pack.files.map(({ path }) => path));
@@ -98,13 +103,13 @@ for (const { manifest, workspace } of publicPackages) {
     if (!path.endsWith(".map")) continue;
     const sourceMap = JSON.parse(
       readFileSync(join(repositoryRoot, workspace, path), "utf8"),
-    );
+    ) as Partial<SourceMapPayload>;
     if (sourceMap.sourcesContent?.every((content) => content !== null)) {
       continue;
     }
     for (const source of sourceMap.sources ?? []) {
       const sourcePath = posix.normalize(
-        posix.join(dirname(path), sourceMap.sourceRoot ?? "", source),
+        posix.join(dirname(path), sourceMap.sourceRoot ?? "", source ?? ""),
       );
       check(
         packageFiles.has(sourcePath),
@@ -116,8 +121,9 @@ for (const { manifest, workspace } of publicPackages) {
   for (const target of [
     manifest.main,
     manifest.types,
-    ...exportTargets(manifest.exports),
-  ].filter(Boolean)) {
+    ...exportTargets(manifest.exports ?? null),
+  ]) {
+    if (!target) continue;
     const normalizedTarget = target.replace(/^\.\//, "");
     check(
       packageFiles.has(normalizedTarget),
@@ -136,14 +142,14 @@ for (const { manifest, workspace } of publicPackages) {
 
   const exportKeys = new Set(Object.keys(manifest.exports ?? {}));
   for (const path of packageFiles) {
-    const entry = path.match(
-      /^dist\/(components|molecules|modules|utils)\/([^/]+)\.js$/,
-    );
-    if (!entry) continue;
+    const [, directory, name] =
+      /^dist\/(components|molecules|modules|utils)\/([^/]+)\.js$/.exec(path) ??
+      [];
+    if (!directory || !name) continue;
 
-    const expectedExport = `./${entry[1]}/${entry[2]}`;
+    const expectedExport = `./${directory}/${name}`;
     const packageUsesSubpath = [...exportKeys].some((key) =>
-      key.startsWith(`./${entry[1]}/`),
+      key.startsWith(`./${directory}/`),
     );
     if (!packageUsesSubpath) continue;
 
@@ -157,7 +163,7 @@ for (const { manifest, workspace } of publicPackages) {
     "dependencies",
     "optionalDependencies",
     "peerDependencies",
-  ]) {
+  ] as const) {
     for (const [dependencyName, dependencyVersion] of Object.entries(
       manifest[dependencyField] ?? {},
     )) {
