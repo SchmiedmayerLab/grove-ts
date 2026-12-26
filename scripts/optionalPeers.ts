@@ -7,13 +7,35 @@
 //
 
 import { posix } from "node:path";
+import type { PackageJson } from "type-fest";
 
-const moduleSpecifiers = (source) =>
-  [...source.matchAll(/\b(?:from|import)\s*\(?\s*["']([^"'\n]+)["']/g)].map(
-    ([, specifier]) => specifier,
+interface OptionalPeerOptions {
+  manifest: Pick<PackageJson, "exports" | "peerDependenciesMeta">;
+  /** Published files, relative to the package root. */
+  packageFiles: Set<string>;
+  readPackageFile: (path: string) => string;
+}
+
+const moduleSpecifiers = (source: string) =>
+  [...source.matchAll(/\b(?:from|import)\s*\(?\s*["']([^"'\n]+)["']/g)].flatMap(
+    ([, specifier]) => specifier ?? [],
   );
 
-const resolveRelative = (importer, specifier, packageFiles) => {
+/** Collect the JavaScript and declaration files of an export with `types` and `default` conditions. */
+const entryFiles = (target: PackageJson.Exports) => {
+  if (!target || typeof target === "string" || Array.isArray(target)) return [];
+  const conditions: Record<string, PackageJson.Exports> = target;
+  return [conditions.types, conditions.default]
+    .filter((file) => typeof file === "string")
+    .filter((file) => /\.(?:js|d\.ts)$/.test(file))
+    .map((file) => posix.normalize(file));
+};
+
+const resolveRelative = (
+  importer: string,
+  specifier: string,
+  packageFiles: Set<string>,
+) => {
   const target = posix.join(posix.dirname(importer), specifier);
   const candidates = /\.d\.ts$/.test(importer)
     ? [
@@ -34,20 +56,18 @@ export const findOptionalPeerErrors = ({
   manifest,
   packageFiles,
   readPackageFile,
-}) => {
+}: OptionalPeerOptions) => {
   const optionalPeers = Object.entries(manifest.peerDependenciesMeta ?? {})
-    .filter(([, { optional }]) => optional)
+    .filter(([, meta]) => meta?.optional)
     .map(([name]) => name);
   if (optionalPeers.length === 0) return [];
 
-  const errors = [];
+  const errors: string[] = [];
   for (const [entry, conditions] of Object.entries(manifest.exports ?? {})) {
     const forbiddenPeers = optionalPeers.filter(
       (peer) => entry !== `./${peer}`,
     );
-    const queue = [conditions.types, conditions.default]
-      .filter((target) => /\.(?:js|d\.ts)$/.test(target ?? ""))
-      .map((target) => posix.normalize(target));
+    const queue = entryFiles(conditions);
     const visited = new Set(queue);
 
     // The loop also visits the files that are added while it runs.

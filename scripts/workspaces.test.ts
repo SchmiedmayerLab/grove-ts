@@ -11,7 +11,7 @@ import { describe, it } from "node:test";
 import {
   parseWorkspacePackages,
   readPublicWorkspacePackages,
-} from "./workspaces.mjs";
+} from "./workspaces.ts";
 
 describe("workspace packages", () => {
   it("reads explicit package directories", () => {

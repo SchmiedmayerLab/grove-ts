@@ -1,0 +1,9 @@
+{
+  "extends": "../packages/configurations/tsconfig/node-app.json",
+  "compilerOptions": {
+    // Node.js runs the scripts directly, so nothing is emitted and imports use the .ts extension.
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["**/*.ts"]
+}

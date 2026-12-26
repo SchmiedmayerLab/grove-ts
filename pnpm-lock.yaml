@@ -208,6 +208,9 @@ importers:
       '@storybook/react-vite':
         specifier: ^11.0.7
         version: 11.0.7(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))(typescript@7.1.2)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
       knip:
         specifier: ^6.57.0
         version: 6.57.0
@@ -220,6 +223,12 @@ importers:
       publint:
         specifier: ^0.3.25
         version: 0.3.25
+      type-fest:
+        specifier: ^2.19.0
+        version: 2.19.0
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
 
   packages/configurations:
     dependencies:

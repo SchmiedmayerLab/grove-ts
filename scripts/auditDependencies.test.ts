@@ -8,11 +8,11 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { auditTargets, validateAuditReport } from "./audit-dependencies.mjs";
+import { auditTargets, validateAuditReport } from "./auditDependencies.ts";
 
 const exceptions = new Map([["GHSA-g3hv-75wg-m249", "minimatch"]]);
 
-const advisory = (id, moduleName) => ({
+const advisory = (id: string, moduleName: string) => ({
   github_advisory_id: id,
   module_name: moduleName,
   url: `https://github.com/advisories/${id}`,

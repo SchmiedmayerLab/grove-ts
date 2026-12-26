@@ -11,9 +11,9 @@ import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
-import { preparePages } from "./prepare-pages.mjs";
+import { preparePages } from "./preparePages.ts";
 
-const temporaryDirectories = [];
+const temporaryDirectories: string[] = [];
 
 afterEach(async () => {
   await Promise.all(
