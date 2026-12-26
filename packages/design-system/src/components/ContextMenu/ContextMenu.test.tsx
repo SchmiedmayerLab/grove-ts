@@ -15,6 +15,7 @@ import {
 } from "@testing-library/react";
 import { useState } from "react";
 import { vitest } from "vitest";
+import { GroveProvider } from "@/GroveProvider";
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -320,5 +321,27 @@ describe("ContextMenu", () => {
     // `null` renders the submenu in place, inside its menu.
     expect(menu.contains(submenu)).toBe(submenuContainer === null);
     host.remove();
+  });
+
+  it("portals the menu and its submenu into the root of the GroveProvider", () => {
+    const root = document.createElement("div");
+    document.body.append(root);
+    render(
+      <GroveProvider router={{ Link: () => null }} root={root}>
+        <Menu onDelete={vitest.fn()} />
+      </GroveProvider>,
+    );
+    fireEvent.contextMenu(screen.getByText("Area"));
+    const add = screen.getByRole("menuitem", { name: "Add" });
+    add.focus();
+    fireEvent.keyDown(add, { key: "ArrowRight" });
+
+    expect(root).toContainElement(
+      screen.getByRole("menu", { name: "Actions" }),
+    );
+    expect(root).toContainElement(
+      screen.getByRole("menuitem", { name: "Text" }),
+    );
+    root.remove();
   });
 });

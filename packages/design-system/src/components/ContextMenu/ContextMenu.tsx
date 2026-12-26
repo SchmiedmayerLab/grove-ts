@@ -15,6 +15,7 @@ import {
   createContext,
   use,
 } from "react";
+import { usePortalContainer } from "@/GroveProvider";
 import { cn } from "@/utils/className";
 import { menuClasses } from "../DropdownMenu/menuClasses";
 
@@ -66,9 +67,17 @@ export const ContextMenuSub = ContextMenuPrimitive.Sub;
 export const ContextMenuRadioGroup = ContextMenuPrimitive.RadioGroup;
 
 /**
- * Portal for menu content, rendered into `document.body` unless a `container` is given.
+ * Renders menu content in a portal, inside the `root` of the nearest `GroveProvider` or `document.body`.
  */
-export const ContextMenuPortal = ContextMenuPrimitive.Portal;
+export const ContextMenuPortal = ({
+  container,
+  ...props
+}: ComponentProps<typeof ContextMenuPrimitive.Portal>) => (
+  <ContextMenuPrimitive.Portal
+    container={usePortalContainer(container)}
+    {...props}
+  />
+);
 
 /** The portal container of the enclosing menu, which its submenus use as well. */
 const ContainerContext = createContext<HTMLElement | null | undefined>(
@@ -110,7 +119,8 @@ type ContextMenuContentProps = ComponentProps<
   typeof ContextMenuPrimitive.Content
 > & {
   /**
-   * Controls the portal's container, `document.body` by default. Submenus use the same container.
+   * Controls the portal's container. Submenus use the same container.
+   * Defaults to the `root` of the nearest `GroveProvider`, or `document.body`.
    * Pass `null` to render the menu in place.
    */
   container?: HTMLElement | null;
