@@ -16,7 +16,7 @@ SPDX-License-Identifier: MIT
   Change both together; src/theme/tailwind.test.ts fails when they differ.
   The dark theme lives only in src/theme/dark.ts and is applied by GroveProvider.
   Theme tokens are emitted as variables on :root, so `var(--color-*)` works anywhere.
-  GroveProvider overrides them below its theme boundary when a color scheme or theme is set.
+  GroveProvider overrides them on the document root when a color scheme or theme is set.
 */
 @theme static {
   --color-surface: rgb(250 250 249);

@@ -9,6 +9,7 @@
 import { X } from "lucide-react";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
+import { usePortalContainer } from "@/GroveProvider";
 import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { type Size, sizeToMaxWidthRecord } from "@/utils/tailwind";
@@ -70,7 +71,15 @@ export const Sheet = SheetPrimitive.Root;
 
 export const SheetTrigger = SheetPrimitive.Trigger;
 
-export const SheetPortal = SheetPrimitive.Portal;
+/**
+ * Renders sheet content in a portal, inside the `root` of the nearest `GroveProvider` or `document.body`.
+ */
+export const SheetPortal = ({
+  container,
+  ...props
+}: ComponentProps<typeof SheetPrimitive.Portal>) => (
+  <SheetPrimitive.Portal container={usePortalContainer(container)} {...props} />
+);
 
 export const SheetClose = SheetPrimitive.Close;
 

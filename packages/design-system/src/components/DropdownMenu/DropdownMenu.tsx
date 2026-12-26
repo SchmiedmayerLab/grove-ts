@@ -9,6 +9,7 @@
 import { Check, ChevronRight, Circle } from "lucide-react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
+import { usePortalContainer } from "@/GroveProvider";
 import { cn } from "@/utils/className";
 
 /**
@@ -40,10 +41,17 @@ export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 
 /**
- * Portal for rendering dropdown content outside its parent hierarchy.
- * Prevents layout issues in complex UIs.
+ * Renders dropdown content in a portal, inside the `root` of the nearest `GroveProvider` or `document.body`.
  */
-export const DropdownMenuPortal = DropdownMenuPrimitive.Portal;
+export const DropdownMenuPortal = ({
+  container,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.Portal>) => (
+  <DropdownMenuPrimitive.Portal
+    container={usePortalContainer(container)}
+    {...props}
+  />
+);
 
 /**
  * Creates a submenu within a dropdown menu.
@@ -105,6 +113,7 @@ type DropdownMenuContentProps = ComponentProps<
 > & {
   /**
    * Controls Portal's container.
+   * Defaults to the `root` of the nearest `GroveProvider`, or `document.body`.
    * Pass `null` to disable portal.
    */
   container?: HTMLElement | null;
@@ -151,9 +160,7 @@ export const DropdownMenuContent = ({
   return container === null ? (
     content
   ) : (
-    <DropdownMenuPrimitive.Portal container={container}>
-      {content}
-    </DropdownMenuPrimitive.Portal>
+    <DropdownMenuPortal container={container}>{content}</DropdownMenuPortal>
   );
 };
 
