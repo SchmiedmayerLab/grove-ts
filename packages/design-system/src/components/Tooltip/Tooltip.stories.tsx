@@ -66,3 +66,47 @@ export const Delayed: Story = {
     delayDuration: 500,
   },
 };
+
+/**
+ * Long content wraps at a maximum width of 20rem.
+ * Pass a `max-w-*` class to change it.
+ */
+export const LongContent: Story = {
+  args: {
+    open: true,
+    tooltip:
+      "Permanent invitation codes are kept after the first enrollment, so one code can enroll several participants of the same study site.",
+  },
+};
+
+/**
+ * The content renders in a portal, so a container with a transform and hidden overflow, like a row of a virtualized list, does not cut the tooltip off.
+ */
+export const InsideClippingContainer: Story = {
+  args: {
+    open: true,
+    side: "top",
+    tooltip: "Not clipped by the card",
+  },
+  render: (args) => (
+    <div className="mt-16 h-12 w-48 transform-gpu overflow-hidden rounded-md border p-2">
+      <Tooltip {...args} />
+    </div>
+  ),
+};
+
+/**
+ * Tooltips under one `GroveProvider` share their delay.
+ * After one tooltip has opened, the neighbouring ones open at once.
+ */
+export const SharedDelay: Story = {
+  render: () => (
+    <div className="flex gap-2">
+      {["Bold", "Italic", "Underline"].map((label) => (
+        <Tooltip key={label} tooltip={label} delayDuration={500}>
+          <button type="button">{label}</button>
+        </Tooltip>
+      ))}
+    </div>
+  ),
+};

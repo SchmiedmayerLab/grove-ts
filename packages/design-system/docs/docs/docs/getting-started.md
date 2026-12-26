@@ -165,7 +165,7 @@ A value can also refer to a variable of your application, such as `var(--my-gree
 
 Every token is also a CSS variable named after its key, such as `--color-brand-text`.
 `tailwind.css` defines the light values on `:root`, and `GroveProvider` overrides them on the `<html>` element when `colorScheme` or `themes` is set, so `var(--color-brand-text)` works in custom CSS and arbitrary values.
-The theme therefore also applies to the page body and to content rendered in portals, such as dialogs, menus and popovers.
+The theme therefore also applies to the page body and to content rendered in portals, such as dialogs, menus, popovers and tooltips.
 `GroveProvider` marks `<html>` with `data-grove-color-scheme="light"` or `data-grove-color-scheme="dark"`, which custom CSS can select.
 Server-rendered pages include the theme in their markup, so they do not flash the light theme before hydration.
 
@@ -188,7 +188,7 @@ Keep the default when your brand is red, because a red button means a destructiv
 
 By default, the theme applies to the whole page, so set `colorScheme` and `themes` on a single provider.
 Pass `root` to apply the theme to one element instead, for example for a widget embedded in another page.
-Dialogs, menus, popovers and sheets then render into the same element:
+Dialogs, menus, popovers, sheets and tooltips then render into the same element:
 
 ```tsx
 const Widget = () => {

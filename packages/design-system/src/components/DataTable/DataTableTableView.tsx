@@ -152,6 +152,7 @@ const TruncatedTableCell = ({
   );
 
   return (
+    // Cells that are not cut off keep their tooltip closed, which would turn off the delay of a shared provider.
     <TooltipProvider>
       <TooltipRoot
         open={isTruncated && isTooltipOpen}
@@ -175,9 +176,7 @@ const TruncatedTableCell = ({
         </TooltipTrigger>
         {/* A table row cannot contain the tooltip element. */}
         <TooltipPortal>
-          <TooltipContent className="max-w-80 text-sm wrap-anywhere whitespace-normal">
-            {fullText}
-          </TooltipContent>
+          <TooltipContent>{fullText}</TooltipContent>
         </TooltipPortal>
       </TooltipRoot>
     </TooltipProvider>
