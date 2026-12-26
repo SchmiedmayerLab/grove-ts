@@ -13,6 +13,7 @@ type CustomClassGroup =
   | "focus-ring"
   | "no-scrollbar"
   | "interactive-opacity"
+  | "native-select-chevron"
   | "hide-all-hidden";
 
 /**
@@ -34,6 +35,7 @@ const twMerge = extendTailwindMerge<CustomClassGroup>({
       "focus-ring": ["focus-ring"],
       "no-scrollbar": ["no-scrollbar"],
       "interactive-opacity": ["interactive-opacity"],
+      "native-select-chevron": ["native-select-chevron"],
       "hide-all-hidden": ["hide-all-hidden"],
     },
   },
