@@ -23,7 +23,7 @@ describe("NativeSelect", () => {
     );
     const select = screen.getByRole("combobox", { name: "Fruit" });
     expect(select.tagName).toBe("SELECT");
-    expect(select).toHaveClass("h-10");
+    expect(select).toHaveClass("h-10", "native-select-chevron");
 
     fireEvent.change(select, { target: { value: "apple" } });
 
@@ -40,5 +40,6 @@ describe("NativeSelect", () => {
     const select = screen.getByRole("listbox", { name: "Fruits" });
     expect(select).toHaveClass("h-auto");
     expect(select).not.toHaveClass("h-10");
+    expect(select).not.toHaveClass("native-select-chevron");
   });
 });
