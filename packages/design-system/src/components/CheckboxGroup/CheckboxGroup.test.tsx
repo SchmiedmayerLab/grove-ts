@@ -144,6 +144,36 @@ describe("CheckboxGroup component", () => {
     expect(screen.getByText("Regular Label")).toBeInTheDocument();
   });
 
+  it("passes the properties of an option to its checkbox", () => {
+    const onChange = vitest.fn();
+    render(
+      <form aria-label="Interests">
+        <CheckboxGroup
+          options={[
+            {
+              label: "Travel",
+              value: "travel",
+              id: "travel-option",
+              name: "interests",
+              className: "size-5",
+            },
+          ]}
+          onChange={onChange}
+        />
+      </form>,
+    );
+
+    const checkbox = screen.getByRole("checkbox", { name: "Travel" });
+    expect(checkbox).toHaveAttribute("id", "travel-option");
+    expect(checkbox).toHaveClass("size-5");
+
+    fireEvent.click(checkbox);
+
+    expect(onChange).toHaveBeenCalledWith(["travel"]);
+    const form = screen.getByRole<HTMLFormElement>("form");
+    expect(new FormData(form).getAll("interests")).toEqual(["travel"]);
+  });
+
   it("respects disabled options", () => {
     const optionsWithDisabled = [
       { label: "Enabled", value: "enabled" },

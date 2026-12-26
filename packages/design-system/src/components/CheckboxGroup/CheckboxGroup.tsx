@@ -14,7 +14,21 @@ import { cn } from "@/utils/className";
 
 const emptyCheckboxValues: never[] = [];
 
-export interface CheckboxOption<T extends string | number = string> {
+/**
+ * An option takes every property of {@link Checkbox}, such as `disabled` or `id`,
+ * except those that `CheckboxGroup` controls.
+ */
+export interface CheckboxOption<
+  T extends string | number = string,
+> extends Omit<
+  ComponentProps<typeof Checkbox>,
+  | "value"
+  | "checked"
+  | "defaultChecked"
+  | "onCheckedChange"
+  | "children"
+  | "asChild"
+> {
   /**
    * Label to display next to the checkbox.
    * Can be a string or a ReactNode for more complex labels.
@@ -24,10 +38,6 @@ export interface CheckboxOption<T extends string | number = string> {
    * Value associated with this checkbox option.
    */
   value: T;
-  /**
-   * Whether this option is disabled.
-   */
-  disabled?: boolean;
 }
 
 export interface CheckboxGroupProps<
@@ -112,13 +122,13 @@ export const CheckboxGroup = <T extends string | number>({
       )}
       {...props}
     >
-      {options.map((option) => (
-        <SideLabel key={option.value} label={option.label}>
+      {options.map(({ label, ...checkboxProps }) => (
+        <SideLabel key={checkboxProps.value} label={label}>
           <Checkbox
-            checked={value.includes(option.value)}
-            disabled={option.disabled}
+            {...checkboxProps}
+            checked={value.includes(checkboxProps.value)}
             onCheckedChange={(isChecked) =>
-              handleChange(option.value, !!isChecked)
+              handleChange(checkboxProps.value, !!isChecked)
             }
           />
         </SideLabel>
