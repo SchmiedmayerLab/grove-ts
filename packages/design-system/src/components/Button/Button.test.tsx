@@ -37,6 +37,36 @@ describe("Button", () => {
     expect(link).toHaveAttribute("class");
   });
 
+  it("sets type button by default and lets it be changed", () => {
+    render(
+      <>
+        <Button>Save draft</Button>
+        <Button type="submit">Submit</Button>
+      </>,
+    );
+
+    expect(screen.getByRole("button", { name: "Save draft" })).toHaveAttribute(
+      "type",
+      "button",
+    );
+    expect(screen.getByRole("button", { name: "Submit" })).toHaveAttribute(
+      "type",
+      "submit",
+    );
+  });
+
+  it("does not pass a type to the child with asChild", () => {
+    render(
+      <Button asChild>
+        <a href="https://example.com">Visit</a>
+      </Button>,
+    );
+
+    expect(screen.getByRole("link", { name: "Visit" })).not.toHaveAttribute(
+      "type",
+    );
+  });
+
   it("supports isPending", () => {
     const queryButtonPending = () =>
       screen.queryByTestId("buttonPendingLoader");

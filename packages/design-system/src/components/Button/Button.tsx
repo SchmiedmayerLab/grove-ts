@@ -140,7 +140,7 @@ export const Button = ({
   intent: intentProp,
   size = "default",
   asChild,
-  type = "button",
+  type,
   isPending,
   children,
   ...props
@@ -160,7 +160,7 @@ export const Button = ({
       data-intent={intent}
       data-size={size}
       className={cn(buttonVariance({ variant, intent, size }), className)}
-      type={type}
+      type={asChild ? type : (type ?? "button")}
       aria-label={isPending ? t("button.loading") : undefined}
       {...props}
     >

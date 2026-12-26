@@ -80,7 +80,7 @@ export const LinkPagination = ({
             );
           return (
             <PaginationItemContainer key={rangePage}>
-              <PaginationItem isActive={rangePage === page}>
+              <PaginationItem asChild isActive={rangePage === page}>
                 <Link href={getHref(rangePage)}>{rangePage}</Link>
               </PaginationItem>
             </PaginationItemContainer>
