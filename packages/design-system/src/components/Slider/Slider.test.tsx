@@ -70,7 +70,7 @@ describe("Slider", () => {
     ).toBeInTheDocument();
   });
 
-  it("takes its name from the label of a Field", () => {
+  it("takes its name and description from a Field", () => {
     const Form = () => {
       const form = useForm({ defaultValues: { mood: 4 } });
       return (
@@ -78,9 +78,11 @@ describe("Slider", () => {
           control={form.control}
           name="mood"
           label="Mood"
+          description="How you feel today"
           render={({ field }) => (
             <Slider
-              aria-labelledby={`${field.id}-label`}
+              aria-labelledby={field["aria-labelledby"]}
+              aria-describedby={field["aria-describedby"]}
               max={10}
               value={[field.value]}
               onValueChange={([next]) => field.onChange(next)}
@@ -91,6 +93,7 @@ describe("Slider", () => {
     };
     render(<Form />);
     const thumb = screen.getByRole("slider", { name: "Mood" });
+    expect(thumb).toHaveAccessibleDescription("How you feel today");
 
     fireEvent.keyDown(thumb, { key: "ArrowRight" });
 

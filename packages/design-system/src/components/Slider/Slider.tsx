@@ -46,14 +46,15 @@ export interface SliderProps extends ComponentProps<
  *
  * @example
  * ```tsx
- * // The label of a Field has the id `${field.id}-label`.
+ * // `field` carries the id of the label and of the description.
  * <Field
  *   control={form.control}
  *   name="mood"
  *   label="Mood"
  *   render={({ field }) => (
  *     <Slider
- *       aria-labelledby={`${field.id}-label`}
+ *       aria-labelledby={field["aria-labelledby"]}
+ *       aria-describedby={field["aria-describedby"]}
  *       value={[field.value]}
  *       onValueChange={([next]) => field.onChange(next)}
  *       onBlur={field.onBlur}
