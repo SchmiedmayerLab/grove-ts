@@ -79,6 +79,10 @@
       "types": "./dist/components/Command.d.ts",
       "default": "./dist/components/Command.js"
     },
+    "./components/ContextMenu": {
+      "types": "./dist/components/ContextMenu.d.ts",
+      "default": "./dist/components/ContextMenu.js"
+    },
     "./components/CopyText": {
       "types": "./dist/components/CopyText.d.ts",
       "default": "./dist/components/CopyText.js"

@@ -18,6 +18,7 @@ export * from "./components/Checkbox";
 export * from "./components/CheckboxGroup";
 export * from "./components/Collapsible";
 export * from "./components/Command";
+export * from "./components/ContextMenu";
 export * from "./components/CopyText";
 export * from "./components/DataTable";
 export * from "./components/DatePicker";
