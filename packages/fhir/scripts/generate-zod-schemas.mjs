@@ -623,7 +623,7 @@ const IMPLEMENTED_CONSTRAINTS = {
       `        // which ext-1 counts as the value being present.\n` +
       `        (key) => key.startsWith('value') || key.startsWith('_value'),\n` +
       `      ),\n` +
-      `    { message: 'ext-1: an extension has either nested extensions or a value, and not both.' },\n` +
+      `    { error: 'ext-1: an extension has either nested extensions or a value, and not both.' },\n` +
       `  )`,
   },
   "obs-6": {
@@ -637,7 +637,7 @@ const IMPLEMENTED_CONSTRAINTS = {
       `      )\n` +
       `      return observation.dataAbsentReason === undefined || !hasValue\n` +
       `    },\n` +
-      `    { message: 'obs-6: dataAbsentReason is present only when no value is.' },\n` +
+      `    { error: 'obs-6: dataAbsentReason is present only when no value is.' },\n` +
       `  )`,
   },
   "obs-3": {
@@ -648,7 +648,7 @@ const IMPLEMENTED_CONSTRAINTS = {
       `      const range = value as { low?: unknown; high?: unknown; text?: unknown; _text?: unknown }\n` +
       `      return range.low !== undefined || range.high !== undefined || range.text !== undefined || range._text !== undefined\n` +
       `    },\n` +
-      `    { message: 'obs-3: a reference range states a low, a high, or text.' },\n` +
+      `    { error: 'obs-3: a reference range states a low, a high, or text.' },\n` +
       `  )`,
   },
   "per-1": {
@@ -661,7 +661,7 @@ const IMPLEMENTED_CONSTRAINTS = {
       `      if (period.start === undefined || period.end === undefined) return true\n` +
       `      return isPeriodOrdered(period.start, period.end)\n` +
       `    },\n` +
-      `    { message: 'Period.start must not be later than Period.end.' },\n` +
+      `    { error: 'Period.start must not be later than Period.end.' },\n` +
       `  )`,
   },
   "qty-3": {
@@ -673,7 +673,7 @@ const IMPLEMENTED_CONSTRAINTS = {
       `      const hasCode = quantity.code !== undefined || quantity._code !== undefined\n` +
       `      return !hasCode || quantity.system !== undefined || quantity._system !== undefined\n` +
       `    },\n` +
-      `    { message: 'qty-3: a coded Quantity requires its unit system.' },\n` +
+      `    { error: 'qty-3: a coded Quantity requires its unit system.' },\n` +
       `  )`,
   },
 };
@@ -704,7 +704,7 @@ const choiceRefinement = (groups) => {
     `        return group.required ? present === 1 : present <= 1\n` +
     `      }),\n` +
     `    {\n` +
-    `      message:\n` +
+    `      error:\n` +
     `        'A choice element carries exactly one alternative when required, and at most one otherwise.',\n` +
     `    },\n` +
     `  )`
@@ -770,7 +770,7 @@ const primitiveScalarRefinement = (groups) => {
 const elementContentRefinement = () =>
   `.refine(\n` +
   `    (value) => Object.keys(value as object).some((key) => key !== 'id'),\n` +
-  `    { message: 'ele-1: an element must have a value or children beyond id.' },\n` +
+  `    { error: 'ele-1: an element must have a value or children beyond id.' },\n` +
   `  )`;
 
 const objectRefinements = ({ choices, primitiveArrays, primitiveScalars }) =>
@@ -909,7 +909,7 @@ const renderStructure = (structure, context, pending) => {
         `      const length = value.replace(/[${XSD_SPACE}]/gu, '').length\n` +
         `      return length > 0 && length % 4 === 0\n` +
         `    },\n` +
-        `    { message: 'Expected a FHIR base64Binary.' },\n` +
+        `    { error: 'Expected a FHIR base64Binary.' },\n` +
         `  )`;
     } else if (regex && base === "z.string()") {
       const pattern = JSON.stringify("^(?:" + xsdRegexToJs(regex) + ")$");
@@ -927,7 +927,7 @@ const renderStructure = (structure, context, pending) => {
       const message = JSON.stringify(
         "Expected a real Gregorian calendar date for FHIR " + root + ".",
       );
-      constrained = `${constrained}.refine(hasValidFhirCalendarDate, { message: ${message} })`;
+      constrained = `${constrained}.refine(hasValidFhirCalendarDate, { error: ${message} })`;
     }
     if (["canonical", "uri", "url", "xhtml"].includes(root)) {
       constrained = `${constrained}.min(1)`;
@@ -1178,7 +1178,7 @@ const renderResourceDispatch = (typeCode, members, context) => {
     `      value !== null &&\n` +
     `      typeof (value as { resourceType?: unknown }).resourceType === 'string',\n` +
     `    {\n` +
-    `      message: 'Expected a FHIR resource carrying a resourceType.',\n` +
+    `      error: 'Expected a FHIR resource carrying a resourceType.',\n` +
     `      abort: true,\n` +
     `    },\n` +
     `  )\n` +

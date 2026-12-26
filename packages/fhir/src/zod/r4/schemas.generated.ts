@@ -913,9 +913,7 @@ export const accountCoverageSchema: z.ZodType<FhirJson<FhirAccountCoverage>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirAccountCoverage>>;
 
@@ -941,9 +939,7 @@ export const accountGuarantorSchema: z.ZodType<FhirJson<FhirAccountGuarantor>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirAccountGuarantor>>;
 
@@ -1015,7 +1011,7 @@ export const accountSchema: z.ZodType<FhirJson<FhirAccount>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirAccount>>;
 
@@ -1057,7 +1053,7 @@ export const activityDefinitionParticipantSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirActivityDefinitionParticipant>>;
 
@@ -1099,7 +1095,7 @@ export const activityDefinitionDynamicValueSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirActivityDefinitionDynamicValue>>;
 
@@ -1311,7 +1307,7 @@ export const activityDefinitionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -1378,7 +1374,7 @@ export const activityDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirActivityDefinition>>;
 
@@ -1463,7 +1459,7 @@ export const addressSchema: z.ZodType<FhirJson<FhirAddress>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirAddress>>;
 
@@ -1491,7 +1487,7 @@ export const adverseEventSuspectEntitySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirAdverseEventSuspectEntity>>;
 
@@ -1519,7 +1515,7 @@ export const adverseEventSuspectEntityCausalitySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirAdverseEventSuspectEntityCausality>>;
 
@@ -1621,9 +1617,7 @@ export const adverseEventSchema: z.ZodType<FhirJson<FhirAdverseEvent>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirAdverseEvent>>;
 
@@ -1649,7 +1643,7 @@ export const ageSchema: z.ZodType<FhirJson<FhirAge>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     )
     .refine(
       (value) => {
@@ -1662,7 +1656,7 @@ export const ageSchema: z.ZodType<FhirJson<FhirAge>> = z.lazy(() =>
           quantity._system !== undefined
         );
       },
-      { message: "qty-3: a coded Quantity requires its unit system." },
+      { error: "qty-3: a coded Quantity requires its unit system." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirAge>>;
 
@@ -1702,7 +1696,7 @@ export const allergyIntoleranceReactionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirAllergyIntoleranceReaction>>;
 
@@ -1802,7 +1796,7 @@ export const allergyIntoleranceSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -1853,7 +1847,7 @@ export const allergyIntoleranceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirAllergyIntolerance>>;
 
@@ -1895,7 +1889,7 @@ export const annotationSchema: z.ZodType<FhirJson<FhirAnnotation>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -1917,9 +1911,7 @@ export const annotationSchema: z.ZodType<FhirJson<FhirAnnotation>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirAnnotation>>;
 
@@ -1969,7 +1961,7 @@ export const appointmentParticipantSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirAppointmentParticipant>>;
 
@@ -2091,9 +2083,7 @@ export const appointmentSchema: z.ZodType<FhirJson<FhirAppointment>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirAppointment>>;
 
@@ -2167,7 +2157,7 @@ export const appointmentResponseSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirAppointmentResponse>>;
 
@@ -2200,9 +2190,7 @@ export const attachmentSchema: z.ZodType<FhirJson<FhirAttachment>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirAttachment>>;
 
@@ -2313,9 +2301,7 @@ export const auditEventAgentSchema: z.ZodType<FhirJson<FhirAuditEventAgent>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirAuditEventAgent>>;
 
@@ -2345,9 +2331,7 @@ export const auditEventSourceSchema: z.ZodType<FhirJson<FhirAuditEventSource>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirAuditEventSource>>;
 
@@ -2385,9 +2369,7 @@ export const auditEventEntitySchema: z.ZodType<FhirJson<FhirAuditEventEntity>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirAuditEventEntity>>;
 
@@ -2414,7 +2396,7 @@ export const auditEventAgentNetworkSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirAuditEventAgentNetwork>>;
 
@@ -2460,7 +2442,7 @@ export const auditEventEntityDetailSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -2482,7 +2464,7 @@ export const auditEventEntityDetailSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirAuditEventEntityDetail>>;
 
@@ -2556,9 +2538,7 @@ export const auditEventSchema: z.ZodType<FhirJson<FhirAuditEvent>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirAuditEvent>>;
 
@@ -2602,7 +2582,7 @@ export const basicSchema: z.ZodType<FhirJson<FhirBasic>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirBasic>>;
 
@@ -2641,7 +2621,7 @@ export const binarySchema: z.ZodType<FhirJson<FhirBinary>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirBinary>>;
 
@@ -2686,13 +2666,13 @@ export const biologicallyDerivedProductCollectionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirBiologicallyDerivedProductCollection>>;
 
@@ -2736,13 +2716,13 @@ export const biologicallyDerivedProductProcessingSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirBiologicallyDerivedProductProcessing>>;
 
@@ -2784,13 +2764,13 @@ export const biologicallyDerivedProductManipulationSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirBiologicallyDerivedProductManipulation>>;
 
@@ -2820,7 +2800,7 @@ export const biologicallyDerivedProductStorageSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirBiologicallyDerivedProductStorage>>;
 
@@ -2888,7 +2868,7 @@ export const biologicallyDerivedProductSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirBiologicallyDerivedProduct>>;
 
@@ -2945,9 +2925,7 @@ export const bodyStructureSchema: z.ZodType<FhirJson<FhirBodyStructure>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirBodyStructure>>;
 
@@ -2992,9 +2970,7 @@ export const bundleLinkSchema: z.ZodType<FhirJson<FhirBundleLink>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirBundleLink>>;
 
@@ -3027,9 +3003,7 @@ export const bundleEntrySchema: z.ZodType<FhirJson<FhirBundleEntry>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirBundleEntry>>;
 
@@ -3056,7 +3030,7 @@ export const bundleEntrySearchSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirBundleEntrySearch>>;
 
@@ -3110,7 +3084,7 @@ export const bundleEntryRequestSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirBundleEntryRequest>>;
 
@@ -3158,7 +3132,7 @@ export const bundleEntryResponseSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirBundleEntryResponse>>;
 
@@ -3202,7 +3176,7 @@ export const bundleSchema: z.ZodType<FhirJson<FhirBundle>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirBundle>>;
 
@@ -3247,7 +3221,7 @@ export const capabilityStatementSoftwareSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCapabilityStatementSoftware>>;
 
@@ -3291,7 +3265,7 @@ export const capabilityStatementImplementationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCapabilityStatementImplementation>>;
 
@@ -3402,7 +3376,7 @@ export const capabilityStatementRestSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCapabilityStatementRest>>;
 
@@ -3437,7 +3411,7 @@ export const capabilityStatementMessagingSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCapabilityStatementMessaging>>;
 
@@ -3485,7 +3459,7 @@ export const capabilityStatementDocumentSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCapabilityStatementDocument>>;
 
@@ -3517,7 +3491,7 @@ export const capabilityStatementRestSecuritySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCapabilityStatementRestSecurity>>;
 
@@ -3680,7 +3654,7 @@ export const capabilityStatementRestResourceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCapabilityStatementRestResource>>;
 
@@ -3723,7 +3697,7 @@ export const capabilityStatementRestInteractionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCapabilityStatementRestInteraction>>;
 
@@ -3773,7 +3747,7 @@ export const capabilityStatementRestResourceSearchParamSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirCapabilityStatementRestResourceSearchParam>
@@ -3823,7 +3797,7 @@ export const capabilityStatementRestResourceOperationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirCapabilityStatementRestResourceOperation>
@@ -3867,7 +3841,7 @@ export const capabilityStatementMessagingEndpointSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCapabilityStatementMessagingEndpoint>>;
 
@@ -3913,7 +3887,7 @@ export const capabilityStatementMessagingSupportedMessageSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirCapabilityStatementMessagingSupportedMessage>
@@ -3958,7 +3932,7 @@ export const capabilityStatementRestResourceInteractionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirCapabilityStatementRestResourceInteraction>
@@ -4151,7 +4125,7 @@ export const capabilityStatementSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCapabilityStatement>>;
 
@@ -4190,9 +4164,7 @@ export const carePlanActivitySchema: z.ZodType<FhirJson<FhirCarePlanActivity>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirCarePlanActivity>>;
 
@@ -4294,7 +4266,7 @@ export const carePlanActivityDetailSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -4370,7 +4342,7 @@ export const carePlanActivityDetailSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCarePlanActivityDetail>>;
 
@@ -4565,7 +4537,7 @@ export const carePlanSchema: z.ZodType<FhirJson<FhirCarePlan>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCarePlan>>;
 
@@ -4596,7 +4568,7 @@ export const careTeamParticipantSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCareTeamParticipant>>;
 
@@ -4673,7 +4645,7 @@ export const careTeamSchema: z.ZodType<FhirJson<FhirCareTeam>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCareTeam>>;
 
@@ -4715,7 +4687,7 @@ export const catalogEntryRelatedEntrySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCatalogEntryRelatedEntry>>;
 
@@ -4803,9 +4775,7 @@ export const catalogEntrySchema: z.ZodType<FhirJson<FhirCatalogEntry>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirCatalogEntry>>;
 
@@ -4830,7 +4800,7 @@ export const chargeItemPerformerSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirChargeItemPerformer>>;
 
@@ -4970,7 +4940,7 @@ export const chargeItemSchema: z.ZodType<FhirJson<FhirChargeItem>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -5042,9 +5012,7 @@ export const chargeItemSchema: z.ZodType<FhirJson<FhirChargeItem>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirChargeItem>>;
 
@@ -5073,7 +5041,7 @@ export const chargeItemDefinitionApplicabilitySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirChargeItemDefinitionApplicability>>;
 
@@ -5105,7 +5073,7 @@ export const chargeItemDefinitionPropertyGroupSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirChargeItemDefinitionPropertyGroup>>;
 
@@ -5150,7 +5118,7 @@ export const chargeItemDefinitionPropertyGroupPriceComponentSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirChargeItemDefinitionPropertyGroupPriceComponent>
@@ -5332,7 +5300,7 @@ export const chargeItemDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirChargeItemDefinition>>;
 
@@ -5357,9 +5325,7 @@ export const claimRelatedSchema: z.ZodType<FhirJson<FhirClaimRelated>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimRelated>>;
 
@@ -5383,9 +5349,7 @@ export const claimPayeeSchema: z.ZodType<FhirJson<FhirClaimPayee>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimPayee>>;
 
@@ -5430,9 +5394,7 @@ export const claimCareTeamSchema: z.ZodType<FhirJson<FhirClaimCareTeam>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirClaimCareTeam>>;
 
@@ -5494,7 +5456,7 @@ export const claimSupportingInfoSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -5516,7 +5478,7 @@ export const claimSupportingInfoSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimSupportingInfo>>;
 
@@ -5569,7 +5531,7 @@ export const claimDiagnosisSchema: z.ZodType<FhirJson<FhirClaimDiagnosis>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -5591,9 +5553,7 @@ export const claimDiagnosisSchema: z.ZodType<FhirJson<FhirClaimDiagnosis>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirClaimDiagnosis>>;
 
@@ -5651,7 +5611,7 @@ export const claimProcedureSchema: z.ZodType<FhirJson<FhirClaimProcedure>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -5673,9 +5633,7 @@ export const claimProcedureSchema: z.ZodType<FhirJson<FhirClaimProcedure>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirClaimProcedure>>;
 
@@ -5777,9 +5735,7 @@ export const claimInsuranceSchema: z.ZodType<FhirJson<FhirClaimInsurance>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirClaimInsurance>>;
 
@@ -5821,7 +5777,7 @@ export const claimAccidentSchema: z.ZodType<FhirJson<FhirClaimAccident>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -5843,9 +5799,7 @@ export const claimAccidentSchema: z.ZodType<FhirJson<FhirClaimAccident>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirClaimAccident>>;
 
@@ -5966,7 +5920,7 @@ export const claimItemSchema: z.ZodType<FhirJson<FhirClaimItem>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -6052,7 +6006,7 @@ export const claimItemSchema: z.ZodType<FhirJson<FhirClaimItem>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimItem>>;
 
@@ -6116,9 +6070,7 @@ export const claimItemDetailSchema: z.ZodType<FhirJson<FhirClaimItemDetail>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirClaimItemDetail>>;
 
@@ -6182,7 +6134,7 @@ export const claimItemDetailSubDetailSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimItemDetailSubDetail>>;
 
@@ -6270,7 +6222,7 @@ export const claimSchema: z.ZodType<FhirJson<FhirClaim>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaim>>;
 
@@ -6365,7 +6317,7 @@ export const claimResponseItemSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimResponseItem>>;
 
@@ -6479,7 +6431,7 @@ export const claimResponseAddItemSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -6537,7 +6489,7 @@ export const claimResponseAddItemSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimResponseAddItem>>;
 
@@ -6565,7 +6517,7 @@ export const claimResponseItemAdjudicationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimResponseItemAdjudication>>;
 
@@ -6590,7 +6542,7 @@ export const claimResponseTotalSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimResponseTotal>>;
 
@@ -6620,7 +6572,7 @@ export const claimResponsePaymentSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimResponsePayment>>;
 
@@ -6666,7 +6618,7 @@ export const claimResponseProcessNoteSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimResponseProcessNote>>;
 
@@ -6716,7 +6668,7 @@ export const claimResponseInsuranceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimResponseInsurance>>;
 
@@ -6746,7 +6698,7 @@ export const claimResponseErrorSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimResponseError>>;
 
@@ -6849,7 +6801,7 @@ export const claimResponseItemDetailSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimResponseItemDetail>>;
 
@@ -6943,7 +6895,7 @@ export const claimResponseAddItemDetailSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimResponseAddItemDetail>>;
 
@@ -7043,7 +6995,7 @@ export const claimResponseItemDetailSubDetailSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimResponseItemDetailSubDetail>>;
 
@@ -7133,7 +7085,7 @@ export const claimResponseAddItemDetailSubDetailSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClaimResponseAddItemDetailSubDetail>>;
 
@@ -7234,9 +7186,7 @@ export const claimResponseSchema: z.ZodType<FhirJson<FhirClaimResponse>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirClaimResponse>>;
 
@@ -7265,7 +7215,7 @@ export const clinicalImpressionInvestigationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClinicalImpressionInvestigation>>;
 
@@ -7292,7 +7242,7 @@ export const clinicalImpressionFindingSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClinicalImpressionFinding>>;
 
@@ -7404,7 +7354,7 @@ export const clinicalImpressionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -7471,7 +7421,7 @@ export const clinicalImpressionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirClinicalImpression>>;
 
@@ -7570,9 +7520,7 @@ export const codeSystemFilterSchema: z.ZodType<FhirJson<FhirCodeSystemFilter>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirCodeSystemFilter>>;
 
@@ -7622,7 +7570,7 @@ export const codeSystemPropertySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCodeSystemProperty>>;
 
@@ -7674,7 +7622,7 @@ export const codeSystemConceptSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCodeSystemConcept>>;
 
@@ -7718,7 +7666,7 @@ export const codeSystemConceptDesignationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCodeSystemConceptDesignation>>;
 
@@ -7778,7 +7726,7 @@ export const codeSystemConceptPropertySchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -7800,7 +7748,7 @@ export const codeSystemConceptPropertySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCodeSystemConceptProperty>>;
 
@@ -7915,9 +7863,7 @@ export const codeSystemSchema: z.ZodType<FhirJson<FhirCodeSystem>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirCodeSystem>>;
 
@@ -7941,9 +7887,7 @@ export const codeableConceptSchema: z.ZodType<FhirJson<FhirCodeableConcept>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirCodeableConcept>>;
 
@@ -7969,7 +7913,7 @@ export const codingSchema: z.ZodType<FhirJson<FhirCoding>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCoding>>;
 
@@ -8014,13 +7958,13 @@ export const communicationPayloadSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCommunicationPayload>>;
 
@@ -8212,9 +8156,7 @@ export const communicationSchema: z.ZodType<FhirJson<FhirCommunication>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirCommunication>>;
 
@@ -8259,13 +8201,13 @@ export const communicationRequestPayloadSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCommunicationRequestPayload>>;
 
@@ -8386,7 +8328,7 @@ export const communicationRequestSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -8408,7 +8350,7 @@ export const communicationRequestSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCommunicationRequest>>;
 
@@ -8503,7 +8445,7 @@ export const compartmentDefinitionResourceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCompartmentDefinitionResource>>;
 
@@ -8594,7 +8536,7 @@ export const compartmentDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCompartmentDefinition>>;
 
@@ -8638,7 +8580,7 @@ export const compositionAttesterSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCompositionAttester>>;
 
@@ -8679,7 +8621,7 @@ export const compositionRelatesToSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -8701,7 +8643,7 @@ export const compositionRelatesToSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCompositionRelatesTo>>;
 
@@ -8734,9 +8676,7 @@ export const compositionEventSchema: z.ZodType<FhirJson<FhirCompositionEvent>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirCompositionEvent>>;
 
@@ -8783,7 +8723,7 @@ export const compositionSectionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCompositionSection>>;
 
@@ -8864,9 +8804,7 @@ export const compositionSchema: z.ZodType<FhirJson<FhirComposition>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirComposition>>;
 
@@ -8898,9 +8836,7 @@ export const conceptMapGroupSchema: z.ZodType<FhirJson<FhirConceptMapGroup>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirConceptMapGroup>>;
 
@@ -8928,7 +8864,7 @@ export const conceptMapGroupElementSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirConceptMapGroupElement>>;
 
@@ -8975,7 +8911,7 @@ export const conceptMapGroupUnmappedSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirConceptMapGroupUnmapped>>;
 
@@ -9031,7 +8967,7 @@ export const conceptMapGroupElementTargetSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirConceptMapGroupElementTarget>>;
 
@@ -9081,7 +9017,7 @@ export const conceptMapGroupElementTargetDependsOnSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirConceptMapGroupElementTargetDependsOn>>;
 
@@ -9188,7 +9124,7 @@ export const conceptMapSchema: z.ZodType<FhirJson<FhirConceptMap>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -9210,9 +9146,7 @@ export const conceptMapSchema: z.ZodType<FhirJson<FhirConceptMap>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirConceptMap>>;
 
@@ -9241,9 +9175,7 @@ export const conditionStageSchema: z.ZodType<FhirJson<FhirConditionStage>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirConditionStage>>;
 
@@ -9276,7 +9208,7 @@ export const conditionEvidenceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirConditionEvidence>>;
 
@@ -9386,13 +9318,13 @@ export const conditionSchema: z.ZodType<FhirJson<FhirCondition>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCondition>>;
 
@@ -9418,9 +9350,7 @@ export const consentPolicySchema: z.ZodType<FhirJson<FhirConsentPolicy>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirConsentPolicy>>;
 
@@ -9464,7 +9394,7 @@ export const consentVerificationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirConsentVerification>>;
 
@@ -9522,9 +9452,7 @@ export const consentProvisionSchema: z.ZodType<FhirJson<FhirConsentProvision>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirConsentProvision>>;
 
@@ -9549,7 +9477,7 @@ export const consentProvisionActorSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirConsentProvisionActor>>;
 
@@ -9591,7 +9519,7 @@ export const consentProvisionDataSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirConsentProvisionData>>;
 
@@ -9670,7 +9598,7 @@ export const consentSchema: z.ZodType<FhirJson<FhirConsent>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -9692,7 +9620,7 @@ export const consentSchema: z.ZodType<FhirJson<FhirConsent>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirConsent>>;
 
@@ -9716,9 +9644,7 @@ export const contactDetailSchema: z.ZodType<FhirJson<FhirContactDetail>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirContactDetail>>;
 
@@ -9744,9 +9670,7 @@ export const contactPointSchema: z.ZodType<FhirJson<FhirContactPoint>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirContactPoint>>;
 
@@ -9796,7 +9720,7 @@ export const contractContentDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirContractContentDefinition>>;
 
@@ -9855,15 +9779,13 @@ export const contractTermSchema: z.ZodType<FhirJson<FhirContractTerm>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirContractTerm>>;
 
@@ -9891,9 +9813,7 @@ export const contractSignerSchema: z.ZodType<FhirJson<FhirContractSigner>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirContractSigner>>;
 
@@ -9932,15 +9852,13 @@ export const contractFriendlySchema: z.ZodType<FhirJson<FhirContractFriendly>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirContractFriendly>>;
 
@@ -9979,15 +9897,13 @@ export const contractLegalSchema: z.ZodType<FhirJson<FhirContractLegal>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirContractLegal>>;
 
@@ -10026,15 +9942,13 @@ export const contractRuleSchema: z.ZodType<FhirJson<FhirContractRule>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirContractRule>>;
 
@@ -10120,7 +10034,7 @@ export const contractTermSecurityLabelSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirContractTermSecurityLabel>>;
 
@@ -10228,7 +10142,7 @@ export const contractTermOfferSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirContractTermOffer>>;
 
@@ -10362,7 +10276,7 @@ export const contractTermAssetSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirContractTermAsset>>;
 
@@ -10494,7 +10408,7 @@ export const contractTermActionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -10563,7 +10477,7 @@ export const contractTermActionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirContractTermAction>>;
 
@@ -10591,7 +10505,7 @@ export const contractTermOfferPartySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirContractTermOfferParty>>;
 
@@ -10661,13 +10575,13 @@ export const contractTermOfferAnswerSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirContractTermOfferAnswer>>;
 
@@ -10698,7 +10612,7 @@ export const contractTermAssetContextSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirContractTermAssetContext>>;
 
@@ -10771,7 +10685,7 @@ export const contractTermAssetValuedItemSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -10827,7 +10741,7 @@ export const contractTermAssetValuedItemSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirContractTermAssetValuedItem>>;
 
@@ -10855,7 +10769,7 @@ export const contractTermActionSubjectSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirContractTermActionSubject>>;
 
@@ -10991,7 +10905,7 @@ export const contractSchema: z.ZodType<FhirJson<FhirContract>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -11042,7 +10956,7 @@ export const contractSchema: z.ZodType<FhirJson<FhirContract>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirContract>>;
 
@@ -11087,9 +11001,7 @@ export const contributorSchema: z.ZodType<FhirJson<FhirContributor>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirContributor>>;
 
@@ -11115,7 +11027,7 @@ export const countSchema: z.ZodType<FhirJson<FhirCount>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     )
     .refine(
       (value) => {
@@ -11128,7 +11040,7 @@ export const countSchema: z.ZodType<FhirJson<FhirCount>> = z.lazy(() =>
           quantity._system !== undefined
         );
       },
-      { message: "qty-3: a coded Quantity requires its unit system." },
+      { error: "qty-3: a coded Quantity requires its unit system." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCount>>;
 
@@ -11171,9 +11083,7 @@ export const coverageClassSchema: z.ZodType<FhirJson<FhirCoverageClass>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirCoverageClass>>;
 
@@ -11214,13 +11124,13 @@ export const coverageCostToBeneficiarySchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCoverageCostToBeneficiary>>;
 
@@ -11245,7 +11155,7 @@ export const coverageCostToBeneficiaryExceptionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCoverageCostToBeneficiaryException>>;
 
@@ -11332,7 +11242,7 @@ export const coverageSchema: z.ZodType<FhirJson<FhirCoverage>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCoverage>>;
 
@@ -11376,7 +11286,7 @@ export const coverageEligibilityRequestSupportingInfoSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirCoverageEligibilityRequestSupportingInfo>
@@ -11406,7 +11316,7 @@ export const coverageEligibilityRequestInsuranceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCoverageEligibilityRequestInsurance>>;
 
@@ -11509,7 +11419,7 @@ export const coverageEligibilityRequestItemSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCoverageEligibilityRequestItem>>;
 
@@ -11551,13 +11461,13 @@ export const coverageEligibilityRequestItemDiagnosisSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirCoverageEligibilityRequestItemDiagnosis>
@@ -11650,7 +11560,7 @@ export const coverageEligibilityRequestSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -11720,7 +11630,7 @@ export const coverageEligibilityRequestSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCoverageEligibilityRequest>>;
 
@@ -11751,7 +11661,7 @@ export const coverageEligibilityResponseInsuranceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCoverageEligibilityResponseInsurance>>;
 
@@ -11775,7 +11685,7 @@ export const coverageEligibilityResponseErrorSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCoverageEligibilityResponseError>>;
 
@@ -11828,7 +11738,7 @@ export const coverageEligibilityResponseInsuranceItemSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirCoverageEligibilityResponseInsuranceItem>
@@ -11890,13 +11800,13 @@ export const coverageEligibilityResponseInsuranceItemBenefitSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirCoverageEligibilityResponseInsuranceItemBenefit>
@@ -11990,7 +11900,7 @@ export const coverageEligibilityResponseSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -12061,7 +11971,7 @@ export const coverageEligibilityResponseSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirCoverageEligibilityResponse>>;
 
@@ -12090,7 +12000,7 @@ export const dataRequirementCodeFilterSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDataRequirementCodeFilter>>;
 
@@ -12134,13 +12044,13 @@ export const dataRequirementDateFilterSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDataRequirementDateFilter>>;
 
@@ -12181,7 +12091,7 @@ export const dataRequirementSortSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDataRequirementSort>>;
 
@@ -12236,7 +12146,7 @@ export const dataRequirementSchema: z.ZodType<FhirJson<FhirDataRequirement>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -12304,9 +12214,7 @@ export const dataRequirementSchema: z.ZodType<FhirJson<FhirDataRequirement>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirDataRequirement>>;
 
@@ -12339,7 +12247,7 @@ export const detectedIssueEvidenceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDetectedIssueEvidence>>;
 
@@ -12366,7 +12274,7 @@ export const detectedIssueMitigationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDetectedIssueMitigation>>;
 
@@ -12445,7 +12353,7 @@ export const detectedIssueSchema: z.ZodType<FhirJson<FhirDetectedIssue>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -12467,9 +12375,7 @@ export const detectedIssueSchema: z.ZodType<FhirJson<FhirDetectedIssue>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirDetectedIssue>>;
 
@@ -12503,9 +12409,7 @@ export const deviceUdiCarrierSchema: z.ZodType<FhirJson<FhirDeviceUdiCarrier>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirDeviceUdiCarrier>>;
 
@@ -12550,9 +12454,7 @@ export const deviceDeviceNameSchema: z.ZodType<FhirJson<FhirDeviceDeviceName>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirDeviceDeviceName>>;
 
@@ -12578,7 +12480,7 @@ export const deviceSpecializationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDeviceSpecialization>>;
 
@@ -12620,9 +12522,7 @@ export const deviceVersionSchema: z.ZodType<FhirJson<FhirDeviceVersion>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirDeviceVersion>>;
 
@@ -12655,9 +12555,7 @@ export const devicePropertySchema: z.ZodType<FhirJson<FhirDeviceProperty>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirDeviceProperty>>;
 
@@ -12747,7 +12645,7 @@ export const deviceSchema: z.ZodType<FhirJson<FhirDevice>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDevice>>;
 
@@ -12796,7 +12694,7 @@ export const deviceDefinitionUdiDeviceIdentifierSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDeviceDefinitionUdiDeviceIdentifier>>;
 
@@ -12842,7 +12740,7 @@ export const deviceDefinitionDeviceNameSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDeviceDefinitionDeviceName>>;
 
@@ -12885,7 +12783,7 @@ export const deviceDefinitionSpecializationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDeviceDefinitionSpecialization>>;
 
@@ -12914,7 +12812,7 @@ export const deviceDefinitionCapabilitySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDeviceDefinitionCapability>>;
 
@@ -12948,7 +12846,7 @@ export const deviceDefinitionPropertySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDeviceDefinitionProperty>>;
 
@@ -12976,7 +12874,7 @@ export const deviceDefinitionMaterialSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDeviceDefinitionMaterial>>;
 
@@ -13094,7 +12992,7 @@ export const deviceDefinitionSchema: z.ZodType<FhirJson<FhirDeviceDefinition>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -13145,9 +13043,7 @@ export const deviceDefinitionSchema: z.ZodType<FhirJson<FhirDeviceDefinition>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirDeviceDefinition>>;
 
@@ -13176,7 +13072,7 @@ export const deviceMetricCalibrationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDeviceMetricCalibration>>;
 
@@ -13244,9 +13140,7 @@ export const deviceMetricSchema: z.ZodType<FhirJson<FhirDeviceMetric>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirDeviceMetric>>;
 
@@ -13294,13 +13188,13 @@ export const deviceRequestParameterSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDeviceRequestParameter>>;
 
@@ -13442,7 +13336,7 @@ export const deviceRequestSchema: z.ZodType<FhirJson<FhirDeviceRequest>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -13518,9 +13412,7 @@ export const deviceRequestSchema: z.ZodType<FhirJson<FhirDeviceRequest>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirDeviceRequest>>;
 
@@ -13616,7 +13508,7 @@ export const deviceUseStatementSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -13638,7 +13530,7 @@ export const deviceUseStatementSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDeviceUseStatement>>;
 
@@ -13664,7 +13556,7 @@ export const diagnosticReportMediaSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDiagnosticReportMedia>>;
 
@@ -13780,7 +13672,7 @@ export const diagnosticReportSchema: z.ZodType<FhirJson<FhirDiagnosticReport>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -13802,9 +13694,7 @@ export const diagnosticReportSchema: z.ZodType<FhirJson<FhirDiagnosticReport>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirDiagnosticReport>>;
 
@@ -13830,7 +13720,7 @@ export const distanceSchema: z.ZodType<FhirJson<FhirDistance>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     )
     .refine(
       (value) => {
@@ -13843,7 +13733,7 @@ export const distanceSchema: z.ZodType<FhirJson<FhirDistance>> = z.lazy(() =>
           quantity._system !== undefined
         );
       },
-      { message: "qty-3: a coded Quantity requires its unit system." },
+      { error: "qty-3: a coded Quantity requires its unit system." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDistance>>;
 
@@ -13868,7 +13758,7 @@ export const documentManifestRelatedSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDocumentManifestRelated>>;
 
@@ -13950,9 +13840,7 @@ export const documentManifestSchema: z.ZodType<FhirJson<FhirDocumentManifest>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirDocumentManifest>>;
 
@@ -13994,7 +13882,7 @@ export const documentReferenceRelatesToSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDocumentReferenceRelatesTo>>;
 
@@ -14019,7 +13907,7 @@ export const documentReferenceContentSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDocumentReferenceContent>>;
 
@@ -14061,7 +13949,7 @@ export const documentReferenceContextSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDocumentReferenceContext>>;
 
@@ -14149,7 +14037,7 @@ export const documentReferenceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDocumentReference>>;
 
@@ -14188,13 +14076,13 @@ export const dosageDoseAndRateSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDosageDoseAndRate>>;
 
@@ -14254,13 +14142,13 @@ export const dosageSchema: z.ZodType<FhirJson<FhirDosage>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDosage>>;
 
@@ -14286,7 +14174,7 @@ export const durationSchema: z.ZodType<FhirJson<FhirDuration>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     )
     .refine(
       (value) => {
@@ -14299,7 +14187,7 @@ export const durationSchema: z.ZodType<FhirJson<FhirDuration>> = z.lazy(() =>
           quantity._system !== undefined
         );
       },
-      { message: "qty-3: a coded Quantity requires its unit system." },
+      { error: "qty-3: a coded Quantity requires its unit system." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirDuration>>;
 
@@ -14328,7 +14216,7 @@ export const effectEvidenceSynthesisSampleSizeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEffectEvidenceSynthesisSampleSize>>;
 
@@ -14357,7 +14245,7 @@ export const effectEvidenceSynthesisResultsByExposureSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirEffectEvidenceSynthesisResultsByExposure>
@@ -14394,7 +14282,7 @@ export const effectEvidenceSynthesisEffectEstimateSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEffectEvidenceSynthesisEffectEstimate>>;
 
@@ -14432,7 +14320,7 @@ export const effectEvidenceSynthesisCertaintySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEffectEvidenceSynthesisCertainty>>;
 
@@ -14462,7 +14350,7 @@ export const effectEvidenceSynthesisEffectEstimatePrecisionEstimateSchema: z.Zod
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirEffectEvidenceSynthesisEffectEstimatePrecisionEstimate>
@@ -14498,7 +14386,7 @@ export const effectEvidenceSynthesisCertaintyCertaintySubcomponentSchema: z.ZodT
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirEffectEvidenceSynthesisCertaintyCertaintySubcomponent>
@@ -14649,7 +14537,7 @@ export const effectEvidenceSynthesisSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEffectEvidenceSynthesis>>;
 
@@ -14665,7 +14553,7 @@ export const elementSchema: z.ZodType<FhirJson<FhirElement>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirElement>>;
 
@@ -14709,7 +14597,7 @@ export const elementDefinitionSlicingSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirElementDefinitionSlicing>>;
 
@@ -14753,7 +14641,7 @@ export const elementDefinitionBaseSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirElementDefinitionBase>>;
 
@@ -14859,7 +14747,7 @@ export const elementDefinitionTypeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirElementDefinitionType>>;
 
@@ -15015,7 +14903,7 @@ export const elementDefinitionExampleSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -15037,7 +14925,7 @@ export const elementDefinitionExampleSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirElementDefinitionExample>>;
 
@@ -15089,7 +14977,7 @@ export const elementDefinitionConstraintSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirElementDefinitionConstraint>>;
 
@@ -15129,7 +15017,7 @@ export const elementDefinitionBindingSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirElementDefinitionBinding>>;
 
@@ -15174,7 +15062,7 @@ export const elementDefinitionMappingSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirElementDefinitionMapping>>;
 
@@ -15215,7 +15103,7 @@ export const elementDefinitionSlicingDiscriminatorSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirElementDefinitionSlicingDiscriminator>>;
 
@@ -15771,7 +15659,7 @@ export const elementDefinitionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -15840,7 +15728,7 @@ export const elementDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirElementDefinition>>;
 
@@ -15882,7 +15770,7 @@ export const encounterStatusHistorySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEncounterStatusHistory>>;
 
@@ -15907,7 +15795,7 @@ export const encounterClassHistorySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEncounterClassHistory>>;
 
@@ -15937,7 +15825,7 @@ export const encounterParticipantSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEncounterParticipant>>;
 
@@ -15964,7 +15852,7 @@ export const encounterDiagnosisSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEncounterDiagnosis>>;
 
@@ -16008,7 +15896,7 @@ export const encounterHospitalizationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEncounterHospitalization>>;
 
@@ -16036,7 +15924,7 @@ export const encounterLocationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEncounterLocation>>;
 
@@ -16142,7 +16030,7 @@ export const encounterSchema: z.ZodType<FhirJson<FhirEncounter>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEncounter>>;
 
@@ -16282,7 +16170,7 @@ export const endpointSchema: z.ZodType<FhirJson<FhirEndpoint>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEndpoint>>;
 
@@ -16331,7 +16219,7 @@ export const enrollmentRequestSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEnrollmentRequest>>;
 
@@ -16383,7 +16271,7 @@ export const enrollmentResponseSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEnrollmentResponse>>;
 
@@ -16425,7 +16313,7 @@ export const episodeOfCareStatusHistorySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEpisodeOfCareStatusHistory>>;
 
@@ -16452,7 +16340,7 @@ export const episodeOfCareDiagnosisSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEpisodeOfCareDiagnosis>>;
 
@@ -16539,9 +16427,7 @@ export const episodeOfCareSchema: z.ZodType<FhirJson<FhirEpisodeOfCare>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirEpisodeOfCare>>;
 
@@ -16678,7 +16564,7 @@ export const eventDefinitionSchema: z.ZodType<FhirJson<FhirEventDefinition>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -16700,9 +16586,7 @@ export const eventDefinitionSchema: z.ZodType<FhirJson<FhirEventDefinition>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirEventDefinition>>;
 
@@ -16845,7 +16729,7 @@ export const evidenceSchema: z.ZodType<FhirJson<FhirEvidence>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEvidence>>;
 
@@ -16924,13 +16808,13 @@ export const evidenceVariableCharacteristicSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirEvidenceVariableCharacteristic>>;
 
@@ -17066,9 +16950,7 @@ export const evidenceVariableSchema: z.ZodType<FhirJson<FhirEvidenceVariable>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirEvidenceVariable>>;
 
@@ -17118,7 +17000,7 @@ export const exampleScenarioActorSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExampleScenarioActor>>;
 
@@ -17173,7 +17055,7 @@ export const exampleScenarioInstanceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExampleScenarioInstance>>;
 
@@ -17221,7 +17103,7 @@ export const exampleScenarioProcessSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExampleScenarioProcess>>;
 
@@ -17267,7 +17149,7 @@ export const exampleScenarioInstanceVersionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExampleScenarioInstanceVersion>>;
 
@@ -17310,7 +17192,7 @@ export const exampleScenarioInstanceContainedInstanceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirExampleScenarioInstanceContainedInstance>
@@ -17347,7 +17229,7 @@ export const exampleScenarioProcessStepSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExampleScenarioProcessStep>>;
 
@@ -17408,7 +17290,7 @@ export const exampleScenarioProcessStepOperationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExampleScenarioProcessStepOperation>>;
 
@@ -17456,7 +17338,7 @@ export const exampleScenarioProcessStepAlternativeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExampleScenarioProcessStepAlternative>>;
 
@@ -17600,9 +17482,7 @@ export const exampleScenarioSchema: z.ZodType<FhirJson<FhirExampleScenario>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirExampleScenario>>;
 
@@ -17628,7 +17508,7 @@ export const explanationOfBenefitRelatedSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitRelated>>;
 
@@ -17653,7 +17533,7 @@ export const explanationOfBenefitPayeeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitPayee>>;
 
@@ -17699,7 +17579,7 @@ export const explanationOfBenefitCareTeamSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitCareTeam>>;
 
@@ -17761,7 +17641,7 @@ export const explanationOfBenefitSupportingInfoSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -17783,7 +17663,7 @@ export const explanationOfBenefitSupportingInfoSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitSupportingInfo>>;
 
@@ -17834,7 +17714,7 @@ export const explanationOfBenefitDiagnosisSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -17856,7 +17736,7 @@ export const explanationOfBenefitDiagnosisSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitDiagnosis>>;
 
@@ -17912,7 +17792,7 @@ export const explanationOfBenefitProcedureSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -17934,7 +17814,7 @@ export const explanationOfBenefitProcedureSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitProcedure>>;
 
@@ -18028,7 +17908,7 @@ export const explanationOfBenefitInsuranceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitInsurance>>;
 
@@ -18070,13 +17950,13 @@ export const explanationOfBenefitAccidentSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitAccident>>;
 
@@ -18210,7 +18090,7 @@ export const explanationOfBenefitItemSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -18297,7 +18177,7 @@ export const explanationOfBenefitItemSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitItem>>;
 
@@ -18412,7 +18292,7 @@ export const explanationOfBenefitAddItemSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -18470,7 +18350,7 @@ export const explanationOfBenefitAddItemSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitAddItem>>;
 
@@ -18498,7 +18378,7 @@ export const explanationOfBenefitItemAdjudicationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitItemAdjudication>>;
 
@@ -18523,7 +18403,7 @@ export const explanationOfBenefitTotalSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitTotal>>;
 
@@ -18553,7 +18433,7 @@ export const explanationOfBenefitPaymentSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitPayment>>;
 
@@ -18583,7 +18463,7 @@ export const explanationOfBenefitProcessNoteSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitProcessNote>>;
 
@@ -18620,7 +18500,7 @@ export const explanationOfBenefitBenefitBalanceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitBenefitBalance>>;
 
@@ -18745,7 +18625,7 @@ export const explanationOfBenefitItemDetailSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitItemDetail>>;
 
@@ -18840,7 +18720,7 @@ export const explanationOfBenefitAddItemDetailSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefitAddItemDetail>>;
 
@@ -18897,13 +18777,13 @@ export const explanationOfBenefitBenefitBalanceFinancialSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirExplanationOfBenefitBenefitBalanceFinancial>
@@ -19026,7 +18906,7 @@ export const explanationOfBenefitItemDetailSubDetailSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirExplanationOfBenefitItemDetailSubDetail>
@@ -19119,7 +18999,7 @@ export const explanationOfBenefitAddItemDetailSubDetailSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirExplanationOfBenefitAddItemDetailSubDetail>
@@ -19299,7 +19179,7 @@ export const explanationOfBenefitSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirExplanationOfBenefit>>;
 
@@ -19342,9 +19222,7 @@ export const expressionSchema: z.ZodType<FhirJson<FhirExpression>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirExpression>>;
 
@@ -19497,13 +19375,13 @@ export const extensionSchema: z.ZodType<FhirJson<FhirExtension>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     )
     .refine(
       (value) =>
@@ -19514,7 +19392,7 @@ export const extensionSchema: z.ZodType<FhirJson<FhirExtension>> = z.lazy(() =>
           (key) => key.startsWith("value") || key.startsWith("_value"),
         ),
       {
-        message:
+        error:
           "ext-1: an extension has either nested extensions or a value, and not both.",
       },
     ),
@@ -19572,13 +19450,13 @@ export const familyMemberHistoryConditionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirFamilyMemberHistoryCondition>>;
 
@@ -19718,7 +19596,7 @@ export const familyMemberHistorySchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -19794,7 +19672,7 @@ export const familyMemberHistorySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirFamilyMemberHistory>>;
 
@@ -19861,7 +19739,7 @@ export const flagSchema: z.ZodType<FhirJson<FhirFlag>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirFlag>>;
 
@@ -19924,15 +19802,13 @@ export const goalTargetSchema: z.ZodType<FhirJson<FhirGoalTarget>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirGoalTarget>>;
 
@@ -20028,7 +19904,7 @@ export const goalSchema: z.ZodType<FhirJson<FhirGoal>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -20052,7 +19928,7 @@ export const goalSchema: z.ZodType<FhirJson<FhirGoal>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirGoal>>;
 
@@ -20086,7 +19962,7 @@ export const graphDefinitionLinkSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirGraphDefinitionLink>>;
 
@@ -20140,7 +20016,7 @@ export const graphDefinitionLinkTargetSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirGraphDefinitionLinkTarget>>;
 
@@ -20193,7 +20069,7 @@ export const graphDefinitionLinkTargetCompartmentSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirGraphDefinitionLinkTargetCompartment>>;
 
@@ -20286,9 +20162,7 @@ export const graphDefinitionSchema: z.ZodType<FhirJson<FhirGraphDefinition>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirGraphDefinition>>;
 
@@ -20341,7 +20215,7 @@ export const groupCharacteristicSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -20363,7 +20237,7 @@ export const groupCharacteristicSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirGroupCharacteristic>>;
 
@@ -20389,9 +20263,7 @@ export const groupMemberSchema: z.ZodType<FhirJson<FhirGroupMember>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirGroupMember>>;
 
@@ -20463,7 +20335,7 @@ export const groupSchema: z.ZodType<FhirJson<FhirGroup>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirGroup>>;
 
@@ -20562,7 +20434,7 @@ export const guidanceResponseSchema: z.ZodType<FhirJson<FhirGuidanceResponse>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -20584,9 +20456,7 @@ export const guidanceResponseSchema: z.ZodType<FhirJson<FhirGuidanceResponse>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirGuidanceResponse>>;
 
@@ -20612,7 +20482,7 @@ export const healthcareServiceEligibilitySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirHealthcareServiceEligibility>>;
 
@@ -20693,7 +20563,7 @@ export const healthcareServiceAvailableTimeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirHealthcareServiceAvailableTime>>;
 
@@ -20735,7 +20605,7 @@ export const healthcareServiceNotAvailableSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirHealthcareServiceNotAvailable>>;
 
@@ -20859,7 +20729,7 @@ export const healthcareServiceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirHealthcareService>>;
 
@@ -20950,7 +20820,7 @@ export const humanNameSchema: z.ZodType<FhirJson<FhirHumanName>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirHumanName>>;
 
@@ -20976,9 +20846,7 @@ export const identifierSchema: z.ZodType<FhirJson<FhirIdentifier>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirIdentifier>>;
 
@@ -21042,7 +20910,7 @@ export const imagingStudySeriesSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImagingStudySeries>>;
 
@@ -21067,7 +20935,7 @@ export const imagingStudySeriesPerformerSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImagingStudySeriesPerformer>>;
 
@@ -21113,7 +20981,7 @@ export const imagingStudySeriesInstanceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImagingStudySeriesInstance>>;
 
@@ -21225,9 +21093,7 @@ export const imagingStudySchema: z.ZodType<FhirJson<FhirImagingStudy>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirImagingStudy>>;
 
@@ -21252,7 +21118,7 @@ export const immunizationPerformerSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImmunizationPerformer>>;
 
@@ -21283,7 +21149,7 @@ export const immunizationEducationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImmunizationEducation>>;
 
@@ -21311,7 +21177,7 @@ export const immunizationReactionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImmunizationReaction>>;
 
@@ -21374,13 +21240,13 @@ export const immunizationProtocolAppliedSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImmunizationProtocolApplied>>;
 
@@ -21497,7 +21363,7 @@ export const immunizationSchema: z.ZodType<FhirJson<FhirImmunization>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -21519,9 +21385,7 @@ export const immunizationSchema: z.ZodType<FhirJson<FhirImmunization>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirImmunization>>;
 
@@ -21612,7 +21476,7 @@ export const immunizationEvaluationSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -21634,7 +21498,7 @@ export const immunizationEvaluationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImmunizationEvaluation>>;
 
@@ -21724,13 +21588,13 @@ export const immunizationRecommendationRecommendationSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirImmunizationRecommendationRecommendation>
@@ -21774,7 +21638,7 @@ export const immunizationRecommendationRecommendationDateCriterionSchema: z.ZodT
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirImmunizationRecommendationRecommendationDateCriterion>
@@ -21840,7 +21704,7 @@ export const immunizationRecommendationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImmunizationRecommendation>>;
 
@@ -21885,7 +21749,7 @@ export const implementationGuideDependsOnSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImplementationGuideDependsOn>>;
 
@@ -21931,7 +21795,7 @@ export const implementationGuideGlobalSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImplementationGuideGlobal>>;
 
@@ -21968,7 +21832,7 @@ export const implementationGuideDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImplementationGuideDefinition>>;
 
@@ -22055,7 +21919,7 @@ export const implementationGuideManifestSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImplementationGuideManifest>>;
 
@@ -22098,7 +21962,7 @@ export const implementationGuideDefinitionGroupingSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImplementationGuideDefinitionGrouping>>;
 
@@ -22156,7 +22020,7 @@ export const implementationGuideDefinitionResourceSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -22207,7 +22071,7 @@ export const implementationGuideDefinitionResourceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImplementationGuideDefinitionResource>>;
 
@@ -22256,7 +22120,7 @@ export const implementationGuideDefinitionPageSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -22281,7 +22145,7 @@ export const implementationGuideDefinitionPageSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImplementationGuideDefinitionPage>>;
 
@@ -22327,7 +22191,7 @@ export const implementationGuideDefinitionParameterSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImplementationGuideDefinitionParameter>>;
 
@@ -22375,7 +22239,7 @@ export const implementationGuideDefinitionTemplateSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImplementationGuideDefinitionTemplate>>;
 
@@ -22422,13 +22286,13 @@ export const implementationGuideManifestResourceSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImplementationGuideManifestResource>>;
 
@@ -22523,7 +22387,7 @@ export const implementationGuideManifestPageSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImplementationGuideManifestPage>>;
 
@@ -22675,7 +22539,7 @@ export const implementationGuideSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirImplementationGuide>>;
 
@@ -22706,7 +22570,7 @@ export const insurancePlanContactSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirInsurancePlanContact>>;
 
@@ -22736,7 +22600,7 @@ export const insurancePlanCoverageSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirInsurancePlanCoverage>>;
 
@@ -22780,7 +22644,7 @@ export const insurancePlanPlanSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirInsurancePlanPlan>>;
 
@@ -22807,7 +22671,7 @@ export const insurancePlanCoverageBenefitSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirInsurancePlanCoverageBenefit>>;
 
@@ -22836,7 +22700,7 @@ export const insurancePlanPlanGeneralCostSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirInsurancePlanPlanGeneralCost>>;
 
@@ -22864,7 +22728,7 @@ export const insurancePlanPlanSpecificCostSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirInsurancePlanPlanSpecificCost>>;
 
@@ -22889,7 +22753,7 @@ export const insurancePlanCoverageBenefitLimitSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirInsurancePlanCoverageBenefitLimit>>;
 
@@ -22917,7 +22781,7 @@ export const insurancePlanPlanSpecificCostBenefitSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirInsurancePlanPlanSpecificCostBenefit>>;
 
@@ -22948,7 +22812,7 @@ export const insurancePlanPlanSpecificCostBenefitCostSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirInsurancePlanPlanSpecificCostBenefitCost>
@@ -23072,9 +22936,7 @@ export const insurancePlanSchema: z.ZodType<FhirJson<FhirInsurancePlan>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirInsurancePlan>>;
 
@@ -23099,7 +22961,7 @@ export const invoiceParticipantSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirInvoiceParticipant>>;
 
@@ -23149,15 +23011,13 @@ export const invoiceLineItemSchema: z.ZodType<FhirJson<FhirInvoiceLineItem>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirInvoiceLineItem>>;
 
@@ -23202,7 +23062,7 @@ export const invoiceLineItemPriceComponentSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirInvoiceLineItemPriceComponent>>;
 
@@ -23284,7 +23144,7 @@ export const invoiceSchema: z.ZodType<FhirJson<FhirInvoice>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirInvoice>>;
 
@@ -23431,7 +23291,7 @@ export const librarySchema: z.ZodType<FhirJson<FhirLibrary>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -23453,7 +23313,7 @@ export const librarySchema: z.ZodType<FhirJson<FhirLibrary>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirLibrary>>;
 
@@ -23494,9 +23354,7 @@ export const linkageItemSchema: z.ZodType<FhirJson<FhirLinkageItem>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirLinkageItem>>;
 
@@ -23534,7 +23392,7 @@ export const linkageSchema: z.ZodType<FhirJson<FhirLinkage>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirLinkage>>;
 
@@ -23561,7 +23419,7 @@ export const listEntrySchema: z.ZodType<FhirJson<FhirListEntry>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirListEntry>>;
 
@@ -23639,7 +23497,7 @@ export const listSchema: z.ZodType<FhirJson<FhirList>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirList>>;
 
@@ -23686,9 +23544,7 @@ export const locationPositionSchema: z.ZodType<FhirJson<FhirLocationPosition>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirLocationPosition>>;
 
@@ -23769,7 +23625,7 @@ export const locationHoursOfOperationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirLocationHoursOfOperation>>;
 
@@ -23895,7 +23751,7 @@ export const locationSchema: z.ZodType<FhirJson<FhirLocation>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirLocation>>;
 
@@ -23923,9 +23779,7 @@ export const marketingStatusSchema: z.ZodType<FhirJson<FhirMarketingStatus>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirMarketingStatus>>;
 
@@ -23952,9 +23806,7 @@ export const measureGroupSchema: z.ZodType<FhirJson<FhirMeasureGroup>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirMeasureGroup>>;
 
@@ -23986,7 +23838,7 @@ export const measureSupplementalDataSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMeasureSupplementalData>>;
 
@@ -24013,7 +23865,7 @@ export const measureGroupPopulationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMeasureGroupPopulation>>;
 
@@ -24044,7 +23896,7 @@ export const measureGroupStratifierSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMeasureGroupStratifier>>;
 
@@ -24071,7 +23923,7 @@ export const measureGroupStratifierComponentSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMeasureGroupStratifierComponent>>;
 
@@ -24238,7 +24090,7 @@ export const measureSchema: z.ZodType<FhirJson<FhirMeasure>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -24306,7 +24158,7 @@ export const measureSchema: z.ZodType<FhirJson<FhirMeasure>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMeasure>>;
 
@@ -24333,7 +24185,7 @@ export const measureReportGroupSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMeasureReportGroup>>;
 
@@ -24360,7 +24212,7 @@ export const measureReportGroupPopulationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMeasureReportGroupPopulation>>;
 
@@ -24392,7 +24244,7 @@ export const measureReportGroupStratifierSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMeasureReportGroupStratifier>>;
 
@@ -24425,7 +24277,7 @@ export const measureReportGroupStratifierStratumSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMeasureReportGroupStratifierStratum>>;
 
@@ -24450,7 +24302,7 @@ export const measureReportGroupStratifierStratumComponentSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMeasureReportGroupStratifierStratumComponent>
@@ -24479,7 +24331,7 @@ export const measureReportGroupStratifierStratumPopulationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMeasureReportGroupStratifierStratumPopulation>
@@ -24559,9 +24411,7 @@ export const measureReportSchema: z.ZodType<FhirJson<FhirMeasureReport>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirMeasureReport>>;
 
@@ -24663,7 +24513,7 @@ export const mediaSchema: z.ZodType<FhirJson<FhirMedia>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -24685,7 +24535,7 @@ export const mediaSchema: z.ZodType<FhirJson<FhirMedia>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedia>>;
 
@@ -24727,13 +24577,13 @@ export const medicationIngredientSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationIngredient>>;
 
@@ -24759,9 +24609,7 @@ export const medicationBatchSchema: z.ZodType<FhirJson<FhirMedicationBatch>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirMedicationBatch>>;
 
@@ -24809,9 +24657,7 @@ export const medicationSchema: z.ZodType<FhirJson<FhirMedication>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirMedication>>;
 
@@ -24836,7 +24682,7 @@ export const medicationAdministrationPerformerSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationAdministrationPerformer>>;
 
@@ -24878,13 +24724,13 @@ export const medicationAdministrationDosageSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationAdministrationDosage>>;
 
@@ -25012,7 +24858,7 @@ export const medicationAdministrationSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -25079,7 +24925,7 @@ export const medicationAdministrationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationAdministration>>;
 
@@ -25104,7 +24950,7 @@ export const medicationDispensePerformerSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationDispensePerformer>>;
 
@@ -25158,7 +25004,7 @@ export const medicationDispenseSubstitutionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationDispenseSubstitution>>;
 
@@ -25285,7 +25131,7 @@ export const medicationDispenseSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -25307,7 +25153,7 @@ export const medicationDispenseSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationDispense>>;
 
@@ -25335,7 +25181,7 @@ export const medicationKnowledgeRelatedMedicationKnowledgeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicationKnowledgeRelatedMedicationKnowledge>
@@ -25362,7 +25208,7 @@ export const medicationKnowledgeMonographSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationKnowledgeMonograph>>;
 
@@ -25404,13 +25250,13 @@ export const medicationKnowledgeIngredientSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationKnowledgeIngredient>>;
 
@@ -25437,7 +25283,7 @@ export const medicationKnowledgeCostSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationKnowledgeCost>>;
 
@@ -25463,7 +25309,7 @@ export const medicationKnowledgeMonitoringProgramSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationKnowledgeMonitoringProgram>>;
 
@@ -25514,13 +25360,13 @@ export const medicationKnowledgeAdministrationGuidelinesSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicationKnowledgeAdministrationGuidelines>
@@ -25551,7 +25397,7 @@ export const medicationKnowledgeMedicineClassificationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicationKnowledgeMedicineClassification>
@@ -25578,7 +25424,7 @@ export const medicationKnowledgePackagingSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationKnowledgePackaging>>;
 
@@ -25627,13 +25473,13 @@ export const medicationKnowledgeDrugCharacteristicSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationKnowledgeDrugCharacteristic>>;
 
@@ -25666,7 +25512,7 @@ export const medicationKnowledgeRegulatorySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationKnowledgeRegulatory>>;
 
@@ -25700,7 +25546,7 @@ export const medicationKnowledgeKineticsSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationKnowledgeKinetics>>;
 
@@ -25728,7 +25574,7 @@ export const medicationKnowledgeAdministrationGuidelinesDosageSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicationKnowledgeAdministrationGuidelinesDosage>
@@ -25781,7 +25627,7 @@ export const medicationKnowledgeAdministrationGuidelinesPatientCharacteristicsSc
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -25832,7 +25678,7 @@ export const medicationKnowledgeAdministrationGuidelinesPatientCharacteristicsSc
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicationKnowledgeAdministrationGuidelinesPatientCharacteristics>
@@ -25876,7 +25722,7 @@ export const medicationKnowledgeRegulatorySubstitutionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicationKnowledgeRegulatorySubstitution>
@@ -25902,7 +25748,7 @@ export const medicationKnowledgeRegulatoryScheduleSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationKnowledgeRegulatorySchedule>>;
 
@@ -25927,7 +25773,7 @@ export const medicationKnowledgeRegulatoryMaxDispenseSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicationKnowledgeRegulatoryMaxDispense>
@@ -26073,7 +25919,7 @@ export const medicationKnowledgeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationKnowledge>>;
 
@@ -26104,7 +25950,7 @@ export const medicationRequestDispenseRequestSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationRequestDispenseRequest>>;
 
@@ -26148,13 +25994,13 @@ export const medicationRequestSubstitutionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationRequestSubstitution>>;
 
@@ -26179,7 +26025,7 @@ export const medicationRequestDispenseRequestInitialFillSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicationRequestDispenseRequestInitialFill>
@@ -26341,7 +26187,7 @@ export const medicationRequestSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -26420,7 +26266,7 @@ export const medicationRequestSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationRequest>>;
 
@@ -26538,7 +26384,7 @@ export const medicationStatementSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -26560,7 +26406,7 @@ export const medicationStatementSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicationStatement>>;
 
@@ -26606,7 +26452,7 @@ export const medicinalProductNameSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductName>>;
 
@@ -26640,7 +26486,7 @@ export const medicinalProductManufacturingBusinessOperationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicinalProductManufacturingBusinessOperation>
@@ -26695,13 +26541,13 @@ export const medicinalProductSpecialDesignationSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductSpecialDesignation>>;
 
@@ -26743,7 +26589,7 @@ export const medicinalProductNameNamePartSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductNameNamePart>>;
 
@@ -26769,7 +26615,7 @@ export const medicinalProductNameCountryLanguageSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductNameCountryLanguage>>;
 
@@ -26930,9 +26776,7 @@ export const medicinalProductSchema: z.ZodType<FhirJson<FhirMedicinalProduct>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirMedicinalProduct>>;
 
@@ -26968,7 +26812,7 @@ export const medicinalProductAuthorizationJurisdictionalAuthorizationSchema: z.Z
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicinalProductAuthorizationJurisdictionalAuthorization>
@@ -27017,13 +26861,13 @@ export const medicinalProductAuthorizationProcedureSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductAuthorizationProcedure>>;
 
@@ -27095,7 +26939,7 @@ export const medicinalProductAuthorizationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductAuthorization>>;
 
@@ -27138,13 +26982,13 @@ export const medicinalProductContraindicationOtherTherapySchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicinalProductContraindicationOtherTherapy>
@@ -27208,7 +27052,7 @@ export const medicinalProductContraindicationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductContraindication>>;
 
@@ -27251,13 +27095,13 @@ export const medicinalProductIndicationOtherTherapySchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductIndicationOtherTherapy>>;
 
@@ -27321,7 +27165,7 @@ export const medicinalProductIndicationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductIndication>>;
 
@@ -27351,7 +27195,7 @@ export const medicinalProductIngredientSpecifiedSubstanceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicinalProductIngredientSpecifiedSubstance>
@@ -27382,7 +27226,7 @@ export const medicinalProductIngredientSubstanceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductIngredientSubstance>>;
 
@@ -27421,7 +27265,7 @@ export const medicinalProductIngredientSpecifiedSubstanceStrengthSchema: z.ZodTy
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicinalProductIngredientSpecifiedSubstanceStrength>
@@ -27456,7 +27300,7 @@ export const medicinalProductIngredientSpecifiedSubstanceStrengthReferenceStreng
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicinalProductIngredientSpecifiedSubstanceStrengthReferenceStrength>
@@ -27508,7 +27352,7 @@ export const medicinalProductIngredientSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductIngredient>>;
 
@@ -27547,13 +27391,13 @@ export const medicinalProductInteractionInteractantSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductInteractionInteractant>>;
 
@@ -27604,7 +27448,7 @@ export const medicinalProductInteractionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductInteraction>>;
 
@@ -27661,7 +27505,7 @@ export const medicinalProductManufacturedSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductManufactured>>;
 
@@ -27686,7 +27530,7 @@ export const medicinalProductPackagedBatchIdentifierSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicinalProductPackagedBatchIdentifier>
@@ -27761,7 +27605,7 @@ export const medicinalProductPackagedPackageItemSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductPackagedPackageItem>>;
 
@@ -27826,7 +27670,7 @@ export const medicinalProductPackagedSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductPackaged>>;
 
@@ -27851,7 +27695,7 @@ export const medicinalProductPharmaceuticalCharacteristicsSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicinalProductPharmaceuticalCharacteristics>
@@ -27887,7 +27731,7 @@ export const medicinalProductPharmaceuticalRouteOfAdministrationSchema: z.ZodTyp
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicinalProductPharmaceuticalRouteOfAdministration>
@@ -27918,7 +27762,7 @@ export const medicinalProductPharmaceuticalRouteOfAdministrationTargetSpeciesSch
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicinalProductPharmaceuticalRouteOfAdministrationTargetSpecies>
@@ -27947,7 +27791,7 @@ export const medicinalProductPharmaceuticalRouteOfAdministrationTargetSpeciesWit
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirMedicinalProductPharmaceuticalRouteOfAdministrationTargetSpeciesWithdrawalPeriod>
@@ -28010,7 +27854,7 @@ export const medicinalProductPharmaceuticalSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductPharmaceutical>>;
 
@@ -28059,7 +27903,7 @@ export const medicinalProductUndesirableEffectSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMedicinalProductUndesirableEffect>>;
 
@@ -28109,7 +27953,7 @@ export const messageDefinitionFocusSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMessageDefinitionFocus>>;
 
@@ -28152,7 +27996,7 @@ export const messageDefinitionAllowedResponseSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMessageDefinitionAllowedResponse>>;
 
@@ -28279,7 +28123,7 @@ export const messageDefinitionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -28351,7 +28195,7 @@ export const messageDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMessageDefinition>>;
 
@@ -28396,7 +28240,7 @@ export const messageHeaderDestinationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMessageHeaderDestination>>;
 
@@ -28444,7 +28288,7 @@ export const messageHeaderSourceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMessageHeaderSource>>;
 
@@ -28491,7 +28335,7 @@ export const messageHeaderResponseSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMessageHeaderResponse>>;
 
@@ -28559,15 +28403,13 @@ export const messageHeaderSchema: z.ZodType<FhirJson<FhirMessageHeader>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirMessageHeader>>;
 
@@ -28651,7 +28493,7 @@ export const metaSchema: z.ZodType<FhirJson<FhirMeta>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMeta>>;
 
@@ -28689,7 +28531,7 @@ export const molecularSequenceReferenceSeqSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMolecularSequenceReferenceSeq>>;
 
@@ -28723,7 +28565,7 @@ export const molecularSequenceVariantSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMolecularSequenceVariant>>;
 
@@ -28788,7 +28630,7 @@ export const molecularSequenceQualitySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMolecularSequenceQuality>>;
 
@@ -28839,7 +28681,7 @@ export const molecularSequenceRepositorySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMolecularSequenceRepository>>;
 
@@ -28869,7 +28711,7 @@ export const molecularSequenceStructureVariantSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMolecularSequenceStructureVariant>>;
 
@@ -28992,7 +28834,7 @@ export const molecularSequenceQualityRocSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMolecularSequenceQualityRoc>>;
 
@@ -29019,7 +28861,7 @@ export const molecularSequenceStructureVariantOuterSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMolecularSequenceStructureVariantOuter>>;
 
@@ -29046,7 +28888,7 @@ export const molecularSequenceStructureVariantInnerSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMolecularSequenceStructureVariantInner>>;
 
@@ -29131,7 +28973,7 @@ export const molecularSequenceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMolecularSequence>>;
 
@@ -29151,7 +28993,7 @@ export const moneySchema: z.ZodType<FhirJson<FhirMoney>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirMoney>>;
 
@@ -29202,7 +29044,7 @@ export const namingSystemUniqueIdSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirNamingSystemUniqueId>>;
 
@@ -29291,9 +29133,7 @@ export const namingSystemSchema: z.ZodType<FhirJson<FhirNamingSystem>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirNamingSystem>>;
 
@@ -29332,7 +29172,7 @@ export const narrativeSchema: z.ZodType<FhirJson<FhirNarrative>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirNarrative>>;
 
@@ -29374,7 +29214,7 @@ export const nutritionOrderOralDietSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirNutritionOrderOralDiet>>;
 
@@ -29408,7 +29248,7 @@ export const nutritionOrderSupplementSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirNutritionOrderSupplement>>;
 
@@ -29446,7 +29286,7 @@ export const nutritionOrderEnteralFormulaSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirNutritionOrderEnteralFormula>>;
 
@@ -29471,7 +29311,7 @@ export const nutritionOrderOralDietNutrientSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirNutritionOrderOralDietNutrient>>;
 
@@ -29496,7 +29336,7 @@ export const nutritionOrderOralDietTextureSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirNutritionOrderOralDietTexture>>;
 
@@ -29534,13 +29374,13 @@ export const nutritionOrderEnteralFormulaAdministrationSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirNutritionOrderEnteralFormulaAdministration>
@@ -29714,9 +29554,7 @@ export const nutritionOrderSchema: z.ZodType<FhirJson<FhirNutritionOrder>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirNutritionOrder>>;
 
@@ -29750,7 +29588,7 @@ export const observationReferenceRangeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     )
     .refine(
       (value) => {
@@ -29767,7 +29605,7 @@ export const observationReferenceRangeSchema: z.ZodType<
           range._text !== undefined
         );
       },
-      { message: "obs-3: a reference range states a low, a high, or text." },
+      { error: "obs-3: a reference range states a low, a high, or text." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirObservationReferenceRange>>;
 
@@ -29844,13 +29682,13 @@ export const observationComponentSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     )
     .refine(
       (value) => {
@@ -29862,7 +29700,7 @@ export const observationComponentSchema: z.ZodType<
         );
         return observation.dataAbsentReason === undefined || !hasValue;
       },
-      { message: "obs-6: dataAbsentReason is present only when no value is." },
+      { error: "obs-6: dataAbsentReason is present only when no value is." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirObservationComponent>>;
 
@@ -30022,7 +29860,7 @@ export const observationSchema: z.ZodType<FhirJson<FhirObservation>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -30044,9 +29882,7 @@ export const observationSchema: z.ZodType<FhirJson<FhirObservation>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       )
       .refine(
         (value) => {
@@ -30058,9 +29894,7 @@ export const observationSchema: z.ZodType<FhirJson<FhirObservation>> = z.lazy(
           );
           return observation.dataAbsentReason === undefined || !hasValue;
         },
-        {
-          message: "obs-6: dataAbsentReason is present only when no value is.",
-        },
+        { error: "obs-6: dataAbsentReason is present only when no value is." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirObservation>>;
 
@@ -30089,7 +29923,7 @@ export const observationDefinitionQuantitativeDetailsSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirObservationDefinitionQuantitativeDetails>
@@ -30129,7 +29963,7 @@ export const observationDefinitionQualifiedIntervalSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirObservationDefinitionQualifiedInterval>>;
 
@@ -30251,7 +30085,7 @@ export const observationDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirObservationDefinition>>;
 
@@ -30371,7 +30205,7 @@ export const operationDefinitionParameterSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirOperationDefinitionParameter>>;
 
@@ -30448,7 +30282,7 @@ export const operationDefinitionOverloadSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirOperationDefinitionOverload>>;
 
@@ -30494,7 +30328,7 @@ export const operationDefinitionParameterBindingSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirOperationDefinitionParameterBinding>>;
 
@@ -30537,7 +30371,7 @@ export const operationDefinitionParameterReferencedFromSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirOperationDefinitionParameterReferencedFrom>
@@ -30708,7 +30542,7 @@ export const operationDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirOperationDefinition>>;
 
@@ -30817,7 +30651,7 @@ export const operationOutcomeIssueSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirOperationOutcomeIssue>>;
 
@@ -30853,9 +30687,7 @@ export const operationOutcomeSchema: z.ZodType<FhirJson<FhirOperationOutcome>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirOperationOutcome>>;
 
@@ -30886,7 +30718,7 @@ export const organizationContactSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirOrganizationContact>>;
 
@@ -31004,9 +30836,7 @@ export const organizationSchema: z.ZodType<FhirJson<FhirOrganization>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirOrganization>>;
 
@@ -31087,7 +30917,7 @@ export const organizationAffiliationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirOrganizationAffiliation>>;
 
@@ -31138,7 +30968,7 @@ export const parameterDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirParameterDefinition>>;
 
@@ -31305,7 +31135,7 @@ export const parametersParameterSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -31327,7 +31157,7 @@ export const parametersParameterSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirParametersParameter>>;
 
@@ -31347,9 +31177,7 @@ export const parametersSchema: z.ZodType<FhirJson<FhirParameters>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirParameters>>;
 
@@ -31387,9 +31215,7 @@ export const patientContactSchema: z.ZodType<FhirJson<FhirPatientContact>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirPatientContact>>;
 
@@ -31415,7 +31241,7 @@ export const patientCommunicationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPatientCommunication>>;
 
@@ -31456,9 +31282,7 @@ export const patientLinkSchema: z.ZodType<FhirJson<FhirPatientLink>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirPatientLink>>;
 
@@ -31565,13 +31389,13 @@ export const patientSchema: z.ZodType<FhirJson<FhirPatient>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPatient>>;
 
@@ -31644,9 +31468,7 @@ export const paymentNoticeSchema: z.ZodType<FhirJson<FhirPaymentNotice>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirPaymentNotice>>;
 
@@ -31680,7 +31502,7 @@ export const paymentReconciliationDetailSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPaymentReconciliationDetail>>;
 
@@ -31707,7 +31529,7 @@ export const paymentReconciliationProcessNoteSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPaymentReconciliationProcessNote>>;
 
@@ -31790,7 +31612,7 @@ export const paymentReconciliationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPaymentReconciliation>>;
 
@@ -31810,7 +31632,7 @@ export const periodSchema: z.ZodType<FhirJson<FhirPeriod>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     )
     .refine(
       (value) => {
@@ -31818,7 +31640,7 @@ export const periodSchema: z.ZodType<FhirJson<FhirPeriod>> = z.lazy(() =>
         if (period.start === undefined || period.end === undefined) return true;
         return isPeriodOrdered(period.start, period.end);
       },
-      { message: "Period.start must not be later than Period.end." },
+      { error: "Period.start must not be later than Period.end." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPeriod>>;
 
@@ -31843,9 +31665,7 @@ export const personLinkSchema: z.ZodType<FhirJson<FhirPersonLink>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirPersonLink>>;
 
@@ -31908,7 +31728,7 @@ export const personSchema: z.ZodType<FhirJson<FhirPerson>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPerson>>;
 
@@ -31946,7 +31766,7 @@ export const planDefinitionGoalSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPlanDefinitionGoal>>;
 
@@ -32092,7 +31912,7 @@ export const planDefinitionActionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -32143,7 +31963,7 @@ export const planDefinitionActionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPlanDefinitionAction>>;
 
@@ -32189,13 +32009,13 @@ export const planDefinitionGoalTargetSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPlanDefinitionGoalTarget>>;
 
@@ -32237,7 +32057,7 @@ export const planDefinitionActionConditionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPlanDefinitionActionCondition>>;
 
@@ -32280,7 +32100,7 @@ export const planDefinitionActionRelatedActionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -32305,7 +32125,7 @@ export const planDefinitionActionRelatedActionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPlanDefinitionActionRelatedAction>>;
 
@@ -32347,7 +32167,7 @@ export const planDefinitionActionParticipantSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPlanDefinitionActionParticipant>>;
 
@@ -32373,7 +32193,7 @@ export const planDefinitionActionDynamicValueSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPlanDefinitionActionDynamicValue>>;
 
@@ -32516,7 +32336,7 @@ export const planDefinitionSchema: z.ZodType<FhirJson<FhirPlanDefinition>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -32583,9 +32403,7 @@ export const planDefinitionSchema: z.ZodType<FhirJson<FhirPlanDefinition>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirPlanDefinition>>;
 
@@ -32627,15 +32445,13 @@ export const populationSchema: z.ZodType<FhirJson<FhirPopulation>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirPopulation>>;
 
@@ -32666,7 +32482,7 @@ export const practitionerQualificationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPractitionerQualification>>;
 
@@ -32741,9 +32557,7 @@ export const practitionerSchema: z.ZodType<FhirJson<FhirPractitioner>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirPractitioner>>;
 
@@ -32824,7 +32638,7 @@ export const practitionerRoleAvailableTimeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPractitionerRoleAvailableTime>>;
 
@@ -32866,7 +32680,7 @@ export const practitionerRoleNotAvailableSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirPractitionerRoleNotAvailable>>;
 
@@ -32951,9 +32765,7 @@ export const practitionerRoleSchema: z.ZodType<FhirJson<FhirPractitionerRole>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirPractitionerRole>>;
 
@@ -32979,7 +32791,7 @@ export const procedurePerformerSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirProcedurePerformer>>;
 
@@ -33004,7 +32816,7 @@ export const procedureFocalDeviceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirProcedureFocalDevice>>;
 
@@ -33161,7 +32973,7 @@ export const procedureSchema: z.ZodType<FhirJson<FhirProcedure>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -33237,7 +33049,7 @@ export const procedureSchema: z.ZodType<FhirJson<FhirProcedure>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirProcedure>>;
 
@@ -33334,7 +33146,7 @@ export const prodCharacteristicSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirProdCharacteristic>>;
 
@@ -33364,9 +33176,7 @@ export const productShelfLifeSchema: z.ZodType<FhirJson<FhirProductShelfLife>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirProductShelfLife>>;
 
@@ -33396,9 +33206,7 @@ export const provenanceAgentSchema: z.ZodType<FhirJson<FhirProvenanceAgent>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirProvenanceAgent>>;
 
@@ -33444,9 +33252,7 @@ export const provenanceEntitySchema: z.ZodType<FhirJson<FhirProvenanceEntity>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirProvenanceEntity>>;
 
@@ -33529,7 +33335,7 @@ export const provenanceSchema: z.ZodType<FhirJson<FhirProvenance>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -33596,9 +33402,7 @@ export const provenanceSchema: z.ZodType<FhirJson<FhirProvenance>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirProvenance>>;
 
@@ -33624,7 +33428,7 @@ export const quantitySchema: z.ZodType<FhirJson<FhirQuantity>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     )
     .refine(
       (value) => {
@@ -33637,7 +33441,7 @@ export const quantitySchema: z.ZodType<FhirJson<FhirQuantity>> = z.lazy(() =>
           quantity._system !== undefined
         );
       },
-      { message: "qty-3: a coded Quantity requires its unit system." },
+      { error: "qty-3: a coded Quantity requires its unit system." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirQuantity>>;
 
@@ -33717,7 +33521,7 @@ export const questionnaireItemSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirQuestionnaireItem>>;
 
@@ -33786,7 +33590,7 @@ export const questionnaireItemEnableWhenSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -33811,7 +33615,7 @@ export const questionnaireItemEnableWhenSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirQuestionnaireItemEnableWhen>>;
 
@@ -33867,13 +33671,13 @@ export const questionnaireItemAnswerOptionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirQuestionnaireItemAnswerOption>>;
 
@@ -33943,13 +33747,13 @@ export const questionnaireItemInitialSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirQuestionnaireItemInitial>>;
 
@@ -34117,9 +33921,7 @@ export const questionnaireSchema: z.ZodType<FhirJson<FhirQuestionnaire>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirQuestionnaire>>;
 
@@ -34170,7 +33972,7 @@ export const questionnaireResponseItemSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirQuestionnaireResponseItem>>;
 
@@ -34245,13 +34047,13 @@ export const questionnaireResponseItemAnswerSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirQuestionnaireResponseItemAnswer>>;
 
@@ -34325,7 +34127,7 @@ export const questionnaireResponseSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirQuestionnaireResponse>>;
 
@@ -34343,7 +34145,7 @@ export const rangeSchema: z.ZodType<FhirJson<FhirRange>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirRange>>;
 
@@ -34361,7 +34163,7 @@ export const ratioSchema: z.ZodType<FhirJson<FhirRatio>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirRatio>>;
 
@@ -34384,7 +34186,7 @@ export const referenceSchema: z.ZodType<FhirJson<FhirReference>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirReference>>;
 
@@ -34430,9 +34232,7 @@ export const relatedArtifactSchema: z.ZodType<FhirJson<FhirRelatedArtifact>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirRelatedArtifact>>;
 
@@ -34458,7 +34258,7 @@ export const relatedPersonCommunicationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirRelatedPersonCommunication>>;
 
@@ -34535,9 +34335,7 @@ export const relatedPersonSchema: z.ZodType<FhirJson<FhirRelatedPerson>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirRelatedPerson>>;
 
@@ -34635,13 +34433,13 @@ export const requestGroupActionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirRequestGroupAction>>;
 
@@ -34683,7 +34481,7 @@ export const requestGroupActionConditionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirRequestGroupActionCondition>>;
 
@@ -34726,7 +34524,7 @@ export const requestGroupActionRelatedActionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -34751,7 +34549,7 @@ export const requestGroupActionRelatedActionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirRequestGroupActionRelatedAction>>;
 
@@ -34921,9 +34719,7 @@ export const requestGroupSchema: z.ZodType<FhirJson<FhirRequestGroup>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirRequestGroup>>;
 
@@ -35076,7 +34872,7 @@ export const researchDefinitionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -35144,7 +34940,7 @@ export const researchDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirResearchDefinition>>;
 
@@ -35239,13 +35035,13 @@ export const researchElementDefinitionCharacteristicSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirResearchElementDefinitionCharacteristic>
@@ -35403,7 +35199,7 @@ export const researchElementDefinitionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -35474,7 +35270,7 @@ export const researchElementDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirResearchElementDefinition>>;
 
@@ -35517,9 +35313,7 @@ export const researchStudyArmSchema: z.ZodType<FhirJson<FhirResearchStudyArm>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirResearchStudyArm>>;
 
@@ -35545,7 +35339,7 @@ export const researchStudyObjectiveSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirResearchStudyObjective>>;
 
@@ -35675,9 +35469,7 @@ export const researchStudySchema: z.ZodType<FhirJson<FhirResearchStudy>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirResearchStudy>>;
 
@@ -35743,9 +35535,7 @@ export const researchSubjectSchema: z.ZodType<FhirJson<FhirResearchSubject>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirResearchSubject>>;
 
@@ -35797,13 +35587,13 @@ export const riskAssessmentPredictionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirRiskAssessmentPrediction>>;
 
@@ -35897,7 +35687,7 @@ export const riskAssessmentSchema: z.ZodType<FhirJson<FhirRiskAssessment>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -35919,9 +35709,7 @@ export const riskAssessmentSchema: z.ZodType<FhirJson<FhirRiskAssessment>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirRiskAssessment>>;
 
@@ -35950,7 +35738,7 @@ export const riskEvidenceSynthesisSampleSizeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirRiskEvidenceSynthesisSampleSize>>;
 
@@ -35988,7 +35776,7 @@ export const riskEvidenceSynthesisRiskEstimateSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirRiskEvidenceSynthesisRiskEstimate>>;
 
@@ -36026,7 +35814,7 @@ export const riskEvidenceSynthesisCertaintySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirRiskEvidenceSynthesisCertainty>>;
 
@@ -36056,7 +35844,7 @@ export const riskEvidenceSynthesisRiskEstimatePrecisionEstimateSchema: z.ZodType
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirRiskEvidenceSynthesisRiskEstimatePrecisionEstimate>
@@ -36092,7 +35880,7 @@ export const riskEvidenceSynthesisCertaintyCertaintySubcomponentSchema: z.ZodTyp
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirRiskEvidenceSynthesisCertaintyCertaintySubcomponent>
@@ -36232,7 +36020,7 @@ export const riskEvidenceSynthesisSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirRiskEvidenceSynthesis>>;
 
@@ -36281,9 +36069,7 @@ export const sampledDataSchema: z.ZodType<FhirJson<FhirSampledData>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirSampledData>>;
 
@@ -36346,7 +36132,7 @@ export const scheduleSchema: z.ZodType<FhirJson<FhirSchedule>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSchedule>>;
 
@@ -36392,7 +36178,7 @@ export const searchParameterComponentSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSearchParameterComponent>>;
 
@@ -36584,9 +36370,7 @@ export const searchParameterSchema: z.ZodType<FhirJson<FhirSearchParameter>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirSearchParameter>>;
 
@@ -36781,7 +36565,7 @@ export const serviceRequestSchema: z.ZodType<FhirJson<FhirServiceRequest>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -36860,9 +36644,7 @@ export const serviceRequestSchema: z.ZodType<FhirJson<FhirServiceRequest>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirServiceRequest>>;
 
@@ -36908,7 +36690,7 @@ export const signatureSchema: z.ZodType<FhirJson<FhirSignature>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSignature>>;
 
@@ -36994,7 +36776,7 @@ export const slotSchema: z.ZodType<FhirJson<FhirSlot>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSlot>>;
 
@@ -37053,13 +36835,13 @@ export const specimenCollectionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSpecimenCollection>>;
 
@@ -37107,13 +36889,13 @@ export const specimenProcessingSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSpecimenProcessing>>;
 
@@ -37162,13 +36944,13 @@ export const specimenContainerSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSpecimenContainer>>;
 
@@ -37237,7 +37019,7 @@ export const specimenSchema: z.ZodType<FhirJson<FhirSpecimen>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSpecimen>>;
 
@@ -37294,7 +37076,7 @@ export const specimenDefinitionTypeTestedSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSpecimenDefinitionTypeTested>>;
 
@@ -37349,13 +37131,13 @@ export const specimenDefinitionTypeTestedContainerSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSpecimenDefinitionTypeTestedContainer>>;
 
@@ -37383,7 +37165,7 @@ export const specimenDefinitionTypeTestedHandlingSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSpecimenDefinitionTypeTestedHandling>>;
 
@@ -37422,13 +37204,13 @@ export const specimenDefinitionTypeTestedContainerAdditiveSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirSpecimenDefinitionTypeTestedContainerAdditive>
@@ -37481,7 +37263,7 @@ export const specimenDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSpecimenDefinition>>;
 
@@ -37528,7 +37310,7 @@ export const structureDefinitionMappingSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureDefinitionMapping>>;
 
@@ -37574,7 +37356,7 @@ export const structureDefinitionContextSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureDefinitionContext>>;
 
@@ -37601,7 +37383,7 @@ export const structureDefinitionSnapshotSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureDefinitionSnapshot>>;
 
@@ -37628,7 +37410,7 @@ export const structureDefinitionDifferentialSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureDefinitionDifferential>>;
 
@@ -37806,7 +37588,7 @@ export const structureDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureDefinition>>;
 
@@ -37856,7 +37638,7 @@ export const structureMapStructureSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureMapStructure>>;
 
@@ -37908,7 +37690,7 @@ export const structureMapGroupSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureMapGroup>>;
 
@@ -37958,7 +37740,7 @@ export const structureMapGroupInputSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureMapGroupInput>>;
 
@@ -38009,7 +37791,7 @@ export const structureMapGroupRuleSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureMapGroupRule>>;
 
@@ -38196,7 +37978,7 @@ export const structureMapGroupRuleSourceSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -38218,7 +38000,7 @@ export const structureMapGroupRuleSourceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureMapGroupRuleSource>>;
 
@@ -38313,7 +38095,7 @@ export const structureMapGroupRuleTargetSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureMapGroupRuleTarget>>;
 
@@ -38406,7 +38188,7 @@ export const structureMapGroupRuleDependentSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureMapGroupRuleDependent>>;
 
@@ -38459,13 +38241,13 @@ export const structureMapGroupRuleTargetParameterSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureMapGroupRuleTargetParameter>>;
 
@@ -38616,9 +38398,7 @@ export const structureMapSchema: z.ZodType<FhirJson<FhirStructureMap>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirStructureMap>>;
 
@@ -38715,7 +38495,7 @@ export const subscriptionChannelSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubscriptionChannel>>;
 
@@ -38786,9 +38566,7 @@ export const subscriptionSchema: z.ZodType<FhirJson<FhirSubscription>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirSubscription>>;
 
@@ -38815,7 +38593,7 @@ export const substanceInstanceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceInstance>>;
 
@@ -38858,13 +38636,13 @@ export const substanceIngredientSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceIngredient>>;
 
@@ -38915,7 +38693,7 @@ export const substanceSchema: z.ZodType<FhirJson<FhirSubstance>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstance>>;
 
@@ -38935,7 +38713,7 @@ export const substanceAmountReferenceRangeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceAmountReferenceRange>>;
 
@@ -38984,15 +38762,13 @@ export const substanceAmountSchema: z.ZodType<FhirJson<FhirSubstanceAmount>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirSubstanceAmount>>;
 
@@ -39029,7 +38805,7 @@ export const substanceNucleicAcidSubunitSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceNucleicAcidSubunit>>;
 
@@ -39059,7 +38835,7 @@ export const substanceNucleicAcidSubunitLinkageSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceNucleicAcidSubunitLinkage>>;
 
@@ -39087,7 +38863,7 @@ export const substanceNucleicAcidSubunitSugarSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceNucleicAcidSubunitSugar>>;
 
@@ -39130,7 +38906,7 @@ export const substanceNucleicAcidSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceNucleicAcid>>;
 
@@ -39158,7 +38934,7 @@ export const substancePolymerMonomerSetSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstancePolymerMonomerSet>>;
 
@@ -39190,7 +38966,7 @@ export const substancePolymerRepeatSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstancePolymerRepeat>>;
 
@@ -39218,7 +38994,7 @@ export const substancePolymerMonomerSetStartingMaterialSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirSubstancePolymerMonomerSetStartingMaterial>
@@ -39259,7 +39035,7 @@ export const substancePolymerRepeatRepeatUnitSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstancePolymerRepeatRepeatUnit>>;
 
@@ -39284,7 +39060,7 @@ export const substancePolymerRepeatRepeatUnitDegreeOfPolymerisationSchema: z.Zod
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirSubstancePolymerRepeatRepeatUnitDegreeOfPolymerisation>
@@ -39313,7 +39089,7 @@ export const substancePolymerRepeatRepeatUnitStructuralRepresentationSchema: z.Z
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirSubstancePolymerRepeatRepeatUnitStructuralRepresentation>
@@ -39411,9 +39187,7 @@ export const substancePolymerSchema: z.ZodType<FhirJson<FhirSubstancePolymer>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirSubstancePolymer>>;
 
@@ -39449,7 +39223,7 @@ export const substanceProteinSubunitSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceProteinSubunit>>;
 
@@ -39544,9 +39318,7 @@ export const substanceProteinSchema: z.ZodType<FhirJson<FhirSubstanceProtein>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirSubstanceProtein>>;
 
@@ -39576,7 +39348,7 @@ export const substanceReferenceInformationGeneSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceReferenceInformationGene>>;
 
@@ -39606,7 +39378,7 @@ export const substanceReferenceInformationGeneElementSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirSubstanceReferenceInformationGeneElement>
@@ -39643,7 +39415,7 @@ export const substanceReferenceInformationClassificationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirSubstanceReferenceInformationClassification>
@@ -39701,13 +39473,13 @@ export const substanceReferenceInformationTargetSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceReferenceInformationTarget>>;
 
@@ -39758,7 +39530,7 @@ export const substanceReferenceInformationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceReferenceInformation>>;
 
@@ -39784,7 +39556,7 @@ export const substanceSourceMaterialFractionDescriptionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirSubstanceSourceMaterialFractionDescription>
@@ -39822,7 +39594,7 @@ export const substanceSourceMaterialOrganismSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSourceMaterialOrganism>>;
 
@@ -39847,7 +39619,7 @@ export const substanceSourceMaterialPartDescriptionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSourceMaterialPartDescription>>;
 
@@ -39873,7 +39645,7 @@ export const substanceSourceMaterialOrganismAuthorSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSourceMaterialOrganismAuthor>>;
 
@@ -39905,7 +39677,7 @@ export const substanceSourceMaterialOrganismHybridSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSourceMaterialOrganismHybrid>>;
 
@@ -39932,7 +39704,7 @@ export const substanceSourceMaterialOrganismOrganismGeneralSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirSubstanceSourceMaterialOrganismOrganismGeneral>
@@ -40064,7 +39836,7 @@ export const substanceSourceMaterialSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSourceMaterial>>;
 
@@ -40115,13 +39887,13 @@ export const substanceSpecificationMoietySchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSpecificationMoiety>>;
 
@@ -40179,13 +39951,13 @@ export const substanceSpecificationPropertySchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSpecificationProperty>>;
 
@@ -40230,7 +40002,7 @@ export const substanceSpecificationStructureSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSpecificationStructure>>;
 
@@ -40264,7 +40036,7 @@ export const substanceSpecificationCodeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSpecificationCode>>;
 
@@ -40343,7 +40115,7 @@ export const substanceSpecificationNameSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSpecificationName>>;
 
@@ -40369,7 +40141,7 @@ export const substanceSpecificationStructureIsotopeMolecularWeightSchema: z.ZodT
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirSubstanceSpecificationStructureIsotopeMolecularWeight>
@@ -40437,13 +40209,13 @@ export const substanceSpecificationRelationshipSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSpecificationRelationship>>;
 
@@ -40472,7 +40244,7 @@ export const substanceSpecificationStructureIsotopeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSpecificationStructureIsotope>>;
 
@@ -40499,7 +40271,7 @@ export const substanceSpecificationStructureRepresentationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirSubstanceSpecificationStructureRepresentation>
@@ -40528,7 +40300,7 @@ export const substanceSpecificationNameOfficialSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSpecificationNameOfficial>>;
 
@@ -40596,7 +40368,7 @@ export const substanceSpecificationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSubstanceSpecification>>;
 
@@ -40636,13 +40408,13 @@ export const supplyDeliverySuppliedItemSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSupplyDeliverySuppliedItem>>;
 
@@ -40727,15 +40499,13 @@ export const supplyDeliverySchema: z.ZodType<FhirJson<FhirSupplyDelivery>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirSupplyDelivery>>;
 
@@ -40783,13 +40553,13 @@ export const supplyRequestParameterSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirSupplyRequestParameter>>;
 
@@ -40885,15 +40655,13 @@ export const supplyRequestSchema: z.ZodType<FhirJson<FhirSupplyRequest>> =
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirSupplyRequest>>;
 
@@ -40923,9 +40691,7 @@ export const taskRestrictionSchema: z.ZodType<FhirJson<FhirTaskRestriction>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirTaskRestriction>>;
 
@@ -41083,13 +40849,13 @@ export const taskInputSchema: z.ZodType<FhirJson<FhirTaskInput>> = z.lazy(() =>
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTaskInput>>;
 
@@ -41251,15 +41017,13 @@ export const taskOutputSchema: z.ZodType<FhirJson<FhirTaskOutput>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirTaskOutput>>;
 
@@ -41379,7 +41143,7 @@ export const taskSchema: z.ZodType<FhirJson<FhirTask>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTask>>;
 
@@ -41422,7 +41186,7 @@ export const terminologyCapabilitiesSoftwareSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTerminologyCapabilitiesSoftware>>;
 
@@ -41465,7 +41229,7 @@ export const terminologyCapabilitiesImplementationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTerminologyCapabilitiesImplementation>>;
 
@@ -41496,7 +41260,7 @@ export const terminologyCapabilitiesCodeSystemSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTerminologyCapabilitiesCodeSystem>>;
 
@@ -41531,7 +41295,7 @@ export const terminologyCapabilitiesExpansionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTerminologyCapabilitiesExpansion>>;
 
@@ -41572,7 +41336,7 @@ export const terminologyCapabilitiesValidateCodeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTerminologyCapabilitiesValidateCode>>;
 
@@ -41613,7 +41377,7 @@ export const terminologyCapabilitiesTranslationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTerminologyCapabilitiesTranslation>>;
 
@@ -41638,7 +41402,7 @@ export const terminologyCapabilitiesClosureSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTerminologyCapabilitiesClosure>>;
 
@@ -41731,7 +41495,7 @@ export const terminologyCapabilitiesCodeSystemVersionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirTerminologyCapabilitiesCodeSystemVersion>
@@ -41776,7 +41540,7 @@ export const terminologyCapabilitiesExpansionParameterSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirTerminologyCapabilitiesExpansionParameter>
@@ -41869,7 +41633,7 @@ export const terminologyCapabilitiesCodeSystemVersionFilterSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirTerminologyCapabilitiesCodeSystemVersionFilter>
@@ -41980,7 +41744,7 @@ export const terminologyCapabilitiesSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTerminologyCapabilities>>;
 
@@ -42028,7 +41792,7 @@ export const testReportParticipantSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestReportParticipant>>;
 
@@ -42051,9 +41815,7 @@ export const testReportSetupSchema: z.ZodType<FhirJson<FhirTestReportSetup>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirTestReportSetup>>;
 
@@ -42080,9 +41842,7 @@ export const testReportTestSchema: z.ZodType<FhirJson<FhirTestReportTest>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirTestReportTest>>;
 
@@ -42106,7 +41866,7 @@ export const testReportTeardownSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestReportTeardown>>;
 
@@ -42131,7 +41891,7 @@ export const testReportSetupActionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestReportSetupAction>>;
 
@@ -42156,7 +41916,7 @@ export const testReportTestActionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestReportTestAction>>;
 
@@ -42180,7 +41940,7 @@ export const testReportTeardownActionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestReportTeardownAction>>;
 
@@ -42225,7 +41985,7 @@ export const testReportSetupActionOperationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestReportSetupActionOperation>>;
 
@@ -42270,7 +42030,7 @@ export const testReportSetupActionAssertSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestReportSetupActionAssert>>;
 
@@ -42342,9 +42102,7 @@ export const testReportSchema: z.ZodType<FhirJson<FhirTestReport>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirTestReport>>;
 
@@ -42385,9 +42143,7 @@ export const testScriptOriginSchema: z.ZodType<FhirJson<FhirTestScriptOrigin>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirTestScriptOrigin>>;
 
@@ -42429,7 +42185,7 @@ export const testScriptDestinationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScriptDestination>>;
 
@@ -42454,7 +42210,7 @@ export const testScriptMetadataSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScriptMetadata>>;
 
@@ -42501,7 +42257,7 @@ export const testScriptFixtureSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScriptFixture>>;
 
@@ -42556,7 +42312,7 @@ export const testScriptVariableSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScriptVariable>>;
 
@@ -42579,9 +42335,7 @@ export const testScriptSetupSchema: z.ZodType<FhirJson<FhirTestScriptSetup>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirTestScriptSetup>>;
 
@@ -42608,9 +42362,7 @@ export const testScriptTestSchema: z.ZodType<FhirJson<FhirTestScriptTest>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirTestScriptTest>>;
 
@@ -42634,7 +42386,7 @@ export const testScriptTeardownSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScriptTeardown>>;
 
@@ -42677,7 +42429,7 @@ export const testScriptMetadataLinkSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScriptMetadataLink>>;
 
@@ -42790,7 +42542,7 @@ export const testScriptMetadataCapabilitySchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScriptMetadataCapability>>;
 
@@ -42815,7 +42567,7 @@ export const testScriptSetupActionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScriptSetupAction>>;
 
@@ -42840,7 +42592,7 @@ export const testScriptTestActionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScriptTestAction>>;
 
@@ -42864,7 +42616,7 @@ export const testScriptTeardownActionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScriptTeardownAction>>;
 
@@ -42940,7 +42692,7 @@ export const testScriptSetupActionOperationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScriptSetupActionOperation>>;
 
@@ -43023,7 +42775,7 @@ export const testScriptSetupActionAssertSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScriptSetupActionAssert>>;
 
@@ -43069,7 +42821,7 @@ export const testScriptSetupActionOperationRequestHeaderSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirTestScriptSetupActionOperationRequestHeader>
@@ -43177,9 +42929,7 @@ export const testScriptSchema: z.ZodType<FhirJson<FhirTestScript>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirTestScript>>;
 
@@ -43261,7 +43011,7 @@ export const timingRepeatSchema: z.ZodType<FhirJson<FhirTimingRepeat>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
@@ -43314,9 +43064,7 @@ export const timingRepeatSchema: z.ZodType<FhirJson<FhirTimingRepeat>> = z.lazy(
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirTimingRepeat>>;
 
@@ -43391,7 +43139,7 @@ export const timingSchema: z.ZodType<FhirJson<FhirTiming>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTiming>>;
 
@@ -43444,7 +43192,7 @@ export const triggerDefinitionSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -43466,7 +43214,7 @@ export const triggerDefinitionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirTriggerDefinition>>;
 
@@ -43508,15 +43256,13 @@ export const usageContextSchema: z.ZodType<FhirJson<FhirUsageContext>> = z.lazy(
             return group.required ? present === 1 : present <= 1;
           }),
         {
-          message:
+          error:
             "A choice element carries exactly one alternative when required, and at most one otherwise.",
         },
       )
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
 ) as unknown as z.ZodType<FhirJson<FhirUsageContext>>;
 
@@ -43548,9 +43294,7 @@ export const valueSetComposeSchema: z.ZodType<FhirJson<FhirValueSetCompose>> =
       })
       .refine(
         (value) => Object.keys(value as object).some((key) => key !== "id"),
-        {
-          message: "ele-1: an element must have a value or children beyond id.",
-        },
+        { error: "ele-1: an element must have a value or children beyond id." },
       ),
   ) as unknown as z.ZodType<FhirJson<FhirValueSetCompose>>;
 
@@ -43599,7 +43343,7 @@ export const valueSetExpansionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirValueSetExpansion>>;
 
@@ -43680,7 +43424,7 @@ export const valueSetComposeIncludeSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirValueSetComposeInclude>>;
 
@@ -43741,7 +43485,7 @@ export const valueSetExpansionParameterSchema: z.ZodType<
           return group.required ? present === 1 : present <= 1;
         }),
       {
-        message:
+        error:
           "A choice element carries exactly one alternative when required, and at most one otherwise.",
       },
     )
@@ -43763,7 +43507,7 @@ export const valueSetExpansionParameterSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirValueSetExpansionParameter>>;
 
@@ -43808,7 +43552,7 @@ export const valueSetExpansionContainsSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirValueSetExpansionContains>>;
 
@@ -43855,7 +43599,7 @@ export const valueSetComposeIncludeConceptSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirValueSetComposeIncludeConcept>>;
 
@@ -43904,7 +43648,7 @@ export const valueSetComposeIncludeFilterSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirValueSetComposeIncludeFilter>>;
 
@@ -43948,7 +43692,7 @@ export const valueSetComposeIncludeConceptDesignationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirValueSetComposeIncludeConceptDesignation>
@@ -44046,7 +43790,7 @@ export const valueSetSchema: z.ZodType<FhirJson<FhirValueSet>> = z.lazy(() =>
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirValueSet>>;
 
@@ -44089,7 +43833,7 @@ export const verificationResultPrimarySourceSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirVerificationResultPrimarySource>>;
 
@@ -44123,7 +43867,7 @@ export const verificationResultAttestationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirVerificationResultAttestation>>;
 
@@ -44150,7 +43894,7 @@ export const verificationResultValidatorSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirVerificationResultValidator>>;
 
@@ -44282,7 +44026,7 @@ export const verificationResultSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirVerificationResult>>;
 
@@ -44352,7 +44096,7 @@ export const visionPrescriptionLensSpecificationSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirVisionPrescriptionLensSpecification>>;
 
@@ -44398,7 +44142,7 @@ export const visionPrescriptionLensSpecificationPrismSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<
   FhirJson<FhirVisionPrescriptionLensSpecificationPrism>
@@ -44473,7 +44217,7 @@ export const visionPrescriptionSchema: z.ZodType<
     })
     .refine(
       (value) => Object.keys(value as object).some((key) => key !== "id"),
-      { message: "ele-1: an element must have a value or children beyond id." },
+      { error: "ele-1: an element must have a value or children beyond id." },
     ),
 ) as unknown as z.ZodType<FhirJson<FhirVisionPrescription>>;
 
@@ -44488,7 +44232,7 @@ export const base64BinarySchema: z.ZodType<string> = z
       const length = value.replace(/[ \t\n\r]/gu, "").length;
       return length > 0 && length % 4 === 0;
     },
-    { message: "Expected a FHIR base64Binary." },
+    { error: "Expected a FHIR base64Binary." },
   );
 
 export const booleanSchema: z.ZodType<boolean> = z.boolean();
@@ -44514,7 +44258,7 @@ export const dateSchema: z.ZodType<string> = z
     "Expected a FHIR date.",
   )
   .refine(hasValidFhirCalendarDate, {
-    message: "Expected a real Gregorian calendar date for FHIR date.",
+    error: "Expected a real Gregorian calendar date for FHIR date.",
   });
 
 export const dateTimeSchema: z.ZodType<string> = z
@@ -44526,7 +44270,7 @@ export const dateTimeSchema: z.ZodType<string> = z
     "Expected a FHIR dateTime.",
   )
   .refine(hasValidFhirCalendarDate, {
-    message: "Expected a real Gregorian calendar date for FHIR dateTime.",
+    error: "Expected a real Gregorian calendar date for FHIR dateTime.",
   });
 
 export const decimalSchema: z.ZodType<number> = z.number();
@@ -44544,7 +44288,7 @@ export const instantSchema: z.ZodType<string> = z
     "Expected a FHIR instant.",
   )
   .refine(hasValidFhirCalendarDate, {
-    message: "Expected a real Gregorian calendar date for FHIR instant.",
+    error: "Expected a real Gregorian calendar date for FHIR instant.",
   });
 
 export const integerSchema: z.ZodType<number> = z
@@ -44776,7 +44520,7 @@ export const resourceSchema: z.ZodType<FhirJson<FhirResource>> = z
       value !== null &&
       typeof (value as { resourceType?: unknown }).resourceType === "string",
     {
-      message: "Expected a FHIR resource carrying a resourceType.",
+      error: "Expected a FHIR resource carrying a resourceType.",
       abort: true,
     },
   )
