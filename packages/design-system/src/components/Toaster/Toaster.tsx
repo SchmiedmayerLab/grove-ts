@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   type ExternalToast,
   Toaster as ToasterBase,
@@ -14,13 +14,37 @@ import {
   toast as sonnerToast,
 } from "sonner";
 import { useGroveTranslations } from "@/messages/messages";
+import { cn } from "@/utils/className";
 
 interface ToasterProps extends ToasterPropsBase {}
 
 /**
- * Toaster context provider.
+ * Maps Sonner's color variables to theme tokens, so toasts follow the theme that applies to the toaster.
  */
-export const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
+const themeStyle = {
+  "--normal-bg": "var(--color-popover)",
+  "--normal-border": "var(--color-border)",
+  "--normal-text": "var(--color-popover-foreground)",
+} as CSSProperties;
+
+/**
+ * Replaces the colors that Sonner hardcodes instead of reading from variables.
+ * Sonner's styles are not in a cascade layer, so utilities need `!important` to override them.
+ */
+const themeClassNames = {
+  description:
+    "in-data-[styled=true]:text-inherit! in-data-[styled=true]:opacity-80",
+  cancelButton:
+    "in-data-[styled=true]:bg-secondary! in-data-[styled=true]:text-secondary-foreground!",
+  closeButton:
+    "in-data-[styled=true]:hover:bg-accent! in-data-[styled=true]:hover:border-border!",
+};
+
+/**
+ * Toaster context provider.
+ * Toasts use the colors of the active Grove theme.
+ */
+export const Toaster = ({ toastOptions, style, ...props }: ToasterProps) => {
   const t = useGroveTranslations();
   return (
     <ToasterBase
@@ -30,7 +54,23 @@ export const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
       toastOptions={{
         closeButtonAriaLabel: t("toaster.close"),
         ...toastOptions,
+        classNames: {
+          ...toastOptions?.classNames,
+          description: cn(
+            themeClassNames.description,
+            toastOptions?.classNames?.description,
+          ),
+          cancelButton: cn(
+            themeClassNames.cancelButton,
+            toastOptions?.classNames?.cancelButton,
+          ),
+          closeButton: cn(
+            themeClassNames.closeButton,
+            toastOptions?.classNames?.closeButton,
+          ),
+        },
       }}
+      style={{ ...themeStyle, ...style }}
       {...props}
     />
   );

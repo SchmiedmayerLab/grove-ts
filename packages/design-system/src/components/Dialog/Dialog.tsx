@@ -10,6 +10,7 @@ import { X } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import { usePortalContainer } from "@/GroveProvider";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { type Size, sizeToMaxWidthRecord } from "@/utils/tailwind";
 
@@ -70,20 +71,17 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 
 /**
- * Renders dialog content in the portal container of the nearest themed `GroveProvider`, or on `document.body`.
+ * Renders dialog content in a portal, inside the `root` of the nearest `GroveProvider` or `document.body`.
  */
 export const DialogPortal = ({
   container,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Portal>) => {
-  const defaultContainer = usePortalContainer();
-  return (
-    <DialogPrimitive.Portal
-      container={container ?? defaultContainer}
-      {...props}
-    />
-  );
-};
+}: ComponentProps<typeof DialogPrimitive.Portal>) => (
+  <DialogPrimitive.Portal
+    container={usePortalContainer(container)}
+    {...props}
+  />
+);
 
 export const DialogClose = DialogPrimitive.Close;
 

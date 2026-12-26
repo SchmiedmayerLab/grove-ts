@@ -398,6 +398,8 @@ const meta = {
   parameters: {
     layout: "fullscreen",
     controls: { disable: true },
+    // The theme applies to the whole document, so the docs page needs one frame per color scheme.
+    docs: { story: { inline: false, height: "900px" } },
   },
   args: {
     colorScheme: "light",

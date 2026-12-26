@@ -6,14 +6,13 @@
 // SPDX-License-Identifier: MIT
 
 import {
-  type CSSProperties,
   type ComponentProps,
   createContext,
   type ReactNode,
   use,
-  useLayoutEffect,
+  useInsertionEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
 } from "react";
 import {
   createGroveTranslator,
@@ -26,6 +25,7 @@ import {
   type ColorScheme,
   type GroveThemes,
   type ResolvedColorScheme,
+  type Theme,
   themeToCSSProperties,
 } from "@/theme/utils";
 import { usePrefersDarkMode } from "@/utils/useMedia";
@@ -53,17 +53,6 @@ export interface GroveContextType {
 
 export const GroveContext = createContext<GroveContextType | null>(null);
 
-const PortalContainerContext = createContext<HTMLElement | undefined>(
-  undefined,
-);
-
-/**
- * Returns the element that portaled content, such as dialogs and menus, renders into.
- * Inside a `GroveProvider` with a `colorScheme` or `themes`, it is an element on `document.body` that carries that provider's theme.
- * Otherwise it is `undefined`, and portals use `document.body`.
- */
-export const usePortalContainer = () => use(PortalContainerContext);
-
 /**
  * Returns GroveContextType from context and validates its presence.
  * @throws {Error} When used outside GroveProvider.
@@ -76,6 +65,28 @@ export const useGroveContext = () => {
     );
   }
   return value;
+};
+
+const PortalContainerContext = createContext<HTMLElement | null | undefined>(
+  undefined,
+);
+
+/**
+ * Returns the element that portaled content, such as dialogs and menus, renders into.
+ * It is the given container, or the `root` of the nearest `GroveProvider`.
+ * Without either it is `undefined`, and portals use `document.body`.
+ *
+ * @example
+ * ```tsx
+ * const container = usePortalContainer();
+ * return <Portal container={container}>...</Portal>;
+ * ```
+ */
+export const usePortalContainer = <T extends Element | DocumentFragment>(
+  container?: T | null,
+) => {
+  const root = use(PortalContainerContext);
+  return container ?? root ?? undefined;
 };
 
 export interface GroveProviderProps extends GroveContextType {
@@ -91,6 +102,13 @@ export interface GroveProviderProps extends GroveContextType {
    * Overrides either of Grove's default theme token sets.
    */
   themes?: Partial<GroveThemes>;
+  /**
+   * Element that receives the theme and that portaled content, such as dialogs and menus, renders into.
+   * Set it to embed Grove in a part of a page.
+   * By default the theme applies to the `<html>` element and portals render into `document.body`.
+   * Pass `null` while the element is not mounted yet, for example with `const [root, setRoot] = useState<HTMLElement | null>(null)`.
+   */
+  root?: HTMLElement | null;
   /**
    * Locale of the provided {@link GroveProviderProps#messages|messages}, used to format their arguments and select plural forms.
    *
@@ -113,13 +131,54 @@ const resolveColorScheme = (
   return prefersDarkMode ? "dark" : "light";
 };
 
+const getTheme = (
+  colorScheme: ResolvedColorScheme,
+  themes: Partial<GroveThemes> | undefined,
+) => themes?.[colorScheme] ?? (colorScheme === "dark" ? darkTheme : lightTheme);
+
+const getThemeDeclarations = (theme: Theme, colorScheme: ResolvedColorScheme) =>
+  Object.entries({
+    ...themeToCSSProperties(theme),
+    color: "var(--color-foreground)",
+    "color-scheme": colorScheme,
+  }).map(([name, value]) => [name, String(value)] as const);
+
+/**
+ * Returns the theme as a stylesheet for server-rendered markup.
+ * The server does not know the system color scheme, so a media query selects it.
+ */
+const getThemeStylesheet = (
+  preference: ColorScheme,
+  themes: Partial<GroveThemes> | undefined,
+) => {
+  const getRule = (colorScheme: ResolvedColorScheme) =>
+    `:root{${getThemeDeclarations(getTheme(colorScheme, themes), colorScheme)
+      .map(([name, value]) => `${name}:${value}`)
+      .join(";")}}`;
+  if (preference !== "system") return getRule(preference);
+  return `${getRule("light")}@media (prefers-color-scheme:dark){${getRule("dark")}}`;
+};
+
+const subscribeToNothing = () => () => undefined;
+
+/**
+ * Whether the current render produces or hydrates server-rendered markup.
+ */
+const useIsServerMarkup = () =>
+  useSyncExternalStore(
+    subscribeToNothing,
+    () => false,
+    () => true,
+  );
+
 /**
  * Injects necessary context providers for Grove components.
  * Wrap your entire application with this component
  * Injected elements:
  * - router configuration (Link component used by your application)
- * - CSS variables for theme
- * - a themed container on `document.body` for portaled content, such as dialogs and menus
+ * - CSS variables for theme, set on `<html>` or `root` when `colorScheme` or `themes` is provided
+ * - container for portaled content, when `root` is provided
+ * - messages displayed by Grove components
  *
  * @example
  * // Follow the browser or operating-system color scheme
@@ -170,86 +229,65 @@ export const GroveProvider = ({
   colorScheme,
   locale,
   messages,
+  root,
   router,
   themes,
 }: GroveProviderProps) => {
+  const isServerMarkup = useIsServerMarkup();
   const prefersDarkMode = usePrefersDarkMode();
   const colorSchemePreference = colorScheme ?? "light";
   const resolvedColorScheme = resolveColorScheme(
     colorSchemePreference,
     prefersDarkMode,
   );
-  const selectedTheme =
-    themes?.[resolvedColorScheme] ??
-    (resolvedColorScheme === "dark" ? darkTheme : lightTheme);
-
+  const selectedTheme = getTheme(resolvedColorScheme, themes);
   const isThemed = colorScheme !== undefined || themes !== undefined;
-  const parentPortalContainer = usePortalContainer();
-  // The container exists only on the client, so server and hydration renders match;
-  // a layout effect creates it before the first paint of portaled content.
-  const [portalContainer, setPortalContainer] = useState<HTMLElement>();
-  useLayoutEffect(() => {
-    if (!isThemed) return;
-    const element = document.createElement("div");
-    element.dataset.grovePortalContainer = "";
-    document.body.append(element);
-    // oxlint-disable-next-line @eslint-react/set-state-in-effect -- The container is DOM outside React and must exist before portals use it.
-    setPortalContainer(element);
-    return () => {
-      element.remove();
-      setPortalContainer(undefined);
-    };
-  }, [isThemed]);
 
+  const parentPortalContainer = use(PortalContainerContext);
   const groveContextValue = useMemo(() => ({ router }), [router]);
   const translator = useMemo(
     () => createGroveTranslator(locale, messages),
     [locale, messages],
   );
-  const themeStyle = useMemo<CSSProperties>(
-    () => ({
-      ...themeToCSSProperties(selectedTheme),
-      color: "var(--color-foreground)",
-      colorScheme: resolvedColorScheme,
-      display: "contents",
-    }),
-    [resolvedColorScheme, selectedTheme],
-  );
 
-  useLayoutEffect(() => {
-    if (!portalContainer) return;
-    portalContainer.dataset.groveColorScheme = resolvedColorScheme;
-    portalContainer.dataset.groveColorSchemePreference = colorSchemePreference;
-    const { style } = portalContainer;
-    // Start from no styles, so tokens of an earlier theme do not remain.
-    style.cssText = "";
-    for (const [name, value] of Object.entries(themeStyle)) {
-      if (name.startsWith("--")) style.setProperty(name, String(value));
-    }
-    style.color = "var(--color-foreground)";
-    style.colorScheme = resolvedColorScheme;
-    style.display = "contents";
-  }, [colorSchemePreference, portalContainer, resolvedColorScheme, themeStyle]);
-
-  const themedChildren = isThemed ? (
-    <div
-      data-grove-color-scheme={resolvedColorScheme}
-      data-grove-color-scheme-preference={colorSchemePreference}
-      style={themeStyle}
-    >
-      {children}
-    </div>
-  ) : (
-    children
-  );
+  // An insertion effect runs before layout effects, so components never measure or animate from the default tokens.
+  useInsertionEffect(() => {
+    // Until hydration completes, the stylesheet in the server-rendered markup applies the theme.
+    if (!isThemed || isServerMarkup || root === null) return undefined;
+    const { dataset, style } = root ?? document.documentElement;
+    const declarations = getThemeDeclarations(
+      selectedTheme,
+      resolvedColorScheme,
+    );
+    for (const [name, value] of declarations) style.setProperty(name, value);
+    dataset.groveColorScheme = resolvedColorScheme;
+    dataset.groveColorSchemePreference = colorSchemePreference;
+    return () => {
+      for (const [name] of declarations) style.removeProperty(name);
+      delete dataset.groveColorScheme;
+      delete dataset.groveColorSchemePreference;
+    };
+  }, [
+    colorSchemePreference,
+    isServerMarkup,
+    isThemed,
+    resolvedColorScheme,
+    root,
+    selectedTheme,
+  ]);
 
   return (
     <GroveContext value={groveContextValue}>
-      <PortalContainerContext
-        value={isThemed ? portalContainer : parentPortalContainer}
-      >
-        {themedChildren}
-      </PortalContainerContext>
+      <GroveTranslatorContext value={translator}>
+        <PortalContainerContext
+          value={root === undefined ? parentPortalContainer : root}
+        >
+          {isThemed && isServerMarkup && root === undefined && (
+            <style>{getThemeStylesheet(colorSchemePreference, themes)}</style>
+          )}
+          {children}
+        </PortalContainerContext>
+      </GroveTranslatorContext>
     </GroveContext>
   );
 };

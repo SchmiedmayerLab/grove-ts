@@ -162,10 +162,37 @@ const customDarkTheme = {
 ```
 
 Every token is also a CSS variable named after its key, such as `--color-primary`.
-`tailwind.css` defines the light values on `:root`, and `GroveProvider` overrides them for its children when `colorScheme` or `themes` is set, so `var(--color-primary)` works in custom CSS and arbitrary values.
-Dialogs, menus, popovers and sheets render in a portal outside the provider's children, so such a provider also adds a themed container element to `document.body` and renders them into it.
-Use `usePortalContainer()` to render your own portaled content with the same theme, for example `<Portal container={usePortalContainer()}>`.
-Application modals and overlays that portal to `document.body` should also render into `usePortalContainer()`, so that Grove popovers and menus opened from them stack above them in document order.
+`tailwind.css` defines the light values on `:root`, and `GroveProvider` overrides them on the `<html>` element when `colorScheme` or `themes` is set, so `var(--color-primary)` works in custom CSS and arbitrary values.
+The theme therefore also applies to the page body and to content rendered in portals, such as dialogs, menus and popovers.
+`GroveProvider` marks `<html>` with `data-grove-color-scheme="light"` or `data-grove-color-scheme="dark"`, which custom CSS can select.
+Server-rendered pages include the theme in their markup, so they do not flash the light theme before hydration.
+
+### Embedding in Part of a Page
+
+By default, the theme applies to the whole page, so set `colorScheme` and `themes` on a single provider.
+Pass `root` to apply the theme to one element instead, for example for a widget embedded in another page.
+Dialogs, menus, popovers and sheets then render into the same element:
+
+```tsx
+const Widget = () => {
+  const [root, setRoot] = useState<HTMLElement | null>(null);
+  return (
+    <div ref={setRoot} className="bg-surface">
+      <GroveProvider router={routerProps} colorScheme="dark" root={root}>
+        <App />
+      </GroveProvider>
+    </div>
+  );
+};
+```
+
+Each provider with its own `root` can use a different theme.
+Avoid `overflow: hidden` and `transform` on the element, because they clip or displace dialogs and menus.
+Use `usePortalContainer()` to render your own portaled content into the same element, for example `<Portal container={usePortalContainer()}>`.
+
+`root` can also be an element in an iframe or a shadow root, which needs its own copy of the stylesheets.
+A shadow root additionally needs them in the main document, because browsers ignore `@property` rules in shadow roots.
+Radix UI does not fully support focus and keyboard handling there, for example focus can leave an open dialog, so prefer an element in the main document or run the whole application inside the iframe.
 
 ### Translations
 

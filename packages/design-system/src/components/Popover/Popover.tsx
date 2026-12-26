@@ -10,6 +10,7 @@ import { X } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import { usePortalContainer } from "@/GroveProvider";
+import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 
 /**
