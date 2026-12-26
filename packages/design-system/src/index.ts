@@ -34,6 +34,7 @@ export * from "./components/Input";
 export * from "./components/InputOTP";
 export * from "./components/Label";
 export * from "./components/MultiSelect";
+export * from "./components/NativeSelect";
 export * from "./components/NavigationBlocker";
 export * from "./components/Pagination";
 export * from "./components/Popover";

@@ -139,6 +139,10 @@
       "types": "./dist/components/MultiSelect.d.ts",
       "default": "./dist/components/MultiSelect.js"
     },
+    "./components/NativeSelect": {
+      "types": "./dist/components/NativeSelect.d.ts",
+      "default": "./dist/components/NativeSelect.js"
+    },
     "./components/Pagination": {
       "types": "./dist/components/Pagination.d.ts",
       "default": "./dist/components/Pagination.js"
