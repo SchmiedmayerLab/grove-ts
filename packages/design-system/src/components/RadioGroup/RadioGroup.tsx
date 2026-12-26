@@ -12,6 +12,24 @@ import { Radio } from "@/components/Radio";
 import { SideLabel } from "@/components/SideLabel";
 import { cn } from "@/utils/className";
 
+/**
+ * An option takes every property of {@link Radio}, such as `disabled` or `id`,
+ * except those that `RadioGroup` controls.
+ */
+export interface RadioOption<T extends string = string> extends Omit<
+  ComponentProps<typeof Radio>,
+  "value" | "checked" | "children" | "asChild"
+> {
+  /**
+   * Label to display next to the radio.
+   */
+  label: ReactNode;
+  /**
+   * Value associated with this option.
+   */
+  value: T;
+}
+
 export interface RadioGroupProps<T extends string> extends Omit<
   ComponentProps<typeof RadioGroupPrimitive.Root>,
   "value" | "onValueChange" | "defaultValue" | "onChange"
@@ -19,7 +37,7 @@ export interface RadioGroupProps<T extends string> extends Omit<
   /**
    * Array of options to be displayed in the radio group.
    */
-  options: Array<{ label: ReactNode; value: T }>;
+  options: Array<RadioOption<T>>;
   /**
    * The currently selected value.
    */
@@ -92,6 +110,18 @@ export interface RadioGroupProps<T extends string> extends Omit<
  *   onChange={handleChange}
  * />
  * ```
+ *
+ * @example
+ * ```tsx
+ * // With a disabled option
+ * <RadioGroup
+ *   options={[
+ *     { label: "Option 1", value: "option1" },
+ *     { label: "Option 2", value: "option2", disabled: true }
+ *   ]}
+ *   onChange={handleChange}
+ * />
+ * ```
  */
 export const RadioGroup = <T extends string>({
   options,
@@ -110,9 +140,9 @@ export const RadioGroup = <T extends string>({
     onValueChange={(newValue) => onChange?.(newValue as T)}
     {...props}
   >
-    {options.map((option) => (
-      <SideLabel key={option.value} label={option.label}>
-        <Radio value={option.value} />
+    {options.map(({ label, ...radioProps }) => (
+      <SideLabel key={radioProps.value} label={label}>
+        <Radio {...radioProps} />
       </SideLabel>
     ))}
   </RadioGroupPrimitive.Root>

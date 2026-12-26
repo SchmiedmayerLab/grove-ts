@@ -50,6 +50,17 @@ export const Uncontrolled: Story = {
   args: { defaultValue: "md" },
 };
 
+export const DisabledOption: Story = {
+  args: {
+    options: [
+      { label: "Small", value: "sm" },
+      { label: "Medium", value: "md" },
+      { label: "Large", value: "lg", disabled: true },
+    ],
+    defaultValue: "md",
+  },
+};
+
 export const CustomLabels: Story = {
   args: {
     options: [
