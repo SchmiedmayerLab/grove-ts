@@ -26,8 +26,8 @@ export const tooltipVariants = {
    * @default "default"
    */
   variant: {
-    default: "bg-popover text-popover-foreground",
-    inverted: "bg-inverted text-inverted-foreground",
+    default: "bg-overlay text-foreground",
+    inverted: "bg-neutral-solid text-neutral-on-solid",
   },
 };
 

@@ -66,6 +66,7 @@ export default defineConfig({
       exclude: [
         ".storybook/**",
         "src/tests/**",
+        "src/theme/colors.ts",
         "**/*.stories.{ts,tsx}",
         "**/*.test.{ts,tsx}",
         "**/*.mocks.{ts,tsx}",

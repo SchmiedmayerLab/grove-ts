@@ -32,7 +32,7 @@ export const InfoButton = ({
       data-slot="info-button"
       type="button"
       className={cn(
-        "interactive-opacity text-muted-foreground size-4 rounded-full",
+        "interactive-opacity text-foreground-muted size-4 rounded-full",
         className,
       )}
       aria-label={t("infoButton.label")}

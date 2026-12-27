@@ -137,7 +137,7 @@ export const CustomView = () => (
           return (
             <div key={row.id} className="flex flex-col border p-6">
               <h4 className="text-lg font-medium">{person.name}</h4>
-              <span className="text-muted-foreground text-sm">
+              <span className="text-foreground-muted text-sm">
                 {person.age} years old
               </span>
             </div>
@@ -215,9 +215,9 @@ export const CustomCellStyling: Story = {
         meta: {
           cellClassName: (ctx) => {
             const age = ctx.getValue() as number;
-            if (age < 18) return "bg-warning/10 text-warning-dark";
-            if (age > 40) return "bg-destructive/10 text-destructive";
-            return "bg-success/10 text-success";
+            if (age < 18) return "bg-warning-subtle text-warning-text";
+            if (age > 40) return "bg-danger-subtle text-danger-text";
+            return "bg-success-subtle text-success-text";
           },
         },
       }),

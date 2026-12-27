@@ -18,7 +18,7 @@ type CustomClassGroup =
 
 /**
  * tailwind-merge that knows the custom utilities defined in tailwind.css.
- * Theme colors such as `bg-surface-primary` need no configuration, because tailwind-merge accepts any color name.
+ * Theme colors such as `bg-raised` need no configuration, because tailwind-merge accepts any color name.
  */
 const twMerge = extendTailwindMerge<CustomClassGroup>({
   extend: {
@@ -49,8 +49,8 @@ const twMerge = extendTailwindMerge<CustomClassGroup>({
  *
  * @example
  * ```ts
- * cn("w-full bg-muted", isActive && "bg-primary", "w-55");
- * // "bg-primary w-55" when isActive is true
+ * cn("w-full bg-neutral-subtle", isActive && "bg-neutral-solid", "w-55");
+ * // "bg-neutral-solid w-55" when isActive is true
  * ```
  */
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));

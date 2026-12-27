@@ -158,7 +158,7 @@ export const DialogContentElement = ({
   <DialogPrimitive.Content
     data-slot="dialog-content"
     className={cn(
-      "animate-entrance-fade-zoom bg-surface fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 border p-6 shadow-lg sm:rounded-lg",
+      "animate-entrance-fade-zoom bg-page fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-4 border p-6 shadow-lg sm:rounded-lg",
       size && sizeToMaxWidthRecord[size],
       className,
     )}
@@ -315,7 +315,7 @@ export const DialogDescription = ({
 }: ComponentProps<typeof DialogPrimitive.Description>) => (
   <DialogPrimitive.Description
     data-slot="dialog-description"
-    className={cn("text-muted-foreground text-sm", className)}
+    className={cn("text-foreground-muted text-sm", className)}
     {...props}
   />
 );

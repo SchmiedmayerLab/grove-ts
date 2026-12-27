@@ -183,7 +183,7 @@ export const ContextMenuItem = ({
     className={cn(
       menuClasses.item,
       variant === "destructive" &&
-        "text-destructive focus:text-destructive **:[svg]:text-destructive",
+        "text-danger-text focus:text-danger-text **:[svg]:text-danger-text",
       inset && menuClasses.inset,
       className,
     )}

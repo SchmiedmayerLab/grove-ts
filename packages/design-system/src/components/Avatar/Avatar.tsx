@@ -169,7 +169,7 @@ export const Avatar = ({
         {fallbackContent ? (
           <div
             data-slot="avatar-fallback"
-            className="bg-muted flex size-full items-center justify-center rounded-full"
+            className="bg-neutral-subtle flex size-full items-center justify-center rounded-full"
           >
             {fallbackContent}
           </div>

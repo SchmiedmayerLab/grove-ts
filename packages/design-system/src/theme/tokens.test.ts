@@ -1,0 +1,55 @@
+//
+// This source file is part of the Grove open-source project
+//
+// SPDX-FileCopyrightText: 2026 Stanford University and the project authors (see CONTRIBUTORS.md)
+//
+// SPDX-License-Identifier: MIT
+//
+
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { lightTheme } from "./light";
+
+const sourceDirectory = path.resolve(import.meta.dirname, "..");
+const files = readdirSync(sourceDirectory, {
+  recursive: true,
+  encoding: "utf8",
+})
+  .filter((file) => /\.(tsx?|css)$/.test(file))
+  .filter((file) => !file.startsWith("theme/") && !file.includes(".test."));
+
+// The names of other design systems are easy to paste by habit, and mean nothing here.
+const foreignFamilies =
+  "surface|primary|secondary|muted|accent|destructive|card|popover|inverted|input|ring";
+const families = [
+  ...new Set(Object.keys(lightTheme).map((token) => token.split("-")[1])),
+  foreignFamilies,
+];
+const utilities =
+  "bg|text|border(?:-[xytrbles])?|ring|ring-offset|outline|fill|stroke|from|via|to|divide|decoration|caret";
+
+const references = new RegExp(
+  [
+    String.raw`--(color-[a-z][a-z-]*[a-z])(?![\w-])`,
+    String.raw`(?<![\w-])(?:${utilities})-((?:${families.join("|")})(?:-[a-z]+)*)(?![\w-])`,
+  ].join("|"),
+  "g",
+);
+
+/**
+ * Tailwind emits nothing for a color that it does not know, and the browser ignores an unknown variable.
+ * A misspelled or renamed token therefore only shows as a transparent or black element.
+ */
+describe("color tokens in the source", () => {
+  it("all exist in the theme", () => {
+    const unknown = files.flatMap((file) => {
+      const source = readFileSync(path.join(sourceDirectory, file), "utf8");
+      return [...source.matchAll(references)]
+        .map(([, variable, utility]) => variable ?? `color-${utility}`)
+        .filter((token) => !(token in lightTheme))
+        .map((token) => `${file}: ${token}`);
+    });
+
+    expect(unknown).toEqual([]);
+  });
+});

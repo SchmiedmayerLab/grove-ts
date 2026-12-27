@@ -157,7 +157,7 @@ export const Calendar = (props: CalendarProps) => {
           button_next: cn(navButton, "right-1"),
           month_grid: "w-full space-y-1",
           weekdays: "flex",
-          weekday: "text-muted-foreground w-9 font-normal text-xs",
+          weekday: "text-foreground-muted w-9 font-normal text-xs",
           week: "flex w-full mt-2",
           range_end: "rounded-r-md rounded-l-none",
           range_start: "rounded-l-md rounded-r-none",
@@ -165,13 +165,13 @@ export const Calendar = (props: CalendarProps) => {
           day: cn(
             buttonVariance({ variant: "ghost" }),
             "size-9 p-0 text-sm",
-            "data-selected:bg-primary data-selected:text-primary-foreground data-selected:hover:bg-primary/80",
+            "data-selected:bg-neutral-solid data-selected:text-neutral-on-solid data-selected:hover:bg-neutral-solid-hover",
           ),
           day_button: "size-full",
           today:
             "relative after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-current",
-          outside: "text-muted-foreground opacity-50",
-          disabled: "text-muted-foreground opacity-50",
+          outside: "text-foreground-muted opacity-50",
+          disabled: "text-foreground-muted opacity-50",
           hidden: "invisible",
           ...classNames,
         }}

@@ -182,7 +182,7 @@ export const SheetContentElement = ({
   return (
     <SheetPrimitive.Content
       className={cn(
-        "bg-surface data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 overflow-y-auto p-4 shadow-lg transition duration-300 [--screenGap:2rem] lg:[--screenGap:3rem]",
+        "bg-page data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 overflow-y-auto p-4 shadow-lg transition duration-300 [--screenGap:2rem] lg:[--screenGap:3rem]",
         dimensions,
         placementClasses[side],
         className,
@@ -320,7 +320,7 @@ export const SheetDescription = ({
   ...props
 }: ComponentProps<typeof SheetPrimitive.Description>) => (
   <SheetPrimitive.Description
-    className={cn("text-muted-foreground text-sm", className)}
+    className={cn("text-foreground-muted text-sm", className)}
     data-slot="sheet-description"
     {...props}
   />

@@ -17,9 +17,9 @@ const progressVariance = cva(
   {
     variants: {
       color: {
-        primary: "bg-primary/10",
+        primary: "bg-brand-subtle",
         foreground: "bg-foreground/10",
-        destructive: "bg-destructive/10",
+        destructive: "bg-danger-subtle",
       },
     },
   },
@@ -67,9 +67,9 @@ export const Progress = ({
           "size-full flex-1 transition",
           strategy(
             {
-              primary: "bg-primary",
+              primary: "bg-brand-solid",
               foreground: "bg-foreground",
-              destructive: "bg-destructive",
+              destructive: "bg-danger-solid",
             },
             color,
           ),

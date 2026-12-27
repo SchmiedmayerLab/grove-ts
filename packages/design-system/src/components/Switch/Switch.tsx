@@ -41,7 +41,7 @@ export const Switch = ({
   <SwitchPrimitive.Root
     data-slot="switch"
     className={cn(
-      "focus-ring data-[state=checked]:bg-primary data-[state=unchecked]:bg-input peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-xs transition disabled:cursor-not-allowed disabled:opacity-50",
+      "focus-ring data-[state=checked]:bg-neutral-solid data-[state=unchecked]:bg-neutral-border peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-xs transition disabled:cursor-not-allowed disabled:opacity-50",
       className,
     )}
     {...props}
@@ -49,7 +49,7 @@ export const Switch = ({
     <SwitchPrimitive.Thumb
       data-slot="switch-thumb"
       className={cn(
-        "bg-surface-primary pointer-events-none block size-4 rounded-full shadow-lg ring-0 transition data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0",
+        "bg-raised pointer-events-none block size-4 rounded-full shadow-lg ring-0 transition data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0",
       )}
     />
   </SwitchPrimitive.Root>

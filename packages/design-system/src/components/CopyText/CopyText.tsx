@@ -72,7 +72,7 @@ export const CopyText = ({ children, className, value }: CopyTextProps) => {
     >
       <span className="truncate">{children}</span>
       <span className="flex">
-        <ClipboardCopy className="text-muted-foreground size-5" />
+        <ClipboardCopy className="text-foreground-muted size-5" />
       </span>
     </button>
   );

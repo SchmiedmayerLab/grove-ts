@@ -33,7 +33,7 @@ import type { AsChildProp } from "@/utils/misc";
  *     <Button>Trigger me</Button>
  *   </CollapsibleTrigger>
  *   <CollapsibleContent>
- *     <div className="p-5 bg-primary">Content to collapse</div>
+ *     <div className="p-5 bg-neutral-solid">Content to collapse</div>
  *   </CollapsibleContent>
  * </CollapsibleRoot>
  * ```
@@ -143,7 +143,7 @@ export const CollapsibleContentInner = ({
  * ```tsx
  * // With content styles
  * <CollapsibleContent>
- *   <div className="p-5 bg-primary">Content to collapse</div>
+ *   <div className="p-5 bg-neutral-solid">Content to collapse</div>
  * </CollapsibleContent>
  * ```
  */

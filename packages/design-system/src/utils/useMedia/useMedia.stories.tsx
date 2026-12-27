@@ -39,7 +39,7 @@ export const UseIsScreen = () => {
 
   return (
     <>
-      <p className="text-muted-foreground mb-4 text-center text-sm">
+      <p className="text-foreground-muted mb-4 text-center text-sm">
         Adjust your screen size to see breakpoints
       </p>
       <Table>

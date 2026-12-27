@@ -25,11 +25,11 @@ export const statusDotVariance = cva("rounded-full", {
      */
     status: {
       default:
-        "bg-muted-foreground [--glow-color:var(--color-muted-foreground)]",
-      primary: "bg-primary [--glow-color:var(--color-primary)]",
-      success: "bg-success [--glow-color:var(--color-success)]",
-      warning: "bg-warning [--glow-color:var(--color-warning)]",
-      destructive: "bg-destructive [--glow-color:var(--color-destructive)]",
+        "bg-foreground-muted [--glow-color:var(--color-foreground-muted)]",
+      primary: "bg-neutral-solid [--glow-color:var(--color-neutral-solid)]",
+      success: "bg-success-solid [--glow-color:var(--color-success-solid)]",
+      warning: "bg-warning-solid [--glow-color:var(--color-warning-solid)]",
+      destructive: "bg-danger-solid [--glow-color:var(--color-danger-solid)]",
     },
     /**
      * Controls the size of the status dot.

@@ -69,12 +69,12 @@ declare module "@tanstack/table-core" {
      * @example
      * ```ts
      * // Static
-     * meta: { cellClassName: "bg-success/10 text-success" }
+     * meta: { cellClassName: "bg-success-subtle text-success-text" }
      *
      * // Dynamic
      * meta: {
      *   cellClassName: (ctx) => ctx.getValue() > 50
-     *     ? "bg-destructive/10 text-destructive"
+     *     ? "bg-danger-subtle text-danger-text"
      *     : undefined,
      * }
      * ```

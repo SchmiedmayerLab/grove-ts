@@ -45,7 +45,7 @@ export const BreadcrumbList = ({
   <ol
     data-slot="breadcrumb-list"
     className={cn(
-      "text-muted-foreground flex flex-wrap items-center gap-1 text-sm break-words sm:gap-2",
+      "text-foreground-muted flex flex-wrap items-center gap-1 text-sm break-words sm:gap-2",
       className,
     )}
     {...props}

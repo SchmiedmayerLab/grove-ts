@@ -185,7 +185,7 @@ export const MultiSelectTrigger = ({
         variant={null}
         aria-expanded={propsAriaExpanded ?? open}
         className={cn(
-          "group border-input bg-surface-primary ring-offset-surface placeholder:text-muted-foreground focus-ring flex h-auto min-h-10 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm",
+          "group border-neutral-border bg-raised ring-offset-page placeholder:text-foreground-muted focus-ring flex h-auto min-h-10 w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm",
           "*:[span]:line-clamp-1 *:[span]:text-left",
           "disabled:cursor-not-allowed disabled:opacity-50",
           className,
@@ -295,7 +295,7 @@ export const MultiSelectValue = ({
     return (
       <span
         data-slot="multi-select-value"
-        className="text-muted-foreground w-full min-w-0 overflow-hidden font-normal"
+        className="text-foreground-muted w-full min-w-0 overflow-hidden font-normal"
       >
         {placeholder}
       </span>
