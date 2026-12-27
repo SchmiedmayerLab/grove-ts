@@ -46,7 +46,7 @@ export const Checkbox = ({ className, ...props }: CheckboxProps) => (
   >
     <CheckboxPrimitive.Indicator
       data-slot="checkbox-indicator"
-      // Forced colors drop backgrounds, so the mark keeps a system color.
+      // Forced colors replace the background by the page color, so the mark states its own system color.
       className="bg-primary flex size-2.5 items-center justify-center rounded-xs forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
     />
   </CheckboxPrimitive.Root>
