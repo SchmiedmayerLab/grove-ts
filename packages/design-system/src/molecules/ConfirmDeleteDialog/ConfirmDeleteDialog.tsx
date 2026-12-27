@@ -141,7 +141,7 @@ export const ConfirmDeleteDialog = ({
         <DialogFooter>
           <Button
             onClick={onDelete}
-            variant="destructive"
+            intent="danger"
             isPending={isPending}
             disabled={isPending}
           >

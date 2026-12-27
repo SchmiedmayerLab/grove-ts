@@ -78,7 +78,7 @@ export const darkTheme: Theme = {
     "color-mix(in oklab, var(--color-warning-solid) 8%, var(--color-warning-subtle))",
   "color-warning-border":
     "color-mix(in oklab, var(--color-warning-solid) 45%, var(--color-raised))",
-  "color-info-solid": "rgb(20 112 184)",
+  "color-info-solid": "rgb(24 117 190)",
   "color-info-on-solid": "rgb(255 255 255)",
   "color-info-text": "rgb(133 204 255)",
   "color-info-solid-hover":

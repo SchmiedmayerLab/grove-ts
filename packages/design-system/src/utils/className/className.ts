@@ -14,7 +14,8 @@ type CustomClassGroup =
   | "no-scrollbar"
   | "interactive-opacity"
   | "native-select-chevron"
-  | "hide-all-hidden";
+  | "hide-all-hidden"
+  | "intent";
 
 /**
  * tailwind-merge that knows the custom utilities defined in tailwind.css.
@@ -37,6 +38,11 @@ const twMerge = extendTailwindMerge<CustomClassGroup>({
       "interactive-opacity": ["interactive-opacity"],
       "native-select-chevron": ["native-select-chevron"],
       "hide-all-hidden": ["hide-all-hidden"],
+      intent: [
+        {
+          intent: ["neutral", "brand", "danger", "success", "warning", "info"],
+        },
+      ],
     },
   },
 });

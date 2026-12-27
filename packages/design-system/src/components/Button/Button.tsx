@@ -10,47 +10,46 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
 import { useGroveTranslations } from "@/messages/messages";
+import { intents } from "@/theme/intents";
 import { cn } from "@/utils/className";
 import type { AsChildProp } from "@/utils/misc";
 import { ButtonPending } from "./ButtonPending";
 
 export const buttonVariants = {
   /**
-   * Controls the visual variant of the button.
-   * - `default`: filled with primary color.
-   *   Should be used for indicating primary action.
-   * - `secondary`: filled with secondary color.
+   * Controls the visual style of the button, in the colors of its `intent`.
+   * - `solid`: filled.
+   *   Should be used for indicating the main action.
+   * - `subtle`: quiet fill.
    *   Should be used for indicating secondary action.
    * - `outline`: bordered, transparent fill.
    *    Can be used for additional controls, icon buttons.
-   * - `outlineBg`: bordered, filled with default surface background.
-   * - `ghost`: no styled applied, unless hovered.
+   * - `ghost`: no styles applied, unless hovered.
    *   Can be used for additional controls, icon buttons.
-   * - `ghostPrimary`: primary color, with `ghost` styles on hover.
-   *   Can be used for additional controls, icon buttons.
-   * - `success`: filled with success color.
-   *    Should be used for indicating positive actions.
-   * - `destructive`: filled with destructive color.
-   *    Should be used for indicating negative and destructive actions.
    * - `link`: just a regular text with underline on hover.
    *
-   * @default "default"
+   * @default "solid"
    */
   variant: {
-    default:
-      "bg-neutral-solid text-neutral-on-solid hover:bg-neutral-solid-hover",
-    secondary:
-      "bg-neutral-subtle text-neutral-text hover:bg-neutral-subtle-hover",
-    outline: "border border-neutral-border hover:bg-neutral-subtle",
-    outlineBg: "border border-neutral-border bg-raised hover:bg-neutral-subtle",
-    ghost: "hover:bg-neutral-subtle",
-    ghostPrimary: "text-neutral-text hover:bg-neutral-subtle",
-    success:
-      "bg-success-solid text-success-on-solid hover:bg-success-solid-hover focus-visible:ring-success-text",
-    destructive:
-      "bg-danger-solid text-danger-on-solid hover:bg-danger-solid-hover focus-visible:ring-danger-text",
-    link: "text-info-text underline-offset-4 hover:underline focus-visible:ring-info-text",
+    solid: "bg-intent-solid text-intent-on-solid hover:bg-intent-solid-hover",
+    subtle: "bg-intent-subtle text-intent-text hover:bg-intent-subtle-hover",
+    outline:
+      "border border-intent-border text-intent-text hover:bg-intent-subtle",
+    ghost: "text-intent-text hover:bg-intent-subtle",
+    link: "text-intent-text underline-offset-4 hover:underline",
   },
+  /**
+   * Controls the meaning of the button, and with it the color.
+   * - `neutral`: every action without a special meaning.
+   * - `brand`: actions that promote the application.
+   * - `success`: positive actions.
+   * - `warning`: actions that need the user's attention.
+   * - `danger`: negative and destructive actions.
+   * - `info`: links and information.
+   *
+   * @default "info" for the `link` variant, "neutral" otherwise
+   */
+  intent: intents,
   /**
    * Affects height, font size, padding, radius and gap.
    * - `xs`
@@ -72,11 +71,19 @@ export const buttonVariants = {
 };
 
 export const buttonVariance = cva(
-  "inline-flex items-center justify-center whitespace-nowrap transition focus-ring disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center whitespace-nowrap transition focus-ring focus-visible:ring-intent-focus disabled:pointer-events-none disabled:opacity-50",
   {
     variants: buttonVariants,
+    compoundVariants: [
+      {
+        variant: ["solid", "subtle", "outline", "ghost"],
+        intent: undefined,
+        className: intents.neutral,
+      },
+      { variant: "link", intent: undefined, className: intents.info },
+    ],
     defaultVariants: {
-      variant: "default",
+      variant: "solid",
       size: "default",
     },
   },
@@ -102,14 +109,20 @@ export interface ButtonProps
  *
  * @example
  * ```tsx
- * // Default primary button
+ * // Main action
  * <Button>Click me</Button>
  * ```
  *
  * @example
  * ```tsx
+ * // Style and meaning combined
+ * <Button variant="outline" intent="danger">Remove</Button>
+ * ```
+ *
+ * @example
+ * ```tsx
  * // Secondary loading button
- * <Button variant="secondary" isPending>Something</Button>
+ * <Button variant="subtle" isPending>Something</Button>
  * ```
  *
  * @example
@@ -122,7 +135,8 @@ export interface ButtonProps
  */
 export const Button = ({
   className,
-  variant = "default",
+  variant = "solid",
+  intent = variant === "link" ? "info" : "neutral",
   size = "default",
   asChild,
   type = "button",
@@ -136,8 +150,9 @@ export const Button = ({
     <Comp
       data-slot="button"
       data-variant={variant}
+      data-intent={intent}
       data-size={size}
-      className={cn(buttonVariance({ variant, size }), className)}
+      className={cn(buttonVariance({ variant, intent, size }), className)}
       type={type}
       aria-label={isPending ? t("button.loading") : undefined}
       {...props}

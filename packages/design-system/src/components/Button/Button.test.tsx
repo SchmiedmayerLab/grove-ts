@@ -52,4 +52,22 @@ describe("Button", () => {
     // To maintain buttons width
     expect(loadingButton).toHaveTextContent("Lorem");
   });
+
+  it("is neutral, or informative as a link, unless an intent is passed", () => {
+    render(
+      <>
+        <Button>Save</Button>
+        <Button variant="link">Details</Button>
+        <Button variant="link" intent="danger">
+          Remove
+        </Button>
+      </>,
+    );
+
+    const getIntent = (name: string) =>
+      screen.getByRole("button", { name }).dataset.intent;
+    expect(getIntent("Save")).toBe("neutral");
+    expect(getIntent("Details")).toBe("info");
+    expect(getIntent("Remove")).toBe("danger");
+  });
 });

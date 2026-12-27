@@ -111,7 +111,7 @@ export const avatarVariance = cva("relative flex shrink-0", {
  * @example
  * ```tsx
  * // With overlay (e.g., status badge)
- * <Avatar name="John Doe" overlay={<Badge variant="success" />} />
+ * <Avatar name="John Doe" overlay={<Badge intent="success" />} />
  * ```
  *
  * @example

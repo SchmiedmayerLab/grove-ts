@@ -113,12 +113,13 @@ const nonTextPairs: Pair[] = [
   ...onSurfaces("neutral-solid", "checked Checkbox, Radio and Switch"),
   ...onSurfaces("foreground/50", "Select chevron, Command search icon"),
   ...onSurfaces("focus", "focus ring"),
-  ...onSurfaces("brand-solid", "Progress"),
+  ...onSurfaces("brand-solid", "brand Progress and StatusDot"),
   ...onSurfaces("brand-text", "active Tabs underline"),
-  ...onSurfaces("foreground-muted", "default StatusDot"),
+  ...onSurfaces("foreground-muted", "neutral StatusDot"),
   ...onSurfaces("success-solid", "success StatusDot"),
   ...onSurfaces("warning-solid", "warning StatusDot"),
-  ...onSurfaces("danger-solid", "destructive StatusDot"),
+  ...onSurfaces("danger-solid", "danger StatusDot"),
+  ...onSurfaces("info-solid", "info StatusDot"),
 ];
 
 /**
@@ -146,7 +147,8 @@ const acceptedPairs = [
   {
     theme: "dark",
     foreground: "brand-solid",
-    reason: "Cardinal stays recognizable, and Progress exposes its value.",
+    reason:
+      "Cardinal stays recognizable, and Progress and StatusDot have a text alternative.",
   },
   {
     theme: "light",
@@ -169,6 +171,7 @@ const statusColors = [
   "success-solid",
   "warning-solid",
   "danger-solid",
+  "info-solid",
   "foreground-muted",
 ] as const;
 

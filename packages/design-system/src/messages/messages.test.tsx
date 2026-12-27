@@ -553,21 +553,23 @@ const testCases: TestCase[] = [
     name: "StatusDot",
     node: (
       <>
-        <StatusDot status={null} />
+        <StatusDot intent={null} />
         <StatusDot />
-        <StatusDot status="primary" />
-        <StatusDot status="success" />
-        <StatusDot status="warning" />
-        <StatusDot status="destructive" />
+        <StatusDot intent="brand" />
+        <StatusDot intent="success" />
+        <StatusDot intent="warning" />
+        <StatusDot intent="danger" />
+        <StatusDot intent="info" />
       </>
     ),
     keys: [
       "statusDot.none",
-      "statusDot.default",
-      "statusDot.primary",
+      "statusDot.neutral",
+      "statusDot.brand",
       "statusDot.success",
       "statusDot.warning",
-      "statusDot.destructive",
+      "statusDot.danger",
+      "statusDot.info",
     ],
   },
   {

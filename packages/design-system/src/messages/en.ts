@@ -163,11 +163,12 @@ export const enMessages = {
   },
   statusDot: {
     none: "Status indicator",
-    default: "Neutral status",
-    primary: "Active status",
+    neutral: "Neutral status",
+    brand: "Active status",
     success: "Success status",
     warning: "Warning status",
-    destructive: "Error status",
+    danger: "Error status",
+    info: "Information status",
   },
   timeSelect: {
     placeholder: "Select time",
