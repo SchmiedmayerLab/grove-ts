@@ -60,7 +60,7 @@ export const CopyText = ({ children, className, value }: CopyTextProps) => {
       data-slot="copy-text"
       type="button"
       className={cn(
-        "interactive-opacity flex w-full items-center gap-2",
+        "interactive-opacity flex w-full items-center gap-2 rounded-sm",
         className,
       )}
       onClick={async () => {

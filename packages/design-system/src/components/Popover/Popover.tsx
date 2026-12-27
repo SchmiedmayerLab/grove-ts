@@ -124,7 +124,7 @@ export const PopoverCloseX = ({
     <PopoverPrimitive.Close
       data-slot="popover-close"
       className={cn(
-        "focus-ring text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition hover:opacity-100 disabled:pointer-events-none",
+        "focus-ring text-muted-foreground absolute top-3 right-3 rounded-sm p-1 opacity-70 transition hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-offset-popover disabled:pointer-events-none",
         className,
       )}
       {...props}
