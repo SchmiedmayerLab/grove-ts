@@ -105,7 +105,7 @@ export const SheetCloseX = ({
     <SheetPrimitive.Close
       data-slot="sheet-close"
       className={cn(
-        "focus-ring absolute top-4 right-4 opacity-70 transition hover:opacity-100 disabled:pointer-events-none",
+        "focus-ring absolute top-3 right-3 rounded-sm p-1 opacity-70 transition hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none",
         className,
       )}
       {...props}

@@ -42,15 +42,17 @@ export const badgeVariance = cva(
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
         success:
-          "border-transparent bg-success text-success-foreground shadow-sm hover:bg-success/80",
-        successLight: "border-transparent bg-success/10 text-success",
+          "border-transparent bg-success text-success-foreground shadow-sm hover:bg-success/80 focus-visible:ring-success",
+        successLight:
+          "border-transparent bg-success/10 text-success focus-visible:ring-success",
         warning:
-          "border-transparent bg-warning text-warning-foreground shadow-sm hover:bg-warning/80",
-        warningLight: "border-transparent bg-warning/10 text-warning-dark",
+          "border-transparent bg-warning text-warning-foreground shadow-sm hover:bg-warning/80 focus-visible:ring-warning-dark",
+        warningLight:
+          "border-transparent bg-warning/10 text-warning-dark focus-visible:ring-warning-dark",
         destructive:
-          "border-transparent bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/80",
+          "border-transparent bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/80 focus-visible:ring-destructive",
         destructiveLight:
-          "border-transparent bg-destructive/10 text-destructive",
+          "border-transparent bg-destructive/10 text-destructive focus-visible:ring-destructive",
         outline: "text-foreground",
       },
       /**
