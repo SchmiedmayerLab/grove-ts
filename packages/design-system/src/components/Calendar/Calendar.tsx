@@ -17,6 +17,7 @@ import {
   type PropsSingleRequired,
 } from "react-day-picker";
 import { buttonVariance } from "@/components/Button";
+import { useSelectionIntent } from "@/theme/selectionIntent";
 import { cn } from "@/utils/className";
 
 const CalendarChevron = ({ orientation, ...props }: ChevronProps) =>
@@ -73,6 +74,12 @@ export type CalendarProps = DayPickerProps & {
   showTimePicker?: boolean;
 };
 
+// The day keeps the neutral intent of its button until it is selected.
+const selectedDayIntents = {
+  neutral: "",
+  brand: "data-selected:intent-brand",
+};
+
 /**
  * A calendar component for date selection with an optional time picker.
  * Built on top of [react-day-picker](https://react-day-picker.js.org/).
@@ -107,6 +114,8 @@ export const Calendar = (props: CalendarProps) => {
     mode,
     ...restProps
   } = props;
+
+  const intent = useSelectionIntent();
 
   const handleSelect = (
     newDate: Date | Date[] | DateRange | undefined,
@@ -165,7 +174,8 @@ export const Calendar = (props: CalendarProps) => {
           day: cn(
             buttonVariance({ variant: "ghost" }),
             "size-9 p-0 text-sm",
-            "data-selected:bg-neutral-solid data-selected:text-neutral-on-solid data-selected:hover:bg-neutral-solid-hover",
+            "data-selected:bg-intent-solid data-selected:text-intent-on-solid data-selected:hover:bg-intent-solid-hover",
+            selectedDayIntents[intent],
           ),
           day_button: "size-full",
           today:

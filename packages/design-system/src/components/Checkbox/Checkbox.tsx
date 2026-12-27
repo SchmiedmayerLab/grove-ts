@@ -8,9 +8,20 @@
 
 import { Checkbox as CheckboxPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
+import { type SelectionIntent, intents } from "@/theme/intents";
+import { useSelectionIntent } from "@/theme/selectionIntent";
 import { cn } from "@/utils/className";
 
-type CheckboxProps = ComponentProps<typeof CheckboxPrimitive.Root>;
+export interface CheckboxProps extends ComponentProps<
+  typeof CheckboxPrimitive.Root
+> {
+  /**
+   * Color of the checked state.
+   *
+   * @default The `defaultIntent` of `GroveProvider`
+   */
+  intent?: SelectionIntent;
+}
 
 /**
  * Checkbox component, it implements just the Checkbox control input.
@@ -35,18 +46,27 @@ type CheckboxProps = ComponentProps<typeof CheckboxPrimitive.Root>;
  * />
  * ```
  */
-export const Checkbox = ({ className, ...props }: CheckboxProps) => (
-  <CheckboxPrimitive.Root
-    data-slot="checkbox"
-    className={cn(
-      "focus-ring flex items-center justify-center border-control peer size-4 shrink-0 rounded-sm border disabled:cursor-not-allowed disabled:opacity-50",
-      className,
-    )}
-    {...props}
-  >
-    <CheckboxPrimitive.Indicator
-      data-slot="checkbox-indicator"
-      className="bg-neutral-solid flex size-2.5 items-center justify-center rounded-xs"
-    />
-  </CheckboxPrimitive.Root>
-);
+export const Checkbox = ({
+  className,
+  intent: intentProp,
+  ...props
+}: CheckboxProps) => {
+  const intent = useSelectionIntent(intentProp);
+  return (
+    <CheckboxPrimitive.Root
+      data-slot="checkbox"
+      data-intent={intent}
+      className={cn(
+        "focus-ring flex items-center justify-center border-control peer size-4 shrink-0 rounded-sm border disabled:cursor-not-allowed disabled:opacity-50",
+        intents[intent],
+        className,
+      )}
+      {...props}
+    >
+      <CheckboxPrimitive.Indicator
+        data-slot="checkbox-indicator"
+        className="bg-intent-solid flex size-2.5 items-center justify-center rounded-xs"
+      />
+    </CheckboxPrimitive.Root>
+  );
+};

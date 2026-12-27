@@ -108,3 +108,14 @@ export const HorizontalWrapped: Story = {
     className: "max-w-40",
   },
 };
+
+export const Brand: Story = {
+  args: {
+    intent: "brand",
+    defaultValue: "small",
+    options: [
+      { label: "Small", value: "small" },
+      { label: "Large", value: "large" },
+    ],
+  },
+};

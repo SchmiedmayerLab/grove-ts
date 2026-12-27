@@ -10,6 +10,8 @@ import { act, render, screen } from "@testing-library/react";
 import { type ComponentProps, useLayoutEffect, useState } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
+import { Button } from "@/components/Button";
+import { Checkbox } from "@/components/Checkbox";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +30,7 @@ import {
   PopoverTrigger,
 } from "@/components/Popover";
 import { Sheet, SheetContent, SheetTitle } from "@/components/Sheet";
+import { Switch } from "@/components/Switch";
 import { darkTheme } from "@/theme/dark";
 import { lightTheme } from "@/theme/light";
 import { GroveProvider } from "./GroveProvider";
@@ -381,5 +384,31 @@ describe("GroveProvider server rendering", () => {
     expect(getDialog("Hydrated").parentElement).toBe(document.body);
     act(() => reactRoot?.unmount());
     consoleError.mockRestore();
+  });
+
+  it("applies the default intent to main actions and selections only", () => {
+    render(
+      <GroveProvider router={router} defaultIntent="brand">
+        <Button>Save</Button>
+        <Button variant="outline">Cancel</Button>
+        <Button intent="danger">Delete</Button>
+        <Checkbox />
+        <GroveProvider router={router}>
+          <Switch />
+        </GroveProvider>
+        <GroveProvider router={router} defaultIntent="neutral">
+          <Button>Embedded</Button>
+        </GroveProvider>
+      </GroveProvider>,
+    );
+
+    const getButtonIntent = (name: string) =>
+      screen.getByRole("button", { name }).dataset.intent;
+    expect(getButtonIntent("Save")).toBe("brand");
+    expect(getButtonIntent("Cancel")).toBe("neutral");
+    expect(getButtonIntent("Delete")).toBe("danger");
+    expect(getButtonIntent("Embedded")).toBe("neutral");
+    expect(screen.getByRole("checkbox").dataset.intent).toBe("brand");
+    expect(screen.getByRole("switch").dataset.intent).toBe("brand");
   });
 });

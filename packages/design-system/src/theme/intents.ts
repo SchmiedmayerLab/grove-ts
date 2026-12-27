@@ -25,3 +25,9 @@ export type Intent = keyof typeof intents;
  * Intent of a menu item, which either is a regular action or deletes something.
  */
 export type MenuItemIntent = Extract<Intent, "neutral" | "danger">;
+
+/**
+ * Intent of a main action or a selection, such as a checked checkbox.
+ * The other intents are left out, because neither is a status.
+ */
+export type SelectionIntent = Extract<Intent, "neutral" | "brand">;

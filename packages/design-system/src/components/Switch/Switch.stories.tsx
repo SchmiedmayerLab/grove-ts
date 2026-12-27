@@ -38,3 +38,7 @@ export const Labeled = () => (
     <Switch checked />
   </SideLabel>
 );
+
+export const Brand: Story = {
+  args: { intent: "brand", defaultChecked: true, "aria-label": "Switch" },
+};

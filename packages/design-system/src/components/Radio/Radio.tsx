@@ -8,6 +8,8 @@
 
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
+import { type SelectionIntent, intents } from "@/theme/intents";
+import { useSelectionIntent } from "@/theme/selectionIntent";
 import { cn } from "@/utils/className";
 
 /**
@@ -16,6 +18,17 @@ import { cn } from "@/utils/className";
  * Use {@link RadioGroup} for a complete radio selection list component.
  */
 export const RadioRoot = RadioGroupPrimitive.Root;
+
+export interface RadioProps extends ComponentProps<
+  typeof RadioGroupPrimitive.Item
+> {
+  /**
+   * Color of the selected state.
+   *
+   * @default The `defaultIntent` of `GroveProvider`
+   */
+  intent?: SelectionIntent;
+}
 
 /**
  * Radio component, it implements just the Radio control input.
@@ -44,19 +57,25 @@ export const RadioRoot = RadioGroupPrimitive.Root;
  */
 export const Radio = ({
   className,
+  intent: intentProp,
   ...props
-}: ComponentProps<typeof RadioGroupPrimitive.Item>) => (
-  <RadioGroupPrimitive.Item
-    data-slot="radio"
-    className={cn(
-      "focus-ring flex items-center justify-center border-control size-4 shrink-0 rounded-full border disabled:cursor-not-allowed disabled:opacity-50",
-      className,
-    )}
-    {...props}
-  >
-    <RadioGroupPrimitive.Indicator
-      data-slot="radio-indicator"
-      className="bg-neutral-solid flex size-2 items-center justify-center rounded-full"
-    />
-  </RadioGroupPrimitive.Item>
-);
+}: RadioProps) => {
+  const intent = useSelectionIntent(intentProp);
+  return (
+    <RadioGroupPrimitive.Item
+      data-slot="radio"
+      data-intent={intent}
+      className={cn(
+        "focus-ring flex items-center justify-center border-control size-4 shrink-0 rounded-full border disabled:cursor-not-allowed disabled:opacity-50",
+        intents[intent],
+        className,
+      )}
+      {...props}
+    >
+      <RadioGroupPrimitive.Indicator
+        data-slot="radio-indicator"
+        className="bg-intent-solid flex size-2 items-center justify-center rounded-full"
+      />
+    </RadioGroupPrimitive.Item>
+  );
+};

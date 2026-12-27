@@ -11,6 +11,7 @@ import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
 import { useGroveTranslations } from "@/messages/messages";
 import { intents } from "@/theme/intents";
+import { useSelectionIntent } from "@/theme/selectionIntent";
 import { cn } from "@/utils/className";
 import type { AsChildProp } from "@/utils/misc";
 import { ButtonPending } from "./ButtonPending";
@@ -47,7 +48,7 @@ export const buttonVariants = {
    * - `danger`: negative and destructive actions.
    * - `info`: links and information.
    *
-   * @default "info" for the `link` variant, "neutral" otherwise
+   * @default The `defaultIntent` of `GroveProvider` for the `solid` variant, "info" for `link`, "neutral" otherwise
    */
   intent: intents,
   /**
@@ -136,7 +137,7 @@ export interface ButtonProps
 export const Button = ({
   className,
   variant = "solid",
-  intent = variant === "link" ? "info" : "neutral",
+  intent: intentProp,
   size = "default",
   asChild,
   type = "button",
@@ -144,6 +145,12 @@ export const Button = ({
   children,
   ...props
 }: ButtonProps) => {
+  const solidIntent = useSelectionIntent();
+  const getDefaultIntent = () => {
+    if (variant === "solid") return solidIntent;
+    return variant === "link" ? "info" : "neutral";
+  };
+  const intent = intentProp ?? getDefaultIntent();
   const t = useGroveTranslations();
   const Comp = asChild ? Slot.Root : "button";
   return (

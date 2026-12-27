@@ -20,7 +20,9 @@ import {
   type PartialGroveMessages,
 } from "@/messages/messages";
 import { darkTheme } from "@/theme/dark";
+import type { SelectionIntent } from "@/theme/intents";
 import { lightTheme } from "@/theme/light";
+import { DefaultIntentContext } from "@/theme/selectionIntent";
 import {
   type ColorScheme,
   type GroveThemes,
@@ -104,6 +106,14 @@ export interface GroveProviderProps extends GroveContextType {
    */
   themes?: Partial<GroveThemes>;
   /**
+   * Color of main actions and selections: solid buttons, checked controls and the selected day of a calendar.
+   * The `intent` of a component takes precedence.
+   * Use `brand` when the brand is not red, because a red button means a destructive action.
+   *
+   * @default The `defaultIntent` of the parent provider, or "neutral"
+   */
+  defaultIntent?: SelectionIntent;
+  /**
    * Element that receives the theme and that portaled content, such as dialogs and menus, renders into.
    * Set it to embed Grove in a part of a page.
    * By default the theme applies to the `<html>` element and portals render into `document.body`.
@@ -185,6 +195,7 @@ const useIsServerMarkup = () =>
  * - CSS variables for theme, set on `<html>` or `root` when `colorScheme` or `themes` is provided
  * - container for portaled content, when `root` is provided
  * - messages displayed by Grove components
+ * - default color of main actions and selections
  *
  * @example
  * // Follow the browser or operating-system color scheme
@@ -233,6 +244,7 @@ const useIsServerMarkup = () =>
 export const GroveProvider = ({
   children,
   colorScheme,
+  defaultIntent,
   locale,
   messages,
   root,
@@ -252,6 +264,7 @@ export const GroveProvider = ({
   );
   const isThemed = colorScheme !== undefined || themes !== undefined;
 
+  const parentDefaultIntent = use(DefaultIntentContext);
   const parentPortalContainer = use(PortalContainerContext);
   const groveContextValue = useMemo(() => ({ router }), [router]);
   const translator = useMemo(
@@ -294,7 +307,9 @@ export const GroveProvider = ({
           {isThemed && isServerMarkup && root === undefined && (
             <style>{getThemeStylesheet(colorSchemePreference, themes)}</style>
           )}
-          {children}
+          <DefaultIntentContext value={defaultIntent ?? parentDefaultIntent}>
+            {children}
+          </DefaultIntentContext>
         </PortalContainerContext>
       </GroveTranslatorContext>
     </GroveContext>

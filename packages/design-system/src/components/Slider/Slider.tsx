@@ -9,6 +9,8 @@
 import { Slider as SliderPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
 import { useGroveTranslations } from "@/messages/messages";
+import { type SelectionIntent, intents } from "@/theme/intents";
+import { useSelectionIntent } from "@/theme/selectionIntent";
 import { cn } from "@/utils/className";
 
 export interface SliderProps extends ComponentProps<
@@ -25,6 +27,12 @@ export interface SliderProps extends ComponentProps<
    * By default, two thumbs are "Minimum" and "Maximum" in the language of the Grove messages.
    */
   thumbLabels?: readonly string[];
+  /**
+   * Color of the filled part.
+   *
+   * @default The `defaultIntent` of `GroveProvider`
+   */
+  intent?: SelectionIntent;
 }
 
 /**
@@ -65,6 +73,7 @@ export interface SliderProps extends ComponentProps<
  */
 export const Slider = ({
   className,
+  intent: intentProp,
   value,
   defaultValue,
   thumbLabels,
@@ -73,6 +82,7 @@ export const Slider = ({
   "aria-describedby": ariaDescribedBy,
   ...props
 }: SliderProps) => {
+  const intent = useSelectionIntent(intentProp);
   const t = useGroveTranslations();
   const thumbs = (value ?? defaultValue)?.length ?? 1;
   const isRange = thumbs > 1;
@@ -92,8 +102,10 @@ export const Slider = ({
   return (
     <SliderPrimitive.Root
       data-slot="slider"
+      data-intent={intent}
       className={cn(
         "relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col",
+        intents[intent],
         className,
       )}
       value={value}
@@ -107,7 +119,7 @@ export const Slider = ({
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
-          className="bg-neutral-solid absolute data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
+          className="bg-intent-solid absolute data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
         />
       </SliderPrimitive.Track>
       {Array.from({ length: thumbs }, (_, index) => (
@@ -119,7 +131,7 @@ export const Slider = ({
             ? { "aria-label": thumbLabels?.[index] ?? thumbName(index) }
             : { ...labels, "aria-label": ariaLabel ?? thumbLabels?.[0] })}
           // The pseudo-element makes the 16 px thumb a 24 px target.
-          className="focus-ring border-neutral-solid bg-raised relative block size-4 shrink-0 rounded-full border-2 shadow-sm transition before:absolute before:-inset-1.5 data-disabled:pointer-events-none"
+          className="focus-ring border-intent-solid bg-raised relative block size-4 shrink-0 rounded-full border-2 shadow-sm transition before:absolute before:-inset-1.5 data-disabled:pointer-events-none"
         />
       ))}
     </SliderPrimitive.Root>
