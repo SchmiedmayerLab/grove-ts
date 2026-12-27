@@ -44,21 +44,24 @@ describe("Radio", () => {
     expect(option1).not.toBeChecked();
   });
 
-  it("keeps the dot of the checked radio visible in forced colors", () => {
-    render(
-      <RadioRoot defaultValue="a" aria-label="Choice">
-        <Radio value="a" aria-label="A" />
-        <Radio value="b" aria-label="B" />
-      </RadioRoot>,
-    );
-    const dotOf = (name: string) =>
-      screen
-        .getByRole("radio", { name })
-        .querySelector("[data-slot=radio-indicator]");
-    expect(dotOf("A")).toHaveClass(
-      "forced-colors:bg-[Highlight]",
-      "forced-colors:forced-color-adjust-none",
-    );
-    expect(dotOf("B")).toBeNull();
-  });
+  it.each([false, true])(
+    "marks only the checked radio in forced colors, disabled %s",
+    (disabled) => {
+      render(
+        <RadioRoot defaultValue="a" disabled={disabled} aria-label="Choice">
+          <Radio value="a" aria-label="A" />
+          <Radio value="b" aria-label="B" />
+        </RadioRoot>,
+      );
+      const dotOf = (name: string) =>
+        screen
+          .getByRole("radio", { name })
+          .querySelector("[data-slot=radio-indicator]");
+      expect(dotOf("A")).toHaveClass(
+        "forced-colors:bg-[Highlight]",
+        "forced-colors:forced-color-adjust-none",
+      );
+      expect(dotOf("B")).toBeNull();
+    },
+  );
 });
