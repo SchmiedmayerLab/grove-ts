@@ -27,4 +27,18 @@ describe("Checkbox", () => {
 
     expect(onCheckedChange).toHaveBeenCalledWith(false);
   });
+
+  it.each([true, "indeterminate"] as const)(
+    "keeps the mark visible in forced colors when checked is %s",
+    (checked) => {
+      render(<Checkbox checked={checked} aria-label="Agree" />);
+      const mark = screen
+        .getByRole("checkbox", { name: "Agree" })
+        .querySelector("[data-slot=checkbox-indicator]");
+      expect(mark).toHaveClass(
+        "forced-colors:bg-[Highlight]",
+        "forced-colors:forced-color-adjust-none",
+      );
+    },
+  );
 });
