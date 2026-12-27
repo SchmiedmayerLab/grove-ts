@@ -56,7 +56,7 @@ export const Radio = ({
   >
     <RadioGroupPrimitive.Indicator
       data-slot="radio-indicator"
-      // Forced colors drop backgrounds, so the dot keeps a system color.
+      // Forced colors replace the background by the page color, so the dot states its own system color.
       className="bg-primary flex size-2 items-center justify-center rounded-full forced-colors:bg-[Highlight] forced-colors:forced-color-adjust-none"
     />
   </RadioGroupPrimitive.Item>
