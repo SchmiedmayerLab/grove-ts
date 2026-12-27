@@ -28,17 +28,28 @@ describe("Checkbox", () => {
     expect(onCheckedChange).toHaveBeenCalledWith(false);
   });
 
-  it.each([true, "indeterminate"] as const)(
-    "keeps the mark visible in forced colors when checked is %s",
-    (checked) => {
-      render(<Checkbox checked={checked} aria-label="Agree" />);
-      const mark = screen
+  describe.each([false, true])("in forced colors, disabled %s", (disabled) => {
+    const renderMark = (checked: boolean | "indeterminate") => {
+      render(
+        <Checkbox checked={checked} disabled={disabled} aria-label="Agree" />,
+      );
+      return screen
         .getByRole("checkbox", { name: "Agree" })
         .querySelector("[data-slot=checkbox-indicator]");
-      expect(mark).toHaveClass(
-        "forced-colors:bg-[Highlight]",
-        "forced-colors:forced-color-adjust-none",
-      );
-    },
-  );
+    };
+
+    it.each([true, "indeterminate"] as const)(
+      "keeps the mark visible when checked is %s",
+      (checked) => {
+        expect(renderMark(checked)).toHaveClass(
+          "forced-colors:bg-[Highlight]",
+          "forced-colors:forced-color-adjust-none",
+        );
+      },
+    );
+
+    it("has no mark when unchecked", () => {
+      expect(renderMark(false)).toBeNull();
+    });
+  });
 });
