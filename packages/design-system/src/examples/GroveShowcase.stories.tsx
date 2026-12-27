@@ -25,6 +25,7 @@ import {
   UserPlus,
   Users,
 } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
@@ -118,12 +119,28 @@ interface GroveShowcaseProps {
   colorScheme: ResolvedColorScheme;
 }
 
+/**
+ * Applies the showcase theme to its own `root`, because the provider around every story sets the theme of the document.
+ */
+const ShowcaseProvider = ({
+  children,
+  colorScheme,
+}: GroveShowcaseProps & { children: ReactNode }) => {
+  const [root, setRoot] = useState<HTMLElement | null>(null);
+  return (
+    <GroveProvider
+      router={router}
+      colorScheme={colorScheme}
+      themes={stanfordThemes}
+      root={root}
+    >
+      <div ref={setRoot}>{children}</div>
+    </GroveProvider>
+  );
+};
+
 const GroveShowcase = ({ colorScheme }: GroveShowcaseProps) => (
-  <GroveProvider
-    router={router}
-    colorScheme={colorScheme}
-    themes={stanfordThemes}
-  >
+  <ShowcaseProvider colorScheme={colorScheme}>
     <div
       className="flex min-h-screen items-center justify-center bg-transparent p-10"
       data-testid="grove-showcase"
@@ -389,7 +406,7 @@ const GroveShowcase = ({ colorScheme }: GroveShowcaseProps) => (
         </div>
       </div>
     </div>
-  </GroveProvider>
+  </ShowcaseProvider>
 );
 
 const meta = {
@@ -398,7 +415,7 @@ const meta = {
   parameters: {
     layout: "fullscreen",
     controls: { disable: true },
-    // The theme applies to the whole document, so the docs page needs one frame per color scheme.
+    // The color scheme also applies to the document around a story, so the docs page needs one frame per story.
     docs: { story: { inline: false, height: "900px" } },
   },
   args: {
@@ -410,10 +427,18 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-export const Light: Story = {};
+// The `globals` of a story fix its color scheme and disable the toolbar item.
+export const Light: Story = {
+  globals: {
+    colorScheme: "light",
+  },
+};
 
 export const Dark: Story = {
   args: {
+    colorScheme: "dark",
+  },
+  globals: {
     colorScheme: "dark",
   },
 };
