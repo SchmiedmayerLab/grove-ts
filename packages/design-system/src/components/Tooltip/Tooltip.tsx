@@ -46,7 +46,7 @@ export const tooltipVariants = {
 };
 
 export const tooltipVariance = cva(
-  "animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-fit max-w-xs overflow-hidden rounded-sm border px-2 py-0.5 text-sm wrap-break-word shadow-sm",
+  "animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out reduced-motion-fade data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-fit max-w-xs overflow-hidden rounded-sm border px-2 py-0.5 text-sm wrap-break-word shadow-sm",
   {
     variants: tooltipVariants,
     defaultVariants: {

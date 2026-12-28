@@ -16,7 +16,8 @@ type CustomClassGroup =
   | "interactive-opacity"
   | "native-select-chevron"
   | "hide-all-hidden"
-  | "intent";
+  | "intent"
+  | "reduced-motion-fade";
 
 /**
  * tailwind-merge that knows the custom utilities defined in tailwind.css.
@@ -45,6 +46,7 @@ const twMerge = extendTailwindMerge<CustomClassGroup>({
           intent: ["neutral", "brand", "danger", "success", "warning", "info"],
         },
       ],
+      "reduced-motion-fade": ["reduced-motion-fade"],
     },
   },
 });

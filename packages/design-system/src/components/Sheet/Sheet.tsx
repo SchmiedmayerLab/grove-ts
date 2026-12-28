@@ -182,7 +182,7 @@ export const SheetContentElement = ({
   return (
     <SheetPrimitive.Content
       className={cn(
-        "bg-page data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 overflow-y-auto p-4 shadow-lg transition duration-300 [--screenGap:2rem] lg:[--screenGap:3rem]",
+        "bg-page data-[state=open]:animate-in data-[state=closed]:animate-out reduced-motion-fade motion-reduce:fade-in-0 motion-reduce:fade-out-0 fixed z-50 flex flex-col gap-4 overflow-y-auto p-4 shadow-lg transition duration-300 [--screenGap:2rem] lg:[--screenGap:3rem]",
         dimensions,
         placementClasses[side],
         className,

@@ -96,6 +96,7 @@ const useHiddenUntilFound = (isClosed: boolean) => {
  * Closed content stays mounted and gets `hidden="until-found"` at the end of the closing animation.
  * This removes it from the tab order and from the accessibility tree,
  * while the page search of the browser and links to a fragment still find it and open it.
+ * When the user prefers reduced motion, content opens and closes without a transition.
  *
  * @example
  * ```tsx
@@ -120,7 +121,7 @@ export const CollapsibleContentRoot = ({
       ref={composedRef}
       data-slot="collapsible-content-root"
       className={cn(
-        "grid !transition-all data-[state=closed]:grid-cols-[minmax(0,1fr)] data-[state=closed]:grid-rows-[0fr] data-[state=open]:grid-rows-[1fr]",
+        "grid !transition-all motion-reduce:transition-none! data-[state=closed]:grid-cols-[minmax(0,1fr)] data-[state=closed]:grid-rows-[0fr] data-[state=open]:grid-rows-[1fr]",
         className,
       )}
       {...props}
@@ -161,7 +162,7 @@ export const CollapsibleContentInner = ({
       data-slot="collapsible-content-inner"
       className={cn(
         // Closing content stays visible until the end of the transition.
-        "overflow-hidden transition-[content-visibility] transition-discrete",
+        "overflow-hidden transition-[content-visibility] transition-discrete motion-reduce:transition-none",
         className,
       )}
       {...props}
