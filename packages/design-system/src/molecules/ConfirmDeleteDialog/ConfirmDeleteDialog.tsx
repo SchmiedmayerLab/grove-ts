@@ -43,8 +43,8 @@ export interface ConfirmDeleteDialogProps extends ComponentProps<
   onDelete: MouseEventHandler;
   /**
    * Reflects that the delete operation is in progress.
-   * When true, the delete button shows a loader and is disabled
-   * to prevent duplicate submissions.
+   * When true, the delete button shows a loader and ignores activation
+   * to prevent duplicate submissions. It keeps its focus.
    * The cancel button stays enabled.
    * @default undefined
    */
@@ -161,12 +161,7 @@ export const ConfirmDeleteDialog = ({
             {cancelLabel ?? t("confirmDeleteDialog.cancel")}
           </AlertDialogCancel>
           {/* Not an AlertDialogAction, because that closes the dialog before the deletion finishes. */}
-          <Button
-            onClick={onDelete}
-            intent="danger"
-            isPending={isPending}
-            disabled={isPending}
-          >
+          <Button onClick={onDelete} intent="danger" isPending={isPending}>
             {t.rich("confirmDeleteDialog.confirm", {
               entityName: entityNameArgument,
             })}

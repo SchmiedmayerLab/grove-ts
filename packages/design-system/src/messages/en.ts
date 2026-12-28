@@ -24,9 +24,6 @@ export const enMessages = {
     more: "More",
     toggleMenu: "Show hidden breadcrumbs",
   },
-  button: {
-    loading: "Loading",
-  },
   calendar: {
     time: "Time",
   },

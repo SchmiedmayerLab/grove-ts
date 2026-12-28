@@ -8,8 +8,7 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
-import type { ComponentProps } from "react";
-import { useGroveTranslations } from "@/messages/messages";
+import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import { intents } from "@/theme/intents";
 import { useSelectionIntent } from "@/theme/selectionIntent";
 import { cn } from "@/utils/className";
@@ -97,10 +96,24 @@ export interface ButtonProps
    * Shows loader over button, maintaining its width.
    * Use for visualizing mutation or form submission loading states.
    *
+   * While pending, the button keeps its accessible name and its focus,
+   * reports `aria-busy` and `aria-disabled`, and ignores activation:
+   * click handlers do not run, a submit button does not submit its form, and a link does not navigate.
+   * A `DropdownMenuTrigger` around it still opens its menu, unless the trigger is `disabled`.
+   *
    * @default undefined
    */
   isPending?: boolean;
 }
+
+/**
+ * Ignores the activation of a pending button, by mouse or keyboard.
+ * Runs in the capture phase, so neither the click handlers of the button and its content nor the default action run.
+ */
+const preventPendingActivation = (event: MouseEvent<HTMLElement>) => {
+  event.preventDefault();
+  event.stopPropagation();
+};
 
 /**
  * Button component for user interactions with multiple style variants and sizes.
@@ -143,6 +156,7 @@ export const Button = ({
   type,
   isPending,
   children,
+  onClickCapture,
   ...props
 }: ButtonProps) => {
   const solidIntent = useSelectionIntent();
@@ -151,8 +165,15 @@ export const Button = ({
     return variant === "link" ? "info" : "neutral";
   };
   const intent = intentProp ?? getDefaultIntent();
-  const t = useGroveTranslations();
   const Comp = asChild ? Slot.Root : "button";
+  const renderContent = (content: ReactNode) =>
+    isPending === undefined ? (
+      content
+    ) : (
+      <ButtonPending size={size} isPending={isPending}>
+        {content}
+      </ButtonPending>
+    );
   return (
     <Comp
       data-slot="button"
@@ -161,16 +182,14 @@ export const Button = ({
       data-size={size}
       className={cn(buttonVariance({ variant, intent, size }), className)}
       type={asChild ? type : (type ?? "button")}
-      aria-label={isPending ? t("button.loading") : undefined}
+      // Unlike `disabled`, keeps the button focusable, so keyboard focus is not lost while it is pending.
+      aria-busy={isPending ? true : undefined}
+      aria-disabled={isPending ? true : undefined}
       {...props}
+      onClickCapture={isPending ? preventPendingActivation : onClickCapture}
     >
-      {isPending !== undefined ? (
-        <ButtonPending size={size} isPending={isPending}>
-          {children}
-        </ButtonPending>
-      ) : (
-        children
-      )}
+      {/* With `asChild`, the spinner and the content are rendered inside the child element. */}
+      <Slot.Slottable child={children}>{renderContent}</Slot.Slottable>
     </Comp>
   );
 };

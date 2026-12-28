@@ -125,7 +125,6 @@ const PendingActionDialog = ({ size }: FullAlertDialogProps) => {
           <AlertDialogCancel />
           <AlertDialogAction
             isPending={isPending}
-            disabled={isPending}
             onClick={(event) => {
               event.preventDefault();
               void publish();

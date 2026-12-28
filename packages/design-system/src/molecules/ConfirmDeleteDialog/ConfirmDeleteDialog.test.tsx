@@ -65,7 +65,8 @@ describe("ConfirmDeleteDialog", () => {
     ).toBeInTheDocument();
   });
 
-  it("disables delete button and shows loader while pending", () => {
+  it("ignores the delete button and shows a loader while pending", async () => {
+    const user = userEvent.setup();
     const onDelete = vitest.fn();
     render(
       <ConfirmDeleteDialog
@@ -77,11 +78,14 @@ describe("ConfirmDeleteDialog", () => {
       />,
     );
 
-    const deleteButton = screen.getByRole("button", { name: "Loading" });
-    expect(deleteButton).toBeDisabled();
+    const deleteButton = screen.getByRole("button", { name: "Delete user" });
+    // It stays enabled, because a disabled button loses its focus.
+    expect(deleteButton).toBeEnabled();
     expect(screen.getByTestId("buttonPendingLoader")).toBeInTheDocument();
 
-    fireEvent.click(deleteButton);
+    await user.click(deleteButton);
+    expect(deleteButton).toHaveFocus();
+    await user.keyboard("{Enter} ");
     expect(onDelete).not.toHaveBeenCalled();
   });
 
@@ -166,7 +170,6 @@ describe("ConfirmDeleteDialog", () => {
     const cancelButton = screen.getByRole("button", { name: "Cancel" });
     expect(cancelButton).toBeEnabled();
     expect(cancelButton).toHaveFocus();
-    expect(screen.getByRole("button", { name: "Loading" })).toBeDisabled();
 
     await user.keyboard("{Enter}");
     expect(onDelete).not.toHaveBeenCalled();
