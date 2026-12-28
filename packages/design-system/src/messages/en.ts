@@ -24,6 +24,9 @@ export const enMessages = {
   button: {
     loading: "Loading",
   },
+  calendar: {
+    time: "Time",
+  },
   command: {
     dialogTitle: "Command Palette",
     dialogDescription: "Search for a command to run...",
