@@ -10,14 +10,18 @@ import { defaultFilter, useCommandState } from "cmdk";
 import { isBoolean, isUndefined } from "es-toolkit";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { VisuallyHidden } from "radix-ui";
+import { useComposedRefs } from "radix-ui/internal";
 import {
   type AriaAttributes,
   createContext,
   use,
   useEffect,
+  useId,
+  useRef,
   useState,
   type ReactNode,
   type ComponentProps,
+  type RefObject,
   useCallback,
 } from "react";
 import {
@@ -38,6 +42,11 @@ import {
   CommandList,
   CommandSeparator,
 } from "../Command";
+import {
+  CommandListbox,
+  focusListOnOpen,
+  useTriggerLabelling,
+} from "../Command/commandListbox";
 import { PopoverContent, PopoverRoot, PopoverTrigger } from "../Popover";
 
 type SelectContextType = ReturnType<typeof useSelectProvider>;
@@ -174,6 +183,8 @@ export const useSelectProvider = ({
 }: SelectContextProps) => {
   const t = useGroveTranslations();
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const generatedTriggerId = useId();
   const [selectedValue, setSelectedValue] = useFollowedState({
     value,
     defaultValue,
@@ -213,6 +224,8 @@ export const useSelectProvider = ({
     formatValue,
     id,
     ariaAttributes: splitAriaAttributes(props)[0],
+    triggerRef,
+    generatedTriggerId,
   };
 };
 
@@ -344,6 +357,7 @@ interface SelectTriggerProps extends Omit<
  * Clickable trigger element that opens the selection popover.
  *
  * Renders like an input using the Button component. Place `SelectValue` inside to show selected item.
+ * Give it a label, for example with `Field`: the list and the search input are named after it.
  *
  * @example
  * ```tsx
@@ -358,17 +372,28 @@ export const SelectTrigger = ({
   className,
   children,
   id: propsId,
+  ref,
   ...props
 }: SelectTriggerProps) => {
-  const { open, disabled, id: contextId, ariaAttributes } = useSelectContext();
+  const {
+    open,
+    disabled,
+    id: contextId,
+    ariaAttributes,
+    triggerRef,
+    generatedTriggerId,
+  } = useSelectContext();
+  const mergedRef = useComposedRefs(triggerRef, ref);
 
   return (
     <PopoverTrigger asChild>
       <Button
         {...ariaAttributes}
         {...props}
+        ref={mergedRef}
         data-slot="select-trigger"
-        id={propsId ?? contextId}
+        // The list is labelled by the trigger, so the trigger always has an id.
+        id={propsId ?? contextId ?? generatedTriggerId}
         role={role}
         size={null}
         variant={null}
@@ -502,6 +527,7 @@ const selectCreateKey = "CREATE-NEW-OPTION:select-unique-key-123";
  */
 export const SelectContent = ({ children, ...props }: SelectContentProps) => {
   const { create, search, items } = useSelectContext();
+  const listRef = useRef<HTMLDivElement>(null);
 
   return (
     <>
@@ -513,9 +539,16 @@ export const SelectContent = ({ children, ...props }: SelectContentProps) => {
           </CommandList>
         </Command>
       </div>
-      <PopoverContent className="min-w-(--radix-popover-trigger-width) p-0">
-        <Command
+      <PopoverContent
+        className="min-w-(--radix-popover-trigger-width) p-0"
+        onOpenAutoFocus={(event) => {
+          // Without a search input, the list takes focus and is operated with the arrow keys.
+          if (!search) focusListOnOpen(event, listRef.current);
+        }}
+      >
+        <SelectCommand
           {...props}
+          listRef={listRef}
           filter={(value, searchTerm, keywords) => {
             if (value === selectCreateKey) return 0.0001;
             const item = items.get(value);
@@ -524,19 +557,43 @@ export const SelectContent = ({ children, ...props }: SelectContentProps) => {
             return defaultFilter(string, searchTerm, keywords);
           }}
         >
-          {search ? (
-            <CommandInput placeholder={search.placeholder} />
-          ) : (
-            <button type="button" autoFocus className="sr-only" />
-          )}
-          <CommandList>
-            {search && <CommandEmpty>{search.emptyMessage}</CommandEmpty>}
-            {children}
-            {create && <SelectCreateItem {...create} />}
-          </CommandList>
-        </Command>
+          {children}
+          {create && <SelectCreateItem {...create} />}
+        </SelectCommand>
       </PopoverContent>
     </>
+  );
+};
+
+interface SelectCommandProps extends ComponentProps<typeof Command> {
+  listRef: RefObject<HTMLDivElement | null>;
+}
+
+/**
+ * The visible list, mounted while the popover is open.
+ * It opens on the selected item and is named after the trigger.
+ */
+const SelectCommand = ({ listRef, children, ...props }: SelectCommandProps) => {
+  const { search, selectedValue, items, create, triggerRef } =
+    useSelectContext();
+  const trigger = useTriggerLabelling(triggerRef);
+  // A value without an item is only in the list as a created option.
+  const isSelectedValueListed =
+    selectedValue !== undefined && (items.has(selectedValue) || !!create);
+
+  return (
+    <Command
+      // Names the search input; without a label on the trigger, the empty label would hide the placeholder.
+      label={trigger.label ?? search?.placeholder}
+      defaultValue={isSelectedValueListed ? selectedValue.trim() : undefined}
+      {...props}
+    >
+      {search && <CommandInput placeholder={search.placeholder} />}
+      <CommandListbox listRef={listRef} trigger={trigger}>
+        {search && <CommandEmpty>{search.emptyMessage}</CommandEmpty>}
+        {children}
+      </CommandListbox>
+    </Command>
   );
 };
 
@@ -569,6 +626,7 @@ interface SelectItemProps extends Omit<
  * Selectable item within the list.
  *
  * Displays a checkmark when selected and handles selection state automatically.
+ * The selected item has `aria-checked="true"`, while `aria-selected` marks the highlighted one.
  *
  * @example
  * ```tsx
@@ -605,6 +663,8 @@ export const SelectItem = ({
 
   return (
     <CommandItem
+      // cmdk marks the highlighted item with aria-selected, so the chosen one is marked as checked.
+      aria-checked={isSelected}
       {...props}
       value={value}
       onSelect={() => {
