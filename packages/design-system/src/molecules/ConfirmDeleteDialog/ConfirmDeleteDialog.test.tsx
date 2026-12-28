@@ -7,6 +7,7 @@
 //
 
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { vitest } from "vitest";
 import { ConfirmDeleteDialog } from ".";
 
@@ -106,5 +107,85 @@ describe("ConfirmDeleteDialog", () => {
     expect(screen.getByText("bob@example.com")).toBeInTheDocument();
     expect(screen.queryByText("carol@example.com")).not.toBeInTheDocument();
     expect(screen.getByText(/and 4 more/)).toBeInTheDocument();
+  });
+
+  it("closes without deleting when Enter is pressed right after opening", async () => {
+    const user = userEvent.setup();
+    const onDelete = vitest.fn();
+    const onOpenChange = vitest.fn();
+    render(
+      <ConfirmDeleteDialog
+        open
+        onOpenChange={onOpenChange}
+        onDelete={onDelete}
+        entityName="user"
+      />,
+    );
+
+    await user.keyboard("{Enter}");
+
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it("reaches the delete button with the Tab key and deletes with Enter", async () => {
+    const user = userEvent.setup();
+    const onDelete = vitest.fn();
+    const onOpenChange = vitest.fn();
+    render(
+      <ConfirmDeleteDialog
+        open
+        onOpenChange={onOpenChange}
+        onDelete={onDelete}
+        entityName="user"
+      />,
+    );
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Delete user" })).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    expect(onDelete).toHaveBeenCalledOnce();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps the cancel button enabled and focused while pending", async () => {
+    const user = userEvent.setup();
+    const onDelete = vitest.fn();
+    const onOpenChange = vitest.fn();
+    render(
+      <ConfirmDeleteDialog
+        open
+        onOpenChange={onOpenChange}
+        onDelete={onDelete}
+        entityName="user"
+        isPending
+      />,
+    );
+
+    const cancelButton = screen.getByRole("button", { name: "Cancel" });
+    expect(cancelButton).toBeEnabled();
+    expect(cancelButton).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Loading" })).toBeDisabled();
+
+    await user.keyboard("{Enter}");
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it("renders a custom cancel label", () => {
+    render(
+      <ConfirmDeleteDialog
+        open
+        onDelete={vitest.fn()}
+        entityName="user"
+        cancelLabel="Keep user"
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Keep user" })).toHaveFocus();
+    expect(
+      screen.queryByRole("button", { name: "Cancel" }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -6,11 +6,17 @@
 // SPDX-License-Identifier: MIT
 //
 
-import type { ComponentProps, MouseEventHandler, ReactNode } from "react";
+import {
+  type ComponentProps,
+  type MouseEventHandler,
+  type ReactNode,
+  useRef,
+} from "react";
 import { nodeArgument, useGroveTranslations } from "@/messages/messages";
 import { Button } from "../../components/Button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -44,9 +50,16 @@ export interface ConfirmDeleteDialogProps extends ComponentProps<
    * Reflects that the delete operation is in progress.
    * When true, the delete button shows a loader and is disabled
    * to prevent duplicate submissions.
+   * The cancel button stays enabled.
    * @default undefined
    */
   isPending?: boolean;
+  /**
+   * Label of the button that closes the dialog without deleting.
+   * Defaults to the `confirmDeleteDialog.cancel` message of `GroveProvider`, which is "Cancel".
+   * @example "Keep user"
+   */
+  cancelLabel?: ReactNode;
 }
 
 interface ItemNamesProps {
@@ -90,6 +103,10 @@ const ItemNames = ({ itemNames }: ItemNamesProps) => {
  *
  * Supports both single and bulk deletion via the `itemName` prop.
  *
+ * The dialog opens with focus on the cancel button,
+ * so pressing Enter right after opening closes it instead of deleting.
+ * Deleting takes a deliberate Tab to the delete button or a click on it.
+ *
  * @example Single item
  * ```tsx
  * <ConfirmDeleteDialog
@@ -117,16 +134,27 @@ export const ConfirmDeleteDialog = ({
   itemName,
   onDelete,
   isPending,
+  cancelLabel,
   ...props
 }: ConfirmDeleteDialogProps) => {
   const t = useGroveTranslations();
   const entityNameArgument = nodeArgument(entityName);
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
+
   let itemNames: ReactNode[] | null = null;
   if (itemName) itemNames = Array.isArray(itemName) ? itemName : [itemName];
 
   return (
     <Dialog {...props}>
-      <DialogContent data-slot="confirm-delete-dialog">
+      <DialogContent
+        data-slot="confirm-delete-dialog"
+        onOpenAutoFocus={(event) => {
+          // Without this, focus lands on the first focusable element.
+          // The least destructive action is the safe place for it.
+          event.preventDefault();
+          cancelButtonRef.current?.focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>
             {t.rich("confirmDeleteDialog.title", {
@@ -138,7 +166,12 @@ export const ConfirmDeleteDialog = ({
             {itemNames && <ItemNames itemNames={itemNames} />}
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter>
+        <DialogFooter className="max-sm:gap-2">
+          <DialogClose asChild>
+            <Button ref={cancelButtonRef} variant="outline">
+              {cancelLabel ?? t("confirmDeleteDialog.cancel")}
+            </Button>
+          </DialogClose>
           <Button
             onClick={onDelete}
             intent="danger"

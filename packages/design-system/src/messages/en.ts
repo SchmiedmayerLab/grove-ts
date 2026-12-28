@@ -38,6 +38,7 @@ export const enMessages = {
     items: "{items} will be deleted forever.",
     itemsTruncated: "{items} and {count} more will be deleted forever.",
     confirm: "Delete {entityName}",
+    cancel: "Cancel",
   },
   consentDialog: {
     submitTooltip: "Please check the consent to proceed",
