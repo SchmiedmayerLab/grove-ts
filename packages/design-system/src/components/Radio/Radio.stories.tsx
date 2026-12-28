@@ -24,3 +24,13 @@ export const Default = () => (
     <Radio value="standalone" />
   </RadioRoot>
 );
+
+/**
+ * With `aria-invalid` on the group, which `Field` sets after a failed validation, every radio has a danger border and focus ring.
+ */
+export const Invalid = () => (
+  <RadioRoot aria-invalid onValueChange={action("onValueChange")}>
+    <Radio value="first" />
+    <Radio value="second" />
+  </RadioRoot>
+);

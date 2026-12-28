@@ -248,4 +248,21 @@ describe("Select", () => {
 
     expect(onValueChange).toHaveBeenCalledWith("apple");
   });
+
+  it("passes the aria attributes that Field sets to the trigger", () => {
+    render(
+      <Select aria-invalid aria-describedby="fruit-error">
+        <SelectTrigger aria-label="Fruit">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
+    expect(trigger).toHaveAttribute("aria-invalid", "true");
+    expect(trigger).toHaveAttribute("aria-describedby", "fruit-error");
+  });
 });

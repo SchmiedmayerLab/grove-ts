@@ -66,8 +66,10 @@ export const Radio = ({
       data-slot="radio"
       data-intent={intent}
       className={cn(
-        "focus-ring flex items-center justify-center border-control size-4 shrink-0 rounded-full border disabled:cursor-not-allowed disabled:opacity-50",
+        "focus-ring invalid-state flex items-center justify-center border-control size-4 shrink-0 rounded-full border disabled:cursor-not-allowed disabled:opacity-50",
         intents[intent],
+        // An invalid RadioGroup or CheckboxGroup marks all of its options.
+        "in-aria-invalid:border-danger-solid in-aria-invalid:focus-visible:ring-danger-text",
         className,
       )}
       {...props}

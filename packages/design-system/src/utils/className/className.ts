@@ -11,6 +11,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 
 type CustomClassGroup =
   | "focus-ring"
+  | "invalid-state"
   | "no-scrollbar"
   | "interactive-opacity"
   | "native-select-chevron"
@@ -34,6 +35,7 @@ const twMerge = extendTailwindMerge<CustomClassGroup>({
         },
       ],
       "focus-ring": ["focus-ring"],
+      "invalid-state": ["invalid-state"],
       "no-scrollbar": ["no-scrollbar"],
       "interactive-opacity": ["interactive-opacity"],
       "native-select-chevron": ["native-select-chevron"],

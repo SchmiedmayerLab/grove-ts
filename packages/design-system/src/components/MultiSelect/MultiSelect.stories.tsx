@@ -153,3 +153,21 @@ export const WithPersistedCreatedOptions = () => {
     </MultiSelect>
   );
 };
+
+/**
+ * With `aria-invalid` on the trigger, the trigger has a danger border and focus ring.
+ */
+export const Invalid = () => (
+  <MultiSelect>
+    <MultiSelectTrigger className="w-full max-w-100" aria-invalid>
+      <MultiSelectValue placeholder="Select fruit..." />
+    </MultiSelectTrigger>
+    <MultiSelectContent>
+      <MultiSelectGroup>
+        <MultiSelectItem value="apple">Apple</MultiSelectItem>
+        <MultiSelectItem value="banana">Banana</MultiSelectItem>
+        <MultiSelectItem value="cherry">Cherry</MultiSelectItem>
+      </MultiSelectGroup>
+    </MultiSelectContent>
+  </MultiSelect>
+);

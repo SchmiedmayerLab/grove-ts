@@ -460,6 +460,16 @@ const App = () => (
 );
 ```
 
+An invalid field has a red border and a red focus ring, because `Field` sets `aria-invalid` on its control.
+Add the class `invalid-state` next to `focus-ring` to give your own controls the same look.
+
+A plain class such as `border-info-solid` does not replace the red border, so that an error stays visible.
+Use the `aria-invalid` variant to change it, or `in-aria-invalid` for the options of a `RadioGroup` or `CheckboxGroup`:
+
+```tsx
+<Input className="aria-invalid:border-info-solid aria-invalid:focus-visible:ring-info-solid" />
+```
+
 ### Using Molecules
 
 Molecules are higher-level components that provide complex, yet common UI patterns:

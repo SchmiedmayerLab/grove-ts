@@ -58,7 +58,7 @@ export const Switch = ({
       data-slot="switch"
       data-intent={intent}
       className={cn(
-        "focus-ring data-[state=checked]:bg-intent-solid data-[state=unchecked]:bg-neutral-border peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-xs transition disabled:cursor-not-allowed disabled:opacity-50",
+        "focus-ring invalid-state data-[state=checked]:bg-intent-solid data-[state=unchecked]:bg-neutral-border peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent shadow-xs transition disabled:cursor-not-allowed disabled:opacity-50",
         intents[intent],
         className,
       )}
