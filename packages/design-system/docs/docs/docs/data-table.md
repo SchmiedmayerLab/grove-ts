@@ -139,6 +139,25 @@ Custom cell renderers keep working with both values; the tooltip shows the text 
 `tableView.density` controls the row height.
 `"compact"` reduces the vertical padding of cells and the height of the header to fit more rows on a screen.
 
+## Clickable rows
+
+`tableView.onRowClick` makes rows clickable, with the mouse and with Enter and Space on a focused row:
+
+```tsx
+<DataTable
+  columns={columns}
+  data={participants}
+  tableView={{ onRowClick: (participant) => openParticipant(participant) }}
+/>
+```
+
+The event carries the modifier keys, so a handler that opens a new tab on Ctrl+click does the same on Ctrl+Enter.
+Links, buttons and form controls inside a row, and menus opened from it, do not activate the row.
+A custom `isRowClicked` must accept `event.target === event.currentTarget` too, otherwise it filters out the keyboard.
+
+Screen readers announce the row as a row, not as a button.
+When a row leads to a page, also render a link to that page in the first cell.
+
 ## State
 
 DataTable keeps its own table state unless a slice is controlled.

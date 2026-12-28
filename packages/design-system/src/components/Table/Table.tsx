@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 //
 
-import type { ComponentProps } from "react";
+import type { ComponentProps, KeyboardEvent, MouseEvent } from "react";
 import { cn } from "@/utils/className";
 
 /**
@@ -73,12 +73,58 @@ export interface TableRowProps extends ComponentProps<"tr"> {
   isHoverable?: boolean;
 }
 
+const interactiveElementSelector =
+  "a, button, input, select, textarea, label, summary";
+
 /**
- * Styled `tr` element. Adds proper focus and tab index when `onClick` is provided.
+ * Tells whether a click belongs to the row and not to a control inside it.
+ * React also passes on clicks from portals, like the items of a menu opened in a cell, which are outside of the row element.
+ */
+const isClickOnRow = (event: MouseEvent<HTMLTableRowElement>) => {
+  const target = event.target as Element;
+  return (
+    event.currentTarget.contains(target) &&
+    !target.closest(interactiveElementSelector)
+  );
+};
+
+/**
+ * Activates a clickable row with Enter and Space, like a button.
+ * Keys pressed on an element inside the row, like a link or a button in a cell, keep their own behavior.
+ */
+const activateRowWithKeyboard = (event: KeyboardEvent<HTMLTableRowElement>) => {
+  if (event.target !== event.currentTarget) return;
+  if (event.key !== "Enter" && event.key !== " ") return;
+  // Prevents the page from scrolling on Space.
+  event.preventDefault();
+  // A held key would otherwise activate the row again and again.
+  if (event.repeat) return;
+  // Keeps the modifier keys, so handlers can, for example, open a new tab on Ctrl+Enter as on Ctrl+click.
+  event.currentTarget.dispatchEvent(
+    new window.MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      altKey: event.altKey,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      shiftKey: event.shiftKey,
+    }),
+  );
+};
+
+/**
+ * Styled `tr` element.
+ *
+ * With `onClick`, the row joins the tab order, shows a focus ring,
+ * and calls `onClick` when it is focused and Enter or Space is pressed.
+ * The keyboard activation dispatches a click on the row element with the modifier keys of the key press,
+ * so `onClick` receives a mouse event whose target is the row.
+ * Links, buttons, and form controls inside the row keep their own clicks and keys and do not call `onClick`.
  */
 export const TableRow = ({
   className,
   onClick,
+  onKeyDown,
   isHoverable = true,
   ...props
 }: TableRowProps) => (
@@ -87,11 +133,26 @@ export const TableRow = ({
     className={cn(
       "data-[state=selected]:bg-neutral-subtle border-b transition",
       isHoverable && "hover:bg-neutral-subtle/50",
+      // An inset outline, so the scroll container of the table does not cut it off.
       onClick &&
         "focus-visible:bg-neutral-subtle/50 focus-visible:outline-focus cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2",
       className,
     )}
-    onClick={onClick}
+    onClick={
+      onClick
+        ? (event) => {
+            if (isClickOnRow(event)) onClick(event);
+          }
+        : undefined
+    }
+    onKeyDown={
+      onClick
+        ? (event) => {
+            onKeyDown?.(event);
+            if (!event.defaultPrevented) activateRowWithKeyboard(event);
+          }
+        : onKeyDown
+    }
     {...(onClick ? { tabIndex: 0 } : undefined)}
     {...props}
   />
