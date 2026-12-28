@@ -169,7 +169,7 @@ const Panel = ({ colorScheme, toaster }: PanelProps) => {
               </DropdownMenuSub>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Tooltip tooltip="Tooltips render in place">
+          <Tooltip tooltip="Tooltips keep the color scheme of their panel">
             <Button variant="outline">Tooltip</Button>
           </Tooltip>
           {toaster && (

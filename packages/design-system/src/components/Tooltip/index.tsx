@@ -12,3 +12,4 @@
  * @packageDocumentation
  */
 export * from "./Tooltip";
+export { TooltipProvider } from "./TooltipProvider";

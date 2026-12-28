@@ -14,6 +14,7 @@ import {
   useMemo,
   useSyncExternalStore,
 } from "react";
+import { DefaultTooltipProvider } from "@/components/Tooltip/TooltipProvider";
 import {
   createGroveTranslator,
   GroveTranslatorContext,
@@ -196,6 +197,7 @@ const useIsServerMarkup = () =>
  * - container for portaled content, when `root` is provided
  * - messages displayed by Grove components
  * - default color of main actions and selections
+ * - open delay shared by all tooltips
  *
  * @example
  * // Follow the browser or operating-system color scheme
@@ -308,7 +310,7 @@ export const GroveProvider = ({
             <style>{getThemeStylesheet(colorSchemePreference, themes)}</style>
           )}
           <DefaultIntentContext value={defaultIntent ?? parentDefaultIntent}>
-            {children}
+            <DefaultTooltipProvider>{children}</DefaultTooltipProvider>
           </DefaultIntentContext>
         </PortalContainerContext>
       </GroveTranslatorContext>

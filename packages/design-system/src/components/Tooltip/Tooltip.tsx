@@ -11,8 +11,7 @@ import { Tooltip as TooltipPrimitive } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
 import { usePortalContainer } from "@/GroveProvider";
 import { cn } from "@/utils/className";
-
-export const TooltipProvider = TooltipPrimitive.Provider;
+import { DefaultTooltipProvider } from "./TooltipProvider";
 
 export const TooltipRoot = TooltipPrimitive.Root;
 
@@ -20,7 +19,7 @@ export const TooltipTrigger = TooltipPrimitive.Trigger;
 
 /**
  * Renders tooltip content in a portal, inside the `root` of the nearest `GroveProvider` or `document.body`.
- * Tooltip renders its content in place; use the portal when a clipping ancestor would cut the tooltip off, or when the content cannot be a sibling of the trigger, like inside a table row.
+ * `Tooltip` renders its content through it, so a clipping ancestor cannot cut the tooltip off; use it with `TooltipContent` when you compose a tooltip from its parts.
  */
 export const TooltipPortal = ({
   container,
@@ -47,7 +46,7 @@ export const tooltipVariants = {
 };
 
 export const tooltipVariance = cva(
-  "animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-max overflow-hidden rounded-sm border px-2 py-0.5 shadow-sm",
+  "animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 w-fit max-w-xs overflow-hidden rounded-sm border px-2 py-0.5 text-sm wrap-break-word shadow-sm",
   {
     variants: tooltipVariants,
     defaultVariants: {
@@ -115,6 +114,10 @@ export interface TooltipProps
 
 /**
  * A component that displays additional information when hovering over an element.
+ * The content renders in a portal, inside the `root` of the closest GroveProvider or `document.body`, and wraps at a width of 20rem.
+ * A `max-w-*` class in `className` changes the width.
+ * Shares its open delay with the other tooltips under the closest GroveProvider or TooltipProvider:
+ * once one is open, a neighbouring one opens at once.
  * Built on top of [radix-ui Tooltip](https://www.radix-ui.com/primitives/docs/components/tooltip).
  *
  * For interactive tooltips, see {@link PopoverRoot|Popover}
@@ -143,17 +146,19 @@ export const Tooltip = ({
   delayDuration = 0,
   ...rootProps
 }: TooltipProps) => (
-  <TooltipProvider>
+  <DefaultTooltipProvider>
     <TooltipRoot {...rootProps} delayDuration={delayDuration}>
       {children ? <TooltipTrigger asChild>{children}</TooltipTrigger> : null}
-      <TooltipContent
-        side={side}
-        sideOffset={sideOffset}
-        variant={variant}
-        className={className}
-      >
-        {tooltip}
-      </TooltipContent>
+      <TooltipPortal>
+        <TooltipContent
+          side={side}
+          sideOffset={sideOffset}
+          variant={variant}
+          className={className}
+        >
+          {tooltip}
+        </TooltipContent>
+      </TooltipPortal>
     </TooltipRoot>
-  </TooltipProvider>
+  </DefaultTooltipProvider>
 );
