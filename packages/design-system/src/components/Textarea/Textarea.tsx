@@ -18,7 +18,7 @@ export const Textarea = ({ className, ...props }: TextareaProps) => (
   <textarea
     data-slot="textarea"
     className={cn(
-      "focus-ring border-input bg-surface-primary placeholder:text-muted-foreground flex min-h-20 w-full rounded-md border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50",
+      "focus-ring border-neutral-border bg-raised placeholder:text-foreground-muted flex min-h-20 w-full rounded-md border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50",
       className,
     )}
     {...props}

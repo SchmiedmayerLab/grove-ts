@@ -107,7 +107,7 @@ const Panel = ({ colorScheme, toaster }: PanelProps) => {
     <GroveProvider router={router} colorScheme={colorScheme} root={root}>
       <section
         ref={setRoot}
-        className="bg-surface text-foreground flex min-h-80 flex-1 flex-col gap-4 p-8"
+        className="bg-page text-foreground flex min-h-80 flex-1 flex-col gap-4 p-8"
         data-testid={`panel-${colorScheme}`}
       >
         <h2 className="text-lg font-semibold capitalize">{colorScheme}</h2>

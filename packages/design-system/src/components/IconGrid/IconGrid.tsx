@@ -130,7 +130,7 @@ const IconRow = memo(
             type="button"
             key={icon.name}
             aria-label={upperFirst(icon.name.split("-").join(" "))}
-            className="focus:bg-muted hover:bg-muted rounded-md transition outline-none"
+            className="focus:bg-neutral-subtle hover:bg-neutral-subtle rounded-md transition outline-none"
             onClick={() => onValueChange?.(icon.name as IconName)}
           >
             <IconRenderer

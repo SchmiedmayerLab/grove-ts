@@ -35,7 +35,7 @@ const DocsProviders = ({ children, colorScheme }: StoryProvidersProps) => {
   const [root, setRoot] = useState<HTMLElement | null>(null);
   return (
     <TestProviders colorScheme={colorScheme} root={root}>
-      <div ref={setRoot} className="bg-surface rounded-md p-4">
+      <div ref={setRoot} className="bg-page rounded-md p-4">
         {children}
       </div>
     </TestProviders>

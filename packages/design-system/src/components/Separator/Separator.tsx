@@ -59,7 +59,7 @@ export const Separator = ({
     decorative={decorative ?? !!children}
     orientation={orientation}
     className={cn(
-      "bg-border relative shrink-0",
+      "bg-line relative shrink-0",
       orientation === "horizontal" ? "h-px w-full" : "h-full w-px",
       className,
     )}

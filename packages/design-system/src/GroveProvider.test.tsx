@@ -84,8 +84,8 @@ describe("GroveProvider themes", () => {
         "data-grove-color-scheme-preference",
         colorScheme,
       );
-      expect(root.style.getPropertyValue("--color-surface")).toBe(
-        theme["color-surface"],
+      expect(root.style.getPropertyValue("--color-page")).toBe(
+        theme["color-page"],
       );
       expect(root.style.colorScheme).toBe(colorScheme);
       expect(root.style.color).toBe("var(--color-foreground)");
@@ -115,8 +115,30 @@ describe("GroveProvider themes", () => {
     });
 
     expect(root).toHaveAttribute("data-grove-color-scheme", "light");
-    expect(root.style.getPropertyValue("--color-surface")).toBe(
-      lightTheme["color-surface"],
+    expect(root.style.getPropertyValue("--color-page")).toBe(
+      lightTheme["color-page"],
+    );
+  });
+
+  it("keeps the default of every token that a theme leaves out", () => {
+    render(
+      <GroveProvider
+        router={router}
+        colorScheme="dark"
+        themes={{ dark: { "color-brand-solid": "rgb(11 105 77)" } }}
+      />,
+    );
+
+    const { style } = document.documentElement;
+    expect(style.getPropertyValue("--color-brand-solid")).toBe(
+      "rgb(11 105 77)",
+    );
+    expect(style.getPropertyValue("--color-page")).toBe(
+      darkTheme["color-page"],
+    );
+    // The quiet tint is mixed from the fill, so it follows without being set.
+    expect(style.getPropertyValue("--color-brand-subtle")).toContain(
+      "var(--color-brand-solid)",
     );
   });
 
@@ -125,7 +147,7 @@ describe("GroveProvider themes", () => {
       <GroveProvider
         router={router}
         colorScheme="dark"
-        themes={{ dark: { ...darkTheme, "color-custom": "rgb(125 211 252)" } }}
+        themes={{ dark: { "color-custom": "rgb(125 211 252)" } }}
       />,
     );
     expect(root.style.getPropertyValue("--color-custom")).toBe(
@@ -134,8 +156,8 @@ describe("GroveProvider themes", () => {
 
     rerender(<GroveProvider router={router} colorScheme="light" />);
     expect(root.style.getPropertyValue("--color-custom")).toBe("");
-    expect(root.style.getPropertyValue("--color-surface")).toBe(
-      lightTheme["color-surface"],
+    expect(root.style.getPropertyValue("--color-page")).toBe(
+      lightTheme["color-page"],
     );
 
     unmount();
@@ -148,7 +170,7 @@ describe("GroveProvider themes", () => {
     const surfaces: string[] = [];
     const SurfaceProbe = () => {
       useLayoutEffect(() => {
-        surfaces.push(root.style.getPropertyValue("--color-surface"));
+        surfaces.push(root.style.getPropertyValue("--color-page"));
       }, []);
       return null;
     };
@@ -164,7 +186,7 @@ describe("GroveProvider themes", () => {
     );
 
     expect(screen.getByRole("dialog").parentElement).toBe(document.body);
-    expect(surfaces).toEqual([darkTheme["color-surface"]]);
+    expect(surfaces).toEqual([darkTheme["color-page"]]);
   });
 });
 
@@ -200,8 +222,8 @@ describe("GroveProvider root", () => {
     );
 
     expect(element).toHaveAttribute("data-grove-color-scheme", "dark");
-    expect(element.style.getPropertyValue("--color-surface")).toBe(
-      darkTheme["color-surface"],
+    expect(element.style.getPropertyValue("--color-page")).toBe(
+      darkTheme["color-page"],
     );
     expect(root).not.toHaveAttribute("data-grove-color-scheme");
     expect(root.style).toHaveLength(0);
@@ -317,8 +339,8 @@ describe("GroveProvider server rendering", () => {
       <GroveProvider router={router} colorScheme="dark" />,
     );
 
-    expect(markup).toContain(`--color-surface:${darkTheme["color-surface"]}`);
-    expect(markup).not.toContain(lightTheme["color-surface"]);
+    expect(markup).toContain(`--color-page:${darkTheme["color-page"]}`);
+    expect(markup).not.toContain(lightTheme["color-page"]);
   });
 
   it("omits the theme without a color scheme or while the root is not mounted", () => {

@@ -29,7 +29,7 @@ export const GlobalFilterInputIcon = ({
 }: ComponentProps<typeof Search>) => (
   <Search
     className={cn(
-      "text-muted-foreground absolute top-2.5 left-3 size-5",
+      "text-foreground-muted absolute top-2.5 left-3 size-5",
       className,
     )}
     aria-hidden="true"

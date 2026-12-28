@@ -108,8 +108,8 @@ export const InputOTPSlot = ({
     <div
       data-slot="input-otp-slot"
       className={cn(
-        "flex items-center justify-center border-input relative size-10 border-y border-r text-sm transition-all first:rounded-l-md first:border-l last:rounded-r-md",
-        isActive && "ring-ring z-10 ring-2",
+        "flex items-center justify-center border-neutral-border relative size-10 border-y border-r text-sm transition-all first:rounded-l-md first:border-l last:rounded-r-md",
+        isActive && "ring-focus z-10 ring-2",
         className,
       )}
       {...props}
@@ -145,7 +145,7 @@ export const InputOTPSlot = ({
  */
 export const InputOTPSeparator = ({ ...props }: ComponentProps<"div">) => (
   <div data-slot="input-otp-separator" role="separator" {...props}>
-    <Minus className="text-muted-foreground w-4" />
+    <Minus className="text-foreground-muted w-4" />
   </div>
 );
 

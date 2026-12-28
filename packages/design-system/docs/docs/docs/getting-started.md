@@ -139,30 +139,32 @@ Set `colorScheme="system"` to follow the browser or operating-system preference 
 ```
 
 Use `colorScheme="light"` or `colorScheme="dark"` when an application provides a manual theme control.
-Grove exports `lightTheme` and `darkTheme`, and either token set can be customized without recreating the other:
+Pass `themes` to change tokens of the default themes.
+Tokens that are left out keep their default, so a theme only contains what differs:
 
 ```tsx
-import {
-  darkTheme,
-  GroveProvider,
-} from '@schmiedmayerlab/grove-design-system'
+const themes = {
+  light: {
+    "color-brand-solid": "rgb(11 105 77)",
+    "color-brand-text": "rgb(11 105 77)",
+  },
+  dark: {
+    "color-brand-solid": "rgb(76 199 146)",
+    "color-brand-on-solid": "rgb(7 20 14)",
+    "color-brand-text": "rgb(76 199 146)",
+  },
+};
 
-const customDarkTheme = {
-  ...darkTheme,
-  'color-primary': 'rgb(125 211 252)',
-}
-
-<GroveProvider
-  router={routerProps}
-  colorScheme="system"
-  themes={{ dark: customDarkTheme }}
->
+<GroveProvider router={routerProps} colorScheme="system" themes={themes}>
   {children}
-</GroveProvider>
+</GroveProvider>;
 ```
 
-Every token is also a CSS variable named after its key, such as `--color-primary`.
-`tailwind.css` defines the light values on `:root`, and `GroveProvider` overrides them on the `<html>` element when `colorScheme` or `themes` is set, so `var(--color-primary)` works in custom CSS and arbitrary values.
+Define `themes` outside of the component.
+A value can also refer to a variable of your application, such as `var(--my-green)`.
+
+Every token is also a CSS variable named after its key, such as `--color-brand-text`.
+`tailwind.css` defines the light values on `:root`, and `GroveProvider` overrides them on the `<html>` element when `colorScheme` or `themes` is set, so `var(--color-brand-text)` works in custom CSS and arbitrary values.
 The theme therefore also applies to the page body and to content rendered in portals, such as dialogs, menus and popovers.
 `GroveProvider` marks `<html>` with `data-grove-color-scheme="light"` or `data-grove-color-scheme="dark"`, which custom CSS can select.
 Server-rendered pages include the theme in their markup, so they do not flash the light theme before hydration.
@@ -177,7 +179,7 @@ Dialogs, menus, popovers and sheets then render into the same element:
 const Widget = () => {
   const [root, setRoot] = useState<HTMLElement | null>(null);
   return (
-    <div ref={setRoot} className="bg-surface">
+    <div ref={setRoot} className="bg-page">
       <GroveProvider router={routerProps} colorScheme="dark" root={root}>
         <App />
       </GroveProvider>
@@ -224,6 +226,58 @@ const messages: PartialGroveMessages = {
 `Calendar` and `DatePicker` take month names, date formats, and navigation labels from their `locale` prop, which accepts the locales of `react-day-picker/locale`.
 
 Functions that are not components, such as `copyToClipboard`, `notImplementedToast`, `parseUnknownError`, and `formatDateRange`, accept their texts as arguments.
+
+### Color Tokens
+
+Each token is a CSS variable and a set of Tailwind classes, for example `--color-line` and `border-line`.
+
+| Token                            | Use                                                           |
+| -------------------------------- | ------------------------------------------------------------- |
+| `page`                           | Background of the page, dialogs and sheets                    |
+| `sunken`                         | Areas that step back behind the content, such as a side panel |
+| `raised`                         | Cards, tables and form controls                               |
+| `overlay`                        | Popovers, menus and tooltips                                  |
+| `overlay-highlight`              | Focused item of a menu or list in an overlay                  |
+| `foreground`, `foreground-muted` | Text and secondary text on every background                   |
+| `line`                           | Decorative separators and borders                             |
+| `control`                        | Outlines of checkboxes and radios                             |
+| `focus`                          | Focus rings of elements without a role, and selected text     |
+
+Colors with a meaning are grouped in roles:
+
+- `neutral` for the main action, selected controls, hovered items and everything without a special meaning.
+- `brand` for the identity of the application, such as the active navigation item and progress.
+- `danger`, `success`, `warning` and `info` for destructive actions, statuses and links.
+
+Each role has the same slots, so every combination works the same way in both themes:
+
+| Slot                          | Use                                                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `solid`                       | Fill of a button or badge                                                                                           |
+| `on-solid`                    | Text and icons on `solid`                                                                                           |
+| `text`                        | Colored text on a background or on `subtle`, and the focus ring                                                     |
+| `subtle`                      | Quiet fill                                                                                                          |
+| `border`                      | Outline of an element of the role, and for `neutral` of text fields, the unchecked switch and the track of a slider |
+| `solid-hover`, `subtle-hover` | The fills while hovered                                                                                             |
+
+```tsx
+<button className="bg-danger-solid text-danger-on-solid hover:bg-danger-solid-hover">
+  Delete
+</button>
+<p className="bg-warning-subtle text-warning-text">Two visits are overdue</p>
+```
+
+To change a role, set `solid`, `on-solid` and `text`.
+`subtle`, `border` and the hover colors are mixed from `solid` and `raised`, so they follow.
+
+The default brand color is Stanford Cardinal.
+Buttons are neutral, so a red button always means a destructive action.
+
+Focus rings are neutral too, because a red ring around a field looks like an error.
+An application whose brand is not red can set `focus` to its brand color.
+
+A test keeps text at a contrast of 4.5:1 or more, and small controls and focus rings at 3:1 or more.
+It lists the few colors that stay below on purpose, with the reason.
 
 ## Basic Usage
 
@@ -482,7 +536,7 @@ const MyComponent = () => {
   const dialog = useOpenState();
 
   return (
-    <div className={cn("p-4", dialog.isOpen && "bg-destructive")}>
+    <div className={cn("p-4", dialog.isOpen && "bg-danger-subtle")}>
       <p>Date: {formatDate(new Date())}</p>
       <button onClick={dialog.open}>Open Dialog</button>
       {dialog.isOpen && <div>Dialog</div>}

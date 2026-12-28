@@ -32,7 +32,7 @@ export const NativeSelect = ({ className, ...props }: NativeSelectProps) => (
   <select
     data-slot="native-select"
     className={cn(
-      "focus-ring border-input bg-surface-primary w-full min-w-0 rounded-md border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50",
+      "focus-ring border-neutral-border bg-raised w-full min-w-0 rounded-md border px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50",
       props.multiple || (props.size ?? 0) > 1
         ? "h-auto"
         : "native-select-chevron h-10",

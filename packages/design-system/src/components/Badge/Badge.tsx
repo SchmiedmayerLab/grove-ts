@@ -38,21 +38,21 @@ export const badgeVariance = cva(
        */
       variant: {
         default:
-          "border-transparent bg-primary text-primary-foreground shadow-sm hover:bg-primary/80",
+          "border-transparent bg-neutral-solid text-neutral-on-solid shadow-sm hover:bg-neutral-solid-hover",
         secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          "border-transparent bg-neutral-subtle text-neutral-text hover:bg-neutral-subtle-hover",
         success:
-          "border-transparent bg-success text-success-foreground shadow-sm hover:bg-success/80 focus-visible:ring-success",
+          "border-transparent bg-success-solid text-success-on-solid shadow-sm hover:bg-success-solid-hover focus-visible:ring-success-text",
         successLight:
-          "border-transparent bg-success/10 text-success focus-visible:ring-success",
+          "border-transparent bg-success-subtle text-success-text focus-visible:ring-success-text",
         warning:
-          "border-transparent bg-warning text-warning-foreground shadow-sm hover:bg-warning/80 focus-visible:ring-warning-dark",
+          "border-transparent bg-warning-solid text-warning-on-solid shadow-sm hover:bg-warning-solid-hover focus-visible:ring-warning-text",
         warningLight:
-          "border-transparent bg-warning/10 text-warning-dark focus-visible:ring-warning-dark",
+          "border-transparent bg-warning-subtle text-warning-text focus-visible:ring-warning-text",
         destructive:
-          "border-transparent bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/80 focus-visible:ring-destructive",
+          "border-transparent bg-danger-solid text-danger-on-solid shadow-sm hover:bg-danger-solid-hover focus-visible:ring-danger-text",
         destructiveLight:
-          "border-transparent bg-destructive/10 text-destructive focus-visible:ring-destructive",
+          "border-transparent bg-danger-subtle text-danger-text focus-visible:ring-danger-text",
         outline: "text-foreground",
       },
       /**

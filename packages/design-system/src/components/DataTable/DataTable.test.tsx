@@ -552,7 +552,7 @@ describe("DataTable", () => {
         columnHelper.accessor("name", {
           header: "Name",
           id: "name",
-          meta: { cellClassName: "bg-success/10 text-success" },
+          meta: { cellClassName: "bg-success-subtle text-success-text" },
         }),
         peopleColumn.age,
       ];
@@ -561,12 +561,12 @@ describe("DataTable", () => {
       const nameCell = screen.getByRole("cell", {
         name: peopleData.at(0)?.name,
       });
-      expect(nameCell).toHaveClass("bg-success/10", "text-success");
+      expect(nameCell).toHaveClass("bg-success-subtle", "text-success-text");
 
       const ageCell = screen.getByRole("cell", {
         name: String(peopleData.at(0)?.age),
       });
-      expect(ageCell).not.toHaveClass("bg-success/10");
+      expect(ageCell).not.toHaveClass("bg-success-subtle");
     });
 
     it("applies dynamic cellClassName based on cell value", () => {
@@ -578,8 +578,8 @@ describe("DataTable", () => {
           meta: {
             cellClassName: (ctx) => {
               const age = ctx.getValue();
-              if (age < 18) return "bg-warning/10 text-warning-dark";
-              return "bg-success/10 text-success";
+              if (age < 18) return "bg-warning-subtle text-warning-text";
+              return "bg-success-subtle text-success-text";
             },
           },
         }),
@@ -588,11 +588,11 @@ describe("DataTable", () => {
 
       // Ralph is 12, should get warning
       const youngCell = screen.getByRole("cell", { name: "12" });
-      expect(youngCell).toHaveClass("bg-warning/10", "text-warning-dark");
+      expect(youngCell).toHaveClass("bg-warning-subtle", "text-warning-text");
 
       // John is 52, should get success
       const olderCell = screen.getByRole("cell", { name: "52" });
-      expect(olderCell).toHaveClass("bg-success/10", "text-success");
+      expect(olderCell).toHaveClass("bg-success-subtle", "text-success-text");
     });
 
     it("does not add extra classes when meta is undefined", () => {

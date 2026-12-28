@@ -45,7 +45,7 @@ export const Styled: Story = {
         <Button>Trigger</Button>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className="bg-accent rounded p-4">
+        <div className="bg-neutral-subtle rounded p-4">
           <p>This content can be expanded and collapsed with the button.</p>
           <p className="mt-2">The transition is smooth and performant.</p>
         </div>

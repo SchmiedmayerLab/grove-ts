@@ -99,7 +99,8 @@ export interface GroveProviderProps extends GroveContextType {
    */
   colorScheme?: ColorScheme;
   /**
-   * Overrides either of Grove's default theme token sets.
+   * Changes tokens of the default themes. Tokens that are left out keep their default.
+   * Define the object outside of the component or memoize it, because every change applies the theme again.
    */
   themes?: Partial<GroveThemes>;
   /**
@@ -134,7 +135,12 @@ const resolveColorScheme = (
 const getTheme = (
   colorScheme: ResolvedColorScheme,
   themes: Partial<GroveThemes> | undefined,
-) => themes?.[colorScheme] ?? (colorScheme === "dark" ? darkTheme : lightTheme);
+): Theme =>
+  Object.assign(
+    {},
+    colorScheme === "dark" ? darkTheme : lightTheme,
+    themes?.[colorScheme],
+  );
 
 const getThemeDeclarations = (theme: Theme, colorScheme: ResolvedColorScheme) =>
   Object.entries({
@@ -240,7 +246,10 @@ export const GroveProvider = ({
     colorSchemePreference,
     prefersDarkMode,
   );
-  const selectedTheme = getTheme(resolvedColorScheme, themes);
+  const selectedTheme = useMemo(
+    () => getTheme(resolvedColorScheme, themes),
+    [resolvedColorScheme, themes],
+  );
   const isThemed = colorScheme !== undefined || themes !== undefined;
 
   const parentPortalContainer = use(PortalContainerContext);

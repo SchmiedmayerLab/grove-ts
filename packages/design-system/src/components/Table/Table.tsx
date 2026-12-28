@@ -57,7 +57,7 @@ export const TableFooter = ({
   <tfoot
     data-slot="table-footer"
     className={cn(
-      "bg-muted/50 border-t font-medium last:*:[tr]:border-b-0",
+      "bg-neutral-subtle/50 border-t font-medium last:*:[tr]:border-b-0",
       className,
     )}
     {...props}
@@ -85,10 +85,10 @@ export const TableRow = ({
   <tr
     data-slot="table-row"
     className={cn(
-      "data-[state=selected]:bg-muted border-b transition",
-      isHoverable && "hover:bg-muted/50",
+      "data-[state=selected]:bg-neutral-subtle border-b transition",
+      isHoverable && "hover:bg-neutral-subtle/50",
       onClick &&
-        "focus-visible:bg-primary/10 cursor-pointer focus-visible:outline-hidden",
+        "focus-visible:bg-neutral-subtle/50 focus-visible:outline-focus cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2",
       className,
     )}
     onClick={onClick}
@@ -104,7 +104,7 @@ export const TableHead = ({ className, ...props }: ComponentProps<"th">) => (
   <th
     data-slot="table-head"
     className={cn(
-      "text-muted-foreground h-12 px-4 text-left align-middle font-medium has-[[role=checkbox]]:pr-0",
+      "text-foreground-muted h-12 px-4 text-left align-middle font-medium has-[[role=checkbox]]:pr-0",
       className,
     )}
     {...props}

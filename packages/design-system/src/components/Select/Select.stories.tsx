@@ -128,7 +128,7 @@ export const WithCreate = () => {
 
   return (
     <div>
-      <p className="text-muted-foreground mb-2 text-sm">
+      <p className="text-foreground-muted mb-2 text-sm">
         Selected: {value || "None"}
       </p>
       <Select
@@ -165,7 +165,7 @@ export const Controlled = () => {
           <SelectItem value="orange">Orange</SelectItem>
         </SelectContent>
       </Select>
-      <p className="text-muted-foreground text-sm">Selected: {value}</p>
+      <p className="text-foreground-muted text-sm">Selected: {value}</p>
     </div>
   );
 };

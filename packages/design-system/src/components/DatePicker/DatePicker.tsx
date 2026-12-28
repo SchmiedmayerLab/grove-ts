@@ -39,8 +39,8 @@ export const DatePicker = (props: DatePickerProps) => {
           data-slot="date-picker"
           variant="outline"
           className={cn(
-            "bg-surface-primary w-full justify-start text-left text-sm",
-            !selected && "text-muted-foreground",
+            "bg-raised w-full justify-start text-left text-sm",
+            !selected && "text-foreground-muted",
           )}
         >
           <CalendarIcon className="size-4" />

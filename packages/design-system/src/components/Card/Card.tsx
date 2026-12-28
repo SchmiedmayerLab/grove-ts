@@ -15,7 +15,7 @@ import type { AsChildProp } from "@/utils/misc";
 export const cardVariants = {};
 
 export const cardVariance = cva(
-  "rounded-md border bg-card text-card-foreground shadow-xs",
+  "rounded-md border bg-raised text-foreground shadow-xs",
   { variants: cardVariants },
 );
 
@@ -72,7 +72,7 @@ type CardHeaderProps = ComponentProps<"div">;
  * <Card>
  *   <CardHeader>
  *     <CardTitle>Card Title</CardTitle>
- *     <p className="text-sm text-muted-foreground">Card description</p>
+ *     <p className="text-sm text-foreground-muted">Card description</p>
  *   </CardHeader>
  *   <div className="p-5">Card content</div>
  * </Card>
