@@ -50,3 +50,7 @@ export const Labeled = () => (
     <Checkbox />
   </SideLabel>
 );
+
+export const Brand: Story = {
+  args: { intent: "brand", checked: true, "aria-label": "Checkbox" },
+};

@@ -79,7 +79,7 @@ export const SaveButton = ({
   const t = useGroveTranslations();
   const localIsSuccess = useTimedFlag(isSuccess, successTimeout);
   const localIsError = useTimedFlag(isError, errorTimeout);
-  let intent: "neutral" | "success" | "danger" = "neutral";
+  let intent: "success" | "danger" | undefined;
   let content: ReactNode = t("saveButton.save");
 
   if (localIsSuccess) {

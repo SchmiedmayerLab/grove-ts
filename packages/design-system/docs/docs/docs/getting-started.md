@@ -169,6 +169,21 @@ The theme therefore also applies to the page body and to content rendered in por
 `GroveProvider` marks `<html>` with `data-grove-color-scheme="light"` or `data-grove-color-scheme="dark"`, which custom CSS can select.
 Server-rendered pages include the theme in their markup, so they do not flash the light theme before hydration.
 
+### Main Actions in the Brand Color
+
+Main actions and selections are neutral by default.
+Set `defaultIntent` to show them in the color of your brand, also inside Grove components such as `SignInForm`:
+
+```tsx
+<GroveProvider router={routerProps} defaultIntent="brand">
+  {children}
+</GroveProvider>
+```
+
+It applies to solid buttons, to controls that show a selection, such as `Checkbox` and `Slider`, and to the selected days of `Calendar`.
+Other buttons stay neutral, and the `intent` of a component takes precedence.
+Keep the default when your brand is red, because a red button means a destructive action.
+
 ### Embedding in Part of a Page
 
 By default, the theme applies to the whole page, so set `colorScheme` and `themes` on a single provider.
