@@ -18,7 +18,7 @@ The [Color Tokens](./getting-started.md#color-tokens) are described in the getti
 ```
 
 `StatusDot` and `Progress` take the same `intent`, and menu items `neutral` or `danger`.
-`Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Switch` and `Slider` take `neutral` or `brand`.
+`Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Switch`, `Slider`, `Toggle` and `ToggleGroup` take `neutral` or `brand`.
 To show main actions and selections in the color of your brand everywhere, see [Main Actions in the Brand Color](./getting-started.md#main-actions-in-the-brand-color).
 
 Your own components can work the same way.

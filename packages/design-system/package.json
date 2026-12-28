@@ -215,6 +215,14 @@
       "types": "./dist/components/Toaster.d.ts",
       "default": "./dist/components/Toaster.js"
     },
+    "./components/Toggle": {
+      "types": "./dist/components/Toggle.d.ts",
+      "default": "./dist/components/Toggle.js"
+    },
+    "./components/ToggleGroup": {
+      "types": "./dist/components/ToggleGroup.d.ts",
+      "default": "./dist/components/ToggleGroup.js"
+    },
     "./components/Tooltip": {
       "types": "./dist/components/Tooltip.d.ts",
       "default": "./dist/components/Tooltip.js"
