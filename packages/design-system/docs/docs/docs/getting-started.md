@@ -327,6 +327,7 @@ Import and use components to compose your UI:
 ```tsx
 import {
   Card,
+  CardFooter,
   CardHeader,
   CardTitle,
   Notification,
@@ -363,10 +364,10 @@ const App = () => (
         time={new Date(Date.now() - 1000 * 60 * 60 * 24 * 12)}
         isRead={true}
       />
-      <footer className="flex gap-2 p-5">
+      <CardFooter className="pt-5">
         <Button>Mark all as read</Button>
         <Button variant="subtle">See more</Button>
-      </footer>
+      </CardFooter>
     </Card>
   </main>
 );
