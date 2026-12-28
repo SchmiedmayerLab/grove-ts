@@ -289,6 +289,161 @@ describe("MultiSelect", () => {
     expect(screen.getByRole("status")).toHaveTextContent(/^gamma$/);
   });
 
+  describe("controlled values", () => {
+    interface ControlledLettersProps {
+      initialValues?: string[];
+      resetTo?: string[];
+      isReadOnly?: boolean;
+    }
+
+    /**
+     * MultiSelect controlled by a parent, which can reset the values like a form.
+     * The parent passes a new array on every render, as forms often do.
+     */
+    const ControlledLetters = ({
+      initialValues,
+      resetTo,
+      isReadOnly = false,
+    }: ControlledLettersProps) => {
+      const [values, setValues] = useState(initialValues);
+      const [renderCount, setRenderCount] = useState(0);
+      return (
+        <>
+          <MultiSelect
+            values={values && [...values]}
+            onValuesChange={isReadOnly ? undefined : setValues}
+          >
+            <MultiSelectTrigger aria-label="Letters">
+              <MultiSelectValue placeholder="Pick letters" />
+            </MultiSelectTrigger>
+            <MultiSelectContent search={false}>
+              <MultiSelectItem value="alpha">Alpha</MultiSelectItem>
+              <MultiSelectItem value="beta">Beta</MultiSelectItem>
+            </MultiSelectContent>
+          </MultiSelect>
+          <button type="button" onClick={() => setValues(resetTo)}>
+            Reset
+          </button>
+          <button
+            type="button"
+            onClick={() => setRenderCount((count) => count + 1)}
+          >
+            Render {renderCount}
+          </button>
+        </>
+      );
+    };
+
+    const getTrigger = () => screen.getByRole("combobox", { name: "Letters" });
+
+    it("clears the selection after the parent resets the values to undefined", async () => {
+      const user = userEvent.setup();
+      render(<ControlledLetters />);
+
+      await user.click(getTrigger());
+      await user.click(screen.getByRole("option", { name: "Alpha" }));
+      await user.keyboard("{Escape}");
+      expect(getTrigger()).toHaveTextContent("Alpha");
+
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+      expect(getTrigger()).toHaveTextContent("Pick letters");
+
+      await user.click(getTrigger());
+      await user.click(screen.getByRole("option", { name: "Beta" }));
+      expect(getTrigger()).toHaveTextContent("Beta");
+      expect(getTrigger()).not.toHaveTextContent("Alpha");
+    });
+
+    it("follows values that the parent changes", async () => {
+      const user = userEvent.setup();
+      render(
+        <ControlledLetters initialValues={["alpha"]} resetTo={["beta"]} />,
+      );
+
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+
+      expect(getTrigger()).toHaveTextContent("Beta");
+      expect(getTrigger()).not.toHaveTextContent("Alpha");
+    });
+
+    it("keeps the values of a parent that ignores changes", async () => {
+      const user = userEvent.setup();
+      render(<ControlledLetters initialValues={["alpha"]} isReadOnly />);
+
+      await user.click(getTrigger());
+      await user.click(screen.getByRole("option", { name: "Beta" }));
+
+      expect(getTrigger()).toHaveTextContent("Alpha");
+      expect(getTrigger()).not.toHaveTextContent("Beta");
+    });
+
+    it("keeps the values when the parent renders again", async () => {
+      const user = userEvent.setup();
+      render(<ControlledLetters initialValues={["alpha"]} />);
+
+      await user.click(getTrigger());
+      await user.click(screen.getByRole("option", { name: "Beta" }));
+      await user.keyboard("{Escape}");
+      await user.click(screen.getByRole("button", { name: /^Render/ }));
+
+      expect(getTrigger()).toHaveTextContent("Alpha");
+      expect(getTrigger()).toHaveTextContent("Beta");
+    });
+  });
+
+  it("keeps items with the same text apart", async () => {
+    const user = userEvent.setup();
+    const onValuesChange = vi.fn();
+    render(
+      <MultiSelect onValuesChange={onValuesChange}>
+        <MultiSelectTrigger aria-label="Participants">
+          <MultiSelectValue placeholder="Pick participants" />
+        </MultiSelectTrigger>
+        <MultiSelectContent search={false}>
+          <MultiSelectItem value="participant-1">Alex</MultiSelectItem>
+          <MultiSelectItem value="participant-2">Alex</MultiSelectItem>
+        </MultiSelectContent>
+      </MultiSelect>,
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "Participants" }));
+    await user.keyboard("{ArrowDown}");
+    const options = screen.getAllByRole("option");
+    expect(
+      options.map((option) => option.getAttribute("aria-selected")),
+    ).toEqual(["false", "true"]);
+    await user.keyboard("{Enter}");
+
+    expect(onValuesChange).toHaveBeenCalledWith(["participant-2"]);
+  });
+
+  it("searches the rendered text of items, not their values", async () => {
+    const user = userEvent.setup();
+    const ParticipantName = ({ name }: { name: string }) => <b>{name}</b>;
+    render(
+      <MultiSelect>
+        <MultiSelectTrigger aria-label="Participants">
+          <MultiSelectValue placeholder="Pick participants" />
+        </MultiSelectTrigger>
+        <MultiSelectContent>
+          <MultiSelectItem value="id-1">
+            <ParticipantName name="Alex" />
+          </MultiSelectItem>
+          <MultiSelectItem value="id-2">Morgan</MultiSelectItem>
+        </MultiSelectContent>
+      </MultiSelect>,
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "Participants" }));
+    const search = screen.getByPlaceholderText("Search...");
+    await user.type(search, "Alex");
+    expect(screen.getByRole("option")).toHaveTextContent("Alex");
+
+    await user.clear(search);
+    await user.type(search, "id-2");
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
+  });
+
   describe("create", () => {
     const fruits = [
       { value: "apple", label: "Apple" },
@@ -594,6 +749,37 @@ describe("MultiSelect", () => {
       expect(
         screen.getAllByRole("option").map((option) => option.textContent),
       ).toEqual(["Banana", 'Create "B"']);
+    });
+
+    it("clears created values when the parent resets the values", async () => {
+      const user = userEvent.setup();
+      const Resettable = () => {
+        const [values, setValues] = useState<string[]>();
+        return (
+          <>
+            <CreatableMultiSelect
+              values={values}
+              onValuesChange={setValues}
+              create
+            />
+            <button type="button" onClick={() => setValues(undefined)}>
+              Reset
+            </button>
+          </>
+        );
+      };
+      render(<Resettable />);
+
+      await user.type(await openAndGetSearch(user), "Mango{Enter}{Escape}");
+      expect(getTrigger()).toHaveTextContent("Mango");
+
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+      expect(getTrigger()).toHaveTextContent("Pick...");
+
+      await openAndGetSearch(user);
+      expect(
+        screen.queryByRole("option", { name: "Mango" }),
+      ).not.toBeInTheDocument();
     });
 
     it("follows controlled values that the parent changes", async () => {

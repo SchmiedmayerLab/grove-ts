@@ -8,6 +8,7 @@
 
 import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { useState } from "react";
 import { vitest } from "vitest";
 import {
   Select,
@@ -247,6 +248,149 @@ describe("Select", () => {
     await userEvent.click(appleOption);
 
     expect(onValueChange).toHaveBeenCalledWith("apple");
+  });
+
+  describe("controlled value", () => {
+    const fruits = [
+      { value: "apple", label: "Apple" },
+      { value: "banana", label: "Banana" },
+    ];
+
+    interface ControlledFruitSelectProps {
+      initialValue?: string | null;
+      resetTo?: string | null;
+      isReadOnly?: boolean;
+      create?: boolean;
+    }
+
+    /**
+     * Select controlled by a parent, which can reset the value like a form.
+     */
+    const ControlledFruitSelect = ({
+      initialValue,
+      resetTo,
+      isReadOnly = false,
+      create = false,
+    }: ControlledFruitSelectProps) => {
+      const [value, setValue] = useState(initialValue);
+      return (
+        <>
+          <Select
+            value={value}
+            onValueChange={isReadOnly ? undefined : setValue}
+            search={create}
+            create={create}
+          >
+            <SelectTrigger aria-label="Fruit">
+              <SelectValue placeholder="Pick a fruit" />
+            </SelectTrigger>
+            <SelectContent>
+              {fruits.map((fruit) => (
+                <SelectItem key={fruit.value} value={fruit.value}>
+                  {fruit.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <button type="button" onClick={() => setValue(resetTo)}>
+            Reset
+          </button>
+          <output>{String(value)}</output>
+        </>
+      );
+    };
+
+    const getTrigger = () => screen.getByRole("combobox", { name: "Fruit" });
+
+    const pick = async (
+      user: ReturnType<typeof userEvent.setup>,
+      name: string,
+    ) => {
+      await user.click(getTrigger());
+      await user.click(screen.getByRole("option", { name }));
+    };
+
+    it.each([
+      ["undefined", undefined],
+      ["null", null],
+    ])(
+      "shows the placeholder after the parent resets the value to %s",
+      async (_, resetTo) => {
+        const user = userEvent.setup();
+        render(<ControlledFruitSelect resetTo={resetTo} />);
+
+        await pick(user, "Banana");
+        expect(getTrigger()).toHaveTextContent("Banana");
+
+        await user.click(screen.getByRole("button", { name: "Reset" }));
+        expect(getTrigger()).toHaveTextContent("Pick a fruit");
+
+        await pick(user, "Apple");
+        expect(getTrigger()).toHaveTextContent("Apple");
+        expect(screen.getByRole("status")).toHaveTextContent("apple");
+      },
+    );
+
+    it("follows a value that the parent changes", async () => {
+      const user = userEvent.setup();
+      render(<ControlledFruitSelect initialValue="apple" resetTo="banana" />);
+
+      expect(getTrigger()).toHaveTextContent("Apple");
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+
+      expect(getTrigger()).toHaveTextContent("Banana");
+    });
+
+    it("keeps the value of a parent that ignores changes", async () => {
+      const user = userEvent.setup();
+      render(<ControlledFruitSelect initialValue="apple" isReadOnly />);
+
+      await pick(user, "Banana");
+
+      expect(getTrigger()).toHaveTextContent("Apple");
+    });
+
+    it("keeps its own value without a value from the parent", async () => {
+      const user = userEvent.setup();
+      render(
+        <Select defaultValue="apple">
+          <SelectTrigger aria-label="Fruit">
+            <SelectValue placeholder="Pick a fruit" />
+          </SelectTrigger>
+          <SelectContent>
+            {fruits.map((fruit) => (
+              <SelectItem key={fruit.value} value={fruit.value}>
+                {fruit.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>,
+      );
+
+      expect(getTrigger()).toHaveTextContent("Apple");
+      await pick(user, "Banana");
+
+      expect(getTrigger()).toHaveTextContent("Banana");
+    });
+
+    it("creates options and clears a created value on reset", async () => {
+      const user = userEvent.setup();
+      render(<ControlledFruitSelect create />);
+
+      await user.click(getTrigger());
+      await user.type(screen.getByPlaceholderText("Search..."), "Mango");
+      await user.click(screen.getByRole("option", { name: 'Create "Mango"' }));
+      expect(getTrigger()).toHaveTextContent("Mango");
+      expect(screen.getByRole("status")).toHaveTextContent("Mango");
+
+      await user.click(screen.getByRole("button", { name: "Reset" }));
+      expect(getTrigger()).toHaveTextContent("Pick a fruit");
+
+      await user.click(getTrigger());
+      expect(
+        screen.queryByRole("option", { name: "Mango" }),
+      ).not.toBeInTheDocument();
+    });
   });
 
   it("passes the aria attributes that Field sets to the trigger", () => {

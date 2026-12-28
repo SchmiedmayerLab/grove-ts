@@ -8,6 +8,7 @@
 
 import type { Meta } from "@storybook/react";
 import { useState } from "react";
+import { Button } from "../Button";
 import {
   MultiSelect,
   MultiSelectContent,
@@ -171,3 +172,43 @@ export const Invalid = () => (
     </MultiSelectContent>
   </MultiSelect>
 );
+
+/**
+ * The select follows its controlled values, also when the parent clears them with `undefined`, like a form reset.
+ */
+export const Controlled = () => {
+  const [values, setValues] = useState<string[] | undefined>(["apple"]);
+  return (
+    <div className="space-y-4">
+      <MultiSelect values={values} onValuesChange={setValues}>
+        <MultiSelectTrigger className="w-full max-w-100">
+          <MultiSelectValue placeholder="Select fruit..." />
+        </MultiSelectTrigger>
+        <MultiSelectContent>
+          <MultiSelectItem value="apple">Apple</MultiSelectItem>
+          <MultiSelectItem value="banana">Banana</MultiSelectItem>
+          <MultiSelectItem value="cherry">Cherry</MultiSelectItem>
+        </MultiSelectContent>
+      </MultiSelect>
+      <div className="flex items-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setValues(["banana", "cherry"])}
+        >
+          Set Banana and Cherry
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => setValues(undefined)}
+        >
+          Reset
+        </Button>
+      </div>
+      <p className="text-foreground-muted text-sm">
+        Selected: {values?.length ? values.join(", ") : "None"}
+      </p>
+    </div>
+  );
+};
