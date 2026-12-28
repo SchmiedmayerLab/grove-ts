@@ -217,6 +217,7 @@ interface BreadcrumbsProps {
   /**
    * Represents the maximum number of breadcrumb elements to display.
    * Any breadcrumbs beyond this number will be hidden behind a dropdown.
+   * The `breadcrumb.toggleMenu` message of `GroveProvider` names the button that opens it.
    * @range [2, Infinity]
    * @default 3
    */
@@ -280,7 +281,7 @@ export const Breadcrumbs = ({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">
                   {breadcrumbs.slice(1, -maxToDisplay + 1).map((breadcrumb) => (
-                    <DropdownMenuItem key={breadcrumb.href}>
+                    <DropdownMenuItem key={breadcrumb.href} asChild>
                       <Link href={breadcrumb.href}>{breadcrumb.label}</Link>
                     </DropdownMenuItem>
                   ))}
