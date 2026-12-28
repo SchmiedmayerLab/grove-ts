@@ -14,7 +14,7 @@ import { cn } from "@/utils/className";
 import type { AsChildProp } from "@/utils/misc";
 
 export const badgeVariance = cva(
-  "inline-flex items-center justify-center border transition focus-ring focus-visible:ring-intent-focus",
+  "inline-flex items-center justify-center border transition focus-ring focus-visible:ring-intent-focus disabled:pointer-events-none disabled:opacity-50 interactive:cursor-pointer interactive:active:scale-95",
   {
     variants: {
       /**
@@ -23,13 +23,17 @@ export const badgeVariance = cva(
        * - `subtle`: quiet fill.
        * - `outline`: bordered, transparent fill.
        *
+       * Hover colors only apply to interactive badges, see {@link BadgeProps#interactive|interactive}.
+       *
        * @default "solid"
        */
       variant: {
         solid:
-          "border-transparent bg-intent-solid text-intent-on-solid shadow-sm hover:bg-intent-solid-hover",
-        subtle: "border-transparent bg-intent-subtle text-intent-text",
-        outline: "border-intent-border text-intent-text",
+          "border-transparent bg-intent-solid text-intent-on-solid shadow-sm interactive:hover:bg-intent-solid-hover",
+        subtle:
+          "border-transparent bg-intent-subtle text-intent-text interactive:hover:bg-intent-subtle-hover",
+        outline:
+          "border-intent-border text-intent-text interactive:hover:bg-intent-subtle",
       },
       /**
        * Controls the meaning of the badge, and with it the color.
@@ -66,11 +70,26 @@ export const badgeVariance = cva(
 export interface BadgeProps
   extends ComponentProps<"div">, VariantProps<typeof badgeVariance> {
   asChild?: AsChildProp;
+  /**
+   * Controls the pointer cursor and the hover and pressed feedback.
+   *
+   * By default, a badge is interactive when it has an `onClick` handler,
+   * or when it is rendered as a link or an enabled button with {@link BadgeProps#asChild|asChild}.
+   * Every other badge is a static label.
+   * Pass `true` or `false` to override the default.
+   *
+   * The keyboard focus ring shows on every badge that can receive focus.
+   * A `div` with a click handler cannot, so render a `button` or a link with `asChild` for actions that keyboard users need.
+   */
+  interactive?: boolean;
 }
 
 /**
  * A status descriptor for UI elements.
  * Badges are used to highlight an item's status for quick recognition.
+ *
+ * A badge is a static label by default and shows no hover feedback.
+ * It becomes {@link BadgeProps#interactive|interactive} with a click handler, or as a link or a button rendered with `asChild`.
  *
  * @example
  * ```tsx
@@ -95,9 +114,17 @@ export interface BadgeProps
  *
  * @example
  * ```tsx
- * // As child element
+ * // Interactive badge, rendered as a button
  * <Badge asChild>
- *   <button>Click me</button>
+ *   <button type="button" onClick={clearFilter}>Clear filter</button>
+ * </Badge>
+ * ```
+ *
+ * @example
+ * ```tsx
+ * // Interactive badge, rendered as a link
+ * <Badge variant="outline" asChild>
+ *   <a href="/studies?status=active">Active</a>
  * </Badge>
  * ```
  */
@@ -107,16 +134,22 @@ export const Badge = ({
   intent = "neutral",
   size = "sm",
   asChild,
+  interactive,
+  onClick,
   ...props
 }: BadgeProps) => {
   const Component = asChild ? Slot.Root : "div";
+  // Links and buttons are matched by the `interactive` variant in CSS, so the children need no inspection.
+  const isInteractive = interactive ?? (onClick ? true : undefined);
   return (
     <Component
       data-slot="badge"
       data-variant={variant}
       data-intent={intent}
       data-size={size}
+      data-interactive={isInteractive}
       className={cn(badgeVariance({ variant, intent, size }), className)}
+      onClick={onClick}
       {...props}
     />
   );

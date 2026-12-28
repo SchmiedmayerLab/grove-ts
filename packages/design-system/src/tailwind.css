@@ -327,6 +327,13 @@ SPDX-License-Identifier: MIT
 }
 
 /*
+  Matches elements that users can activate: links, enabled buttons, and elements marked with data-interactive="true".
+  data-interactive="false" opts an element out.
+  Components that are static by default, like Badge, use it to show pointer, hover, and active feedback only where it applies.
+*/
+@custom-variant interactive (&:is(:any-link, button:enabled, [data-interactive="true"]):not([data-interactive="false"]));
+
+/*
   Utility for data-state based fade in animations.
   RadixUI components use it.
 */
