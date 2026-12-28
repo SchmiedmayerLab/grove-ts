@@ -363,6 +363,16 @@ const testCases: TestCase[] = [
     keys: ["datePicker.placeholder"],
   },
   {
+    name: "DatePicker with several dates",
+    node: (
+      <DatePicker
+        mode="multiple"
+        selected={[new Date(2026, 0, 5), new Date(2026, 0, 9)]}
+      />
+    ),
+    keys: ["datePicker.dates"],
+  },
+  {
     name: "Dialog",
     node: (
       <Dialog open>
