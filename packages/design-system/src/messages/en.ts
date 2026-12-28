@@ -105,6 +105,7 @@ export const enMessages = {
   multiSelect: {
     searchPlaceholder: "Search...",
     empty: "No results found.",
+    create: 'Create "{value}"',
   },
   navigationBlocker: {
     title: "Leave this page?",

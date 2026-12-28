@@ -6,13 +6,13 @@
 // SPDX-License-Identifier: MIT
 //
 
+import { defaultFilter } from "cmdk";
 import { isBoolean, isUndefined } from "es-toolkit";
 import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react";
 import {
   createContext,
   useCallback,
   use,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -25,6 +25,7 @@ import {
   useGroveTranslations,
 } from "@/messages/messages";
 import { cn } from "@/utils/className";
+import { reactNodeToText } from "@/utils/react";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
 import {
@@ -38,13 +39,41 @@ import {
 } from "../Command";
 import { PopoverContent, PopoverRoot, PopoverTrigger } from "../Popover";
 
+interface MultiSelectCreateProp {
+  /**
+   * Callback fired when a new option is created.
+   * The created value is already part of the selection at this point.
+   * @param value - The value of the newly created option
+   */
+  onCreateOption?: (value: string) => void;
+  /**
+   * Function to customize how the "create" option appears in the list.
+   * @param search - The current search term, without surrounding whitespace
+   * @returns ReactNode to display
+   */
+  render?: (search: string) => ReactNode;
+}
+
+interface MultiSelectItemEntry {
+  /**
+   * Label of the badge in the trigger.
+   */
+  label: ReactNode;
+  /**
+   * Text of the item in the list, used to detect options that already exist.
+   */
+  text: string;
+}
+
 interface MultiSelectContextType {
   open: boolean;
   setOpen: (open: boolean) => void;
   selectedValues: Set<string>;
   toggleValue: (value: string) => void;
-  items: Map<string, ReactNode>;
-  onItemAdded: (value: string, label: ReactNode) => void;
+  items: Map<string, MultiSelectItemEntry>;
+  onItemAdded: (value: string, entry: MultiSelectItemEntry) => void;
+  create: boolean | MultiSelectCreateProp | undefined;
+  formatValue: ((value: string) => ReactNode) | undefined;
 }
 
 const MultiSelectContext = createContext<MultiSelectContextType | null>(null);
@@ -73,7 +102,40 @@ interface MultiSelectProps {
    * Callback fired when the selected values change.
    */
   onValuesChange?: (values: string[]) => void;
+  /**
+   * Enable creation of new options from the search term. Accepts three possible values:
+   * - `true`: enables the create option with default behavior.
+   * - `false`: disables the create option.
+   * - `object`: allows customizing via `onCreateOption` callback and `render` function.
+   *
+   * The create option shows up while the search term matches neither the value nor the text of an existing option, ignoring case and surrounding whitespace.
+   * Selecting it adds the search term to the selected values and clears the search.
+   * A created value disappears from the list when it is deselected, unless you render a {@link MultiSelectItem} for it.
+   * Requires the search input of {@link MultiSelectContent}, which is enabled by default.
+   *
+   * @default false
+   */
+  create?: boolean | MultiSelectCreateProp;
+  /**
+   * Function to format how a value without an item appears in the trigger badges and in the list.
+   * Usually, it's useful when the value is created or its option no longer exists in the list.
+   * Selected values without an item are only shown when `formatValue` or {@link MultiSelectProps#create|create} is set.
+   *
+   * @param value - The value without an item
+   * @returns ReactNode to display
+   */
+  formatValue?: (value: string) => ReactNode;
 }
+
+/**
+ * Transform the {@link MultiSelectProps#create|create} prop into a normalized object.
+ * @returns Normalized create object, null if create is false.
+ */
+const normalizeCreateProp = (create: MultiSelectProps["create"]) => {
+  if (isUndefined(create) || create === false) return null;
+  if (create === true) return {};
+  return create;
+};
 
 /**
  * Root component that provides context for building a multi-select input.
@@ -94,50 +156,116 @@ interface MultiSelectProps {
  *   </MultiSelectContent>
  * </MultiSelect>
  * ```
+ *
+ * @example
+ * ```tsx
+ * // With create option enabled
+ * <MultiSelect create>
+ *   <MultiSelectTrigger>
+ *     <MultiSelectValue placeholder="Select or create tags..." />
+ *   </MultiSelectTrigger>
+ *   <MultiSelectContent>
+ *     <MultiSelectItem value="urgent">Urgent</MultiSelectItem>
+ *   </MultiSelectContent>
+ * </MultiSelect>
+ * ```
+ *
+ * @example
+ * ```tsx
+ * // Controlled, with custom create option and formatValue
+ * const [values, setValues] = useState<string[]>([]);
+ *
+ * <MultiSelect
+ *   values={values}
+ *   onValuesChange={setValues}
+ *   create={{
+ *     onCreateOption: (value) => console.log("Created:", value),
+ *     render: (search) => `Add "${search}" as a new tag`,
+ *   }}
+ *   formatValue={(value) => `#${value}`}
+ * >
+ *   <MultiSelectTrigger>
+ *     <MultiSelectValue placeholder="Select or create tags..." />
+ *   </MultiSelectTrigger>
+ *   <MultiSelectContent>
+ *     <MultiSelectItem value="urgent">Urgent</MultiSelectItem>
+ *   </MultiSelectContent>
+ * </MultiSelect>
+ * ```
  */
 export const MultiSelect = ({
   children,
   values,
   defaultValues,
   onValuesChange,
+  create,
+  formatValue,
 }: MultiSelectProps) => {
   const [open, setOpen] = useState(false);
-  const [selectedValues, setSelectedValues] = useState(
+  const [uncontrolledValues, setUncontrolledValues] = useState(
     () => new Set(values ?? defaultValues),
   );
-  const [items, setItems] = useState(() => new Map<string, ReactNode>());
+  const [items, setItems] = useState(
+    () => new Map<string, MultiSelectItemEntry>(),
+  );
+
+  const selectedValues = useMemo(
+    () => (values ? new Set(values) : uncontrolledValues),
+    [values, uncontrolledValues],
+  );
 
   const toggleValue = useCallback(
     (value: string) => {
+      // Starts from the values in effect, so a controlled selection changed by the parent is never overwritten.
       const newSet = new Set(selectedValues);
       if (newSet.has(value)) {
         newSet.delete(value);
       } else {
         newSet.add(value);
       }
-      setSelectedValues(newSet);
+      setUncontrolledValues(newSet);
       onValuesChange?.(Array.from(newSet));
     },
     [onValuesChange, selectedValues],
   );
 
-  const onItemAdded = useCallback((value: string, label: ReactNode) => {
-    setItems((prev) => {
-      if (prev.get(value) === label) return prev;
-      return new Map(prev).set(value, label);
-    });
-  }, []);
+  const onItemAdded = useCallback(
+    (value: string, entry: MultiSelectItemEntry) => {
+      setItems((prev) => {
+        const prevEntry = prev.get(value);
+        if (
+          prevEntry &&
+          prevEntry.label === entry.label &&
+          prevEntry.text === entry.text
+        ) {
+          return prev;
+        }
+        return new Map(prev).set(value, entry);
+      });
+    },
+    [],
+  );
 
   const contextValue = useMemo(
     () => ({
       open,
       setOpen,
-      selectedValues: values ? new Set(values) : selectedValues,
+      selectedValues,
       toggleValue,
       items,
       onItemAdded,
+      create,
+      formatValue,
     }),
-    [items, onItemAdded, open, selectedValues, toggleValue, values],
+    [
+      create,
+      formatValue,
+      items,
+      onItemAdded,
+      open,
+      selectedValues,
+      toggleValue,
+    ],
   );
 
   return (
@@ -240,7 +368,10 @@ export const MultiSelectValue = ({
   overflowBehavior = "wrap-when-open",
   ...props
 }: MultiSelectValueProps) => {
-  const { selectedValues, toggleValue, items, open } = useMultiSelectContext();
+  const { selectedValues, toggleValue, items, open, create, formatValue } =
+    useMultiSelectContext();
+  // Values without an item are created ones, or ones that need formatValue to be displayed.
+  const showValuesWithoutItem = !!create || formatValue !== undefined;
   const [overflowAmount, setOverflowAmount] = useState(0);
   const valueRef = useRef<HTMLDivElement>(null);
   const overflowRef = useRef<HTMLDivElement>(null);
@@ -314,7 +445,7 @@ export const MultiSelectValue = ({
       )}
     >
       {Array.from(selectedValues)
-        .filter((value) => items.has(value))
+        .filter((value) => showValuesWithoutItem || items.has(value))
         .map((value) => (
           <Badge
             variant="subtle"
@@ -330,7 +461,7 @@ export const MultiSelectValue = ({
                 : undefined
             }
           >
-            {items.get(value)}
+            {items.get(value)?.label ?? formatValue?.(value) ?? value}
             {clickToRemove && (
               <XIcon className="size-2.5 stroke-3 opacity-50 transition group-hover/badge:opacity-100" />
             )}
@@ -389,7 +520,158 @@ const normalizeSearchProp = (
 };
 
 /**
+ * Unique key used internally to identify the "create new option" item.
+ * @internal
+ */
+const multiSelectCreateKey = "CREATE-NEW-OPTION:multi-select-unique-key-123";
+
+const normalizeOptionText = (text: string) => text.trim().toLowerCase();
+
+/**
+ * These items are not part of a group, because cmdk would then sort them before options without a group.
+ * After a MultiSelectGroup, they take the inset of its items instead, so the list looks like one group.
+ */
+const createItemClassName = cn(
+  "[[cmdk-group]~&]:mx-1 [[cmdk-group]~&]:last:mb-1",
+  // Replaces the top padding of a group that the search hides.
+  "[[cmdk-group][hidden]+&]:mt-1",
+  // Takes back the bottom padding of the last visible group.
+  "[&:is([cmdk-group]:not([hidden])+*,[cmdk-group]:not([hidden])~[cmdk-group]+*)]:-mt-1",
+);
+
+interface MultiSelectCreateItemsProps extends MultiSelectCreateProp {
+  search: string;
+  /**
+   * Fired after the search term is added to the selection.
+   */
+  onCreated: () => void;
+}
+
+/**
+ * Renders the created values, which have no item of their own, and the "create new option" item.
+ */
+const MultiSelectCreateItems = ({
+  search,
+  onCreated,
+  onCreateOption,
+  render,
+}: MultiSelectCreateItemsProps) => {
+  const t = useGroveTranslations();
+  const { selectedValues, items, toggleValue, formatValue } =
+    useMultiSelectContext();
+
+  const valuesWithoutItem = Array.from(selectedValues).filter(
+    (value) => !items.has(value),
+  );
+
+  const searchTerm = search.trim();
+  const normalizedSearchTerm = normalizeOptionText(searchTerm);
+  const optionExists =
+    valuesWithoutItem.some(
+      (value) => normalizeOptionText(value) === normalizedSearchTerm,
+    ) ||
+    Array.from(items).some(
+      ([value, { text }]) =>
+        normalizeOptionText(value) === normalizedSearchTerm ||
+        normalizeOptionText(text) === normalizedSearchTerm,
+    );
+
+  return (
+    <>
+      {valuesWithoutItem.map((value) => {
+        const label = formatValue?.(value) ?? value;
+        return (
+          <CommandItem
+            key={value}
+            value={value}
+            keywords={[reactNodeToText(label)]}
+            className={createItemClassName}
+            onSelect={() => toggleValue(value)}
+          >
+            <CheckIcon className="size-4" />
+            {label}
+          </CommandItem>
+        );
+      })}
+      {searchTerm !== "" && !optionExists && (
+        <CommandItem
+          value={multiSelectCreateKey}
+          className={createItemClassName}
+          onSelect={() => {
+            toggleValue(searchTerm);
+            onCreateOption?.(searchTerm);
+            onCreated();
+          }}
+        >
+          {/* Keeps the label aligned with the labels of the other items. */}
+          <CheckIcon className="size-4 opacity-0" />
+          {render?.(searchTerm) ??
+            t("multiSelect.create", { value: searchTerm })}
+        </CommandItem>
+      )}
+    </>
+  );
+};
+
+interface MultiSelectCommandProps extends ComponentProps<typeof Command> {
+  search: ReturnType<typeof normalizeSearchProp>;
+}
+
+/**
+ * The visible list.
+ * It is unmounted with the popover, so the search term starts empty every time the popover opens.
+ */
+const MultiSelectCommand = ({
+  search,
+  children,
+  filter,
+  ...props
+}: MultiSelectCommandProps) => {
+  const create = normalizeCreateProp(useMultiSelectContext().create);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  return (
+    <Command
+      {...props}
+      filter={
+        create
+          ? (value, searchValue, keywords) =>
+              // Keeps the create item in the list for every search term, after the matching options.
+              value === multiSelectCreateKey
+                ? 0.0001
+                : // Surrounding whitespace is ignored like for the created value, so an existing option is found instead.
+                  (filter ?? defaultFilter)(value, searchValue.trim(), keywords)
+          : filter
+      }
+    >
+      {search ? (
+        <CommandInput
+          placeholder={search.placeholder}
+          // The search term is only controlled to clear it after an option is created.
+          {...(create && { value: searchTerm, onValueChange: setSearchTerm })}
+        />
+      ) : (
+        <button type="button" autoFocus className="sr-only" />
+      )}
+      <CommandList>
+        {search && <CommandEmpty>{search.emptyMessage}</CommandEmpty>}
+        {children}
+        {create && (
+          <MultiSelectCreateItems
+            {...create}
+            search={searchTerm}
+            onCreated={() => setSearchTerm("")}
+          />
+        )}
+      </CommandList>
+    </Command>
+  );
+};
+
+/**
  * Popover content that renders the `Command`-based searchable list of items.
+ *
+ * Automatically includes the create option if enabled via the parent MultiSelect component.
  *
  * @example
  * ```tsx
@@ -417,7 +699,7 @@ export const MultiSelectContent = ({
   const searchObject = normalizeSearchProp(search, t);
   return (
     <>
-      {/* Render a hidden list of children, so the useEffect on the MultiSelectItem fires */}
+      {/* Render a hidden list of children, so the effect on the MultiSelectItem fires */}
       <div className="hidden" aria-hidden="true">
         <Command aria-hidden="true" tabIndex={-1}>
           <CommandList aria-hidden="true" tabIndex={-1}>
@@ -426,19 +708,9 @@ export const MultiSelectContent = ({
         </Command>
       </div>
       <PopoverContent className="min-w-(--radix-popover-trigger-width) p-0">
-        <Command {...props}>
-          {searchObject ? (
-            <CommandInput placeholder={searchObject.placeholder} />
-          ) : (
-            <button type="button" autoFocus className="sr-only" />
-          )}
-          <CommandList>
-            {searchObject && (
-              <CommandEmpty>{searchObject.emptyMessage}</CommandEmpty>
-            )}
-            {children}
-          </CommandList>
-        </Command>
+        <MultiSelectCommand {...props} search={searchObject}>
+          {children}
+        </MultiSelectCommand>
       </PopoverContent>
     </>
   );
@@ -487,8 +759,12 @@ export const MultiSelectItem = ({
   const { toggleValue, selectedValues, onItemAdded } = useMultiSelectContext();
   const isSelected = selectedValues.has(value);
 
-  useEffect(() => {
-    onItemAdded(value, badgeLabel ?? children);
+  // Registers before paint, so the trigger never shows a selected value without its label.
+  useLayoutEffect(() => {
+    onItemAdded(value, {
+      label: badgeLabel ?? children,
+      text: reactNodeToText(children),
+    });
   }, [value, children, onItemAdded, badgeLabel]);
 
   return (

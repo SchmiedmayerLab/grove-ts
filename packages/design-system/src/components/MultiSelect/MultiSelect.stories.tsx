@@ -7,6 +7,7 @@
 //
 
 import type { Meta } from "@storybook/react";
+import { useState } from "react";
 import {
   MultiSelect,
   MultiSelectContent,
@@ -72,3 +73,83 @@ export const CustomSearchAndOverflow = () => (
     </MultiSelectContent>
   </MultiSelect>
 );
+
+/**
+ * `create` adds an option that creates a value from the search term.
+ * The created value is selected right away and the search is cleared.
+ * The option is not offered for a search term that matches an existing option, ignoring case and surrounding whitespace.
+ */
+export const WithCreate = () => (
+  <MultiSelect create defaultValues={["urgent"]}>
+    <MultiSelectTrigger className="w-full max-w-100">
+      <MultiSelectValue placeholder="Select or create tags..." />
+    </MultiSelectTrigger>
+    <MultiSelectContent search={{ placeholder: "Search or create tags..." }}>
+      <MultiSelectGroup>
+        <MultiSelectItem value="urgent">Urgent</MultiSelectItem>
+        <MultiSelectItem value="follow-up">Follow-up</MultiSelectItem>
+        <MultiSelectItem value="screening">Screening</MultiSelectItem>
+      </MultiSelectGroup>
+    </MultiSelectContent>
+  </MultiSelect>
+);
+
+/**
+ * Controlled usage with a custom create option.
+ * `formatValue` formats the values that have no item, here the created ones.
+ * A created value disappears from the list when it is deselected.
+ */
+export const WithCreateAndFormatValue = () => {
+  const [values, setValues] = useState(["urgent", "pilot"]);
+  return (
+    <MultiSelect
+      values={values}
+      onValuesChange={setValues}
+      create={{ render: (search) => `Add "${search}" as a new tag` }}
+      formatValue={(value) => `New: ${value}`}
+    >
+      <MultiSelectTrigger className="w-full max-w-100">
+        <MultiSelectValue placeholder="Select or create tags..." />
+      </MultiSelectTrigger>
+      <MultiSelectContent>
+        <MultiSelectGroup>
+          <MultiSelectItem value="urgent">Urgent</MultiSelectItem>
+          <MultiSelectItem value="follow-up">Follow-up</MultiSelectItem>
+          <MultiSelectItem value="screening">Screening</MultiSelectItem>
+        </MultiSelectGroup>
+      </MultiSelectContent>
+    </MultiSelect>
+  );
+};
+
+/**
+ * `onCreateOption` lets the application keep created options.
+ * Here they are added to the list of options, so they stay available after they are deselected.
+ */
+export const WithPersistedCreatedOptions = () => {
+  const [options, setOptions] = useState(["Urgent", "Follow-up", "Screening"]);
+  const [values, setValues] = useState<string[]>([]);
+  return (
+    <MultiSelect
+      values={values}
+      onValuesChange={setValues}
+      create={{
+        onCreateOption: (value) =>
+          setOptions((prevOptions) => [...prevOptions, value]),
+      }}
+    >
+      <MultiSelectTrigger className="w-full max-w-100">
+        <MultiSelectValue placeholder="Select or create tags..." />
+      </MultiSelectTrigger>
+      <MultiSelectContent>
+        <MultiSelectGroup>
+          {options.map((option) => (
+            <MultiSelectItem key={option} value={option}>
+              {option}
+            </MultiSelectItem>
+          ))}
+        </MultiSelectGroup>
+      </MultiSelectContent>
+    </MultiSelect>
+  );
+};
