@@ -61,13 +61,19 @@ export const Checkbox = ({
         intents[intent],
         // An invalid RadioGroup or CheckboxGroup marks all of its options.
         "in-aria-invalid:border-danger-solid in-aria-invalid:focus-visible:ring-danger-text",
+        // The pseudo-element grows the hit area to 24 by 24 pixels around the 16 pixel box (WCAG 2.5.8).
+        "relative after:absolute after:-inset-1.25",
         className,
       )}
       {...props}
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
-        className="bg-intent-solid flex size-2.5 items-center justify-center rounded-xs"
+        className={cn(
+          "bg-intent-solid flex size-2.5 items-center justify-center rounded-xs",
+          // A bar instead of the checked square tells "some" apart from "all".
+          "data-[state=indeterminate]:h-0.5",
+        )}
       />
     </CheckboxPrimitive.Root>
   );

@@ -45,6 +45,13 @@ export const Checked: Story = {
   },
 };
 
+export const Indeterminate: Story = {
+  ...Default,
+  args: {
+    checked: "indeterminate",
+  },
+};
+
 export const Labeled = () => (
   <SideLabel label="Show unread only">
     <Checkbox />
@@ -63,4 +70,12 @@ export const Invalid: Story = {
   args: {
     "aria-invalid": true,
   },
+};
+
+/**
+ * The control accepts clicks in a 24 pixel area around its visible box (WCAG 2.5.8), shaded here for illustration.
+ */
+export const HitArea: Story = {
+  ...Default,
+  args: { className: "after:bg-neutral-solid/20", "aria-label": "Checkbox" },
 };

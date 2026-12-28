@@ -49,3 +49,14 @@ export const Brand: Story = {
 export const Invalid: Story = {
   args: { checked: false, "aria-invalid": true },
 };
+
+/**
+ * The control accepts clicks in a 24 pixel area around its visible box (WCAG 2.5.8), shaded here for illustration.
+ */
+export const HitArea: Story = {
+  args: {
+    checked: false,
+    className: "after:bg-neutral-solid/20",
+    "aria-label": "Switch",
+  },
+};
