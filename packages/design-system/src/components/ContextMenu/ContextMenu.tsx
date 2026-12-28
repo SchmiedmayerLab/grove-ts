@@ -183,8 +183,7 @@ export const ContextMenuItem = ({
     data-intent={intent}
     className={cn(
       menuClasses.item,
-      intent === "danger" &&
-        "text-danger-text focus:text-danger-text **:[svg]:text-danger-text",
+      intent === "danger" && menuClasses.dangerItem,
       inset && menuClasses.inset,
       className,
     )}

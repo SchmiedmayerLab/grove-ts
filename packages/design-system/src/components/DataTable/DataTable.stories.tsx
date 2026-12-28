@@ -7,9 +7,8 @@
 //
 
 import type { Meta, StoryObj } from "@storybook/react";
-import { Pencil, Trash } from "lucide-react";
 import { Button } from "../Button";
-import { DropdownMenuItem } from "../DropdownMenu";
+import { DropdownMenuDeleteItem, DropdownMenuEditItem } from "../DropdownMenu";
 import { DataTable } from "./DataTable";
 import { dateColumn, dateTimeColumn } from "./DataTable.columns";
 import {
@@ -93,7 +92,7 @@ export const PremadeColumns: Story = {
 };
 
 /**
- * Row actions via RowDropdownMenu.
+ * Row actions via RowDropdownMenu and the dropdown action items.
  */
 export const RowDropdownActions: Story = {
   args: {
@@ -105,14 +104,8 @@ export const RowDropdownActions: Story = {
         header: "",
         cell: (props) => (
           <RowDropdownMenu itemName={props.row.original.name}>
-            <DropdownMenuItem>
-              <Pencil className="size-4" />
-              Edit
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Trash className="size-4" />
-              Delete
-            </DropdownMenuItem>
+            <DropdownMenuEditItem />
+            <DropdownMenuDeleteItem />
           </RowDropdownMenu>
         ),
       }),
