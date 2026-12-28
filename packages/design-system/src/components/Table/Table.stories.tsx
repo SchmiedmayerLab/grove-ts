@@ -10,6 +10,7 @@ import type { Meta } from "@storybook/react";
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableFooter,
   TableHead,
@@ -51,5 +52,31 @@ export const Default = () => (
         <TableCell>52</TableCell>
       </TableRow>
     </TableFooter>
+  </Table>
+);
+
+/**
+ * `TableCaption` names the table for screen readers and shows the name below it.
+ * Use `sr-only` to keep the name for screen readers only.
+ */
+export const WithCaption = () => (
+  <Table>
+    <TableCaption>Upcoming visits</TableCaption>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Participant</TableHead>
+        <TableHead>Date</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>
+      <TableRow>
+        <TableCell>Participant 1</TableCell>
+        <TableCell>Monday</TableCell>
+      </TableRow>
+      <TableRow>
+        <TableCell>Participant 2</TableCell>
+        <TableCell>Thursday</TableCell>
+      </TableRow>
+    </TableBody>
   </Table>
 );
