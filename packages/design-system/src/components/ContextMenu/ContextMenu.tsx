@@ -16,6 +16,7 @@ import {
   use,
 } from "react";
 import { usePortalContainer } from "@/GroveProvider";
+import type { MenuItemIntent } from "@/theme/intents";
 import { cn } from "@/utils/className";
 import { menuClasses } from "../DropdownMenu/menuClasses";
 
@@ -39,7 +40,7 @@ import { menuClasses } from "../DropdownMenu/menuClasses";
  *       <ContextMenuShortcut>⌘D</ContextMenuShortcut>
  *     </ContextMenuItem>
  *     <ContextMenuSeparator />
- *     <ContextMenuItem variant="destructive" onSelect={remove}>Delete</ContextMenuItem>
+ *     <ContextMenuItem intent="danger" onSelect={remove}>Delete</ContextMenuItem>
  *   </ContextMenuContent>
  * </ContextMenu>
  * ```
@@ -157,11 +158,11 @@ export interface ContextMenuItemProps extends ComponentProps<
   typeof ContextMenuPrimitive.Item
 > {
   /**
-   * `destructive` shows the item in the destructive color, for actions such as deleting.
+   * `danger` shows the item in the danger color, for actions such as deleting.
    *
-   * @default "default"
+   * @default "neutral"
    */
-  variant?: "default" | "destructive";
+  intent?: MenuItemIntent;
   /**
    * Indents the item to line up with checkbox and radio items.
    */
@@ -173,16 +174,16 @@ export interface ContextMenuItemProps extends ComponentProps<
  */
 export const ContextMenuItem = ({
   className,
-  variant = "default",
+  intent = "neutral",
   inset,
   ...props
 }: ContextMenuItemProps) => (
   <ContextMenuPrimitive.Item
     data-slot="context-menu-item"
-    data-variant={variant}
+    data-intent={intent}
     className={cn(
       menuClasses.item,
-      variant === "destructive" &&
+      intent === "danger" &&
         "text-danger-text focus:text-danger-text **:[svg]:text-danger-text",
       inset && menuClasses.inset,
       className,

@@ -22,24 +22,48 @@ export default meta;
 
 type Story = StoryObj<typeof Badge>;
 
-export const Default: Story = { args: { variant: "default" } };
-export const Secondary: Story = { args: { variant: "secondary" } };
-export const Success: Story = { args: { variant: "success" } };
-export const SuccessLight: Story = { args: { variant: "successLight" } };
-export const Warning: Story = { args: { variant: "warning" } };
-export const WarningLight: Story = { args: { variant: "warningLight" } };
-export const Destructive: Story = { args: { variant: "destructive" } };
-export const DestructiveLight: Story = {
-  args: { variant: "destructiveLight" },
-};
+export const Solid: Story = { args: { variant: "solid" } };
+export const Subtle: Story = { args: { variant: "subtle" } };
 export const Outline: Story = { args: { variant: "outline" } };
+
+const variants = ["solid", "subtle", "outline"] as const;
+const intents = [
+  "neutral",
+  "brand",
+  "success",
+  "warning",
+  "danger",
+  "info",
+] as const;
+
+/**
+ * Every style works with every intent.
+ */
+export const StylesAndIntents: Story = {
+  render: (args) => (
+    <div className="grid w-fit grid-cols-3 gap-3">
+      {intents.flatMap((intent) =>
+        variants.map((variant) => (
+          <Badge
+            key={`${variant}-${intent}`}
+            {...args}
+            variant={variant}
+            intent={intent}
+          >
+            {intent}
+          </Badge>
+        )),
+      )}
+    </div>
+  ),
+};
 
 export const Sm: Story = { args: { size: "sm" } };
 export const Lg: Story = { args: { size: "lg" } };
 
 type StoryWithStatusDot = StoryObj<
   BadgeProps & {
-    statusDotStatus: StatusDotProps["status"];
+    statusDotIntent: StatusDotProps["intent"];
     statusDotAppearance: StatusDotProps["appearance"];
     statusDotSize: StatusDotProps["size"];
   }
@@ -49,14 +73,14 @@ export const WithStatusDot: StoryWithStatusDot = {
   args: {
     variant: "outline",
     children: "Published",
-    statusDotStatus: "success",
+    statusDotIntent: "success",
     statusDotAppearance: "glow",
     statusDotSize: "sm",
   },
   argTypes: {
-    statusDotStatus: {
+    statusDotIntent: {
       control: { type: "select" },
-      options: ["default", "primary", "success", "warning", "destructive"],
+      options: ["neutral", "brand", "success", "warning", "danger", "info"],
     },
     statusDotAppearance: {
       control: { type: "select" },
@@ -69,14 +93,14 @@ export const WithStatusDot: StoryWithStatusDot = {
   },
   render: ({
     statusDotSize,
-    statusDotStatus,
+    statusDotIntent,
     statusDotAppearance,
     children,
     ...args
   }) => (
     <Badge {...args}>
       <StatusDot
-        status={statusDotStatus}
+        intent={statusDotIntent}
         appearance={statusDotAppearance}
         size={statusDotSize}
       />

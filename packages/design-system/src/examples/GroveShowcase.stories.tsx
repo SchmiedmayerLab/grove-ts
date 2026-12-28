@@ -202,8 +202,8 @@ const GroveShowcase = ({ colorScheme }: GroveShowcaseProps) => (
             <div className="h-164 overflow-hidden p-7">
               <div className="flex items-end justify-between">
                 <div>
-                  <Badge variant="successLight" className="mb-3">
-                    <StatusDot status="success" aria-hidden />
+                  <Badge variant="subtle" intent="success" className="mb-3">
+                    <StatusDot intent="success" aria-hidden />
                     Recruitment active
                   </Badge>
                   <h1 className="text-foreground text-2xl font-semibold tracking-tight">
@@ -214,7 +214,7 @@ const GroveShowcase = ({ colorScheme }: GroveShowcaseProps) => (
                     period
                   </p>
                 </div>
-                <Button variant="outlineBg" size="sm">
+                <Button variant="outline" size="sm">
                   Study report
                   <ArrowUpRight className="size-4" aria-hidden="true" />
                 </Button>
@@ -238,7 +238,7 @@ const GroveShowcase = ({ colorScheme }: GroveShowcaseProps) => (
                       <Users className="size-5" aria-hidden="true" />
                     </div>
                   </div>
-                  <Progress value={77} color="primary" className="mt-5" />
+                  <Progress value={77} intent="brand" className="mt-5" />
                 </Card>
                 <Card className="p-5">
                   <div className="flex items-start justify-between">
@@ -287,7 +287,7 @@ const GroveShowcase = ({ colorScheme }: GroveShowcaseProps) => (
                         Latest aggregate study data
                       </p>
                     </div>
-                    <Button variant="ghostPrimary" size="sm">
+                    <Button variant="ghost" size="sm">
                       Explore data
                     </Button>
                   </CardHeader>
@@ -309,7 +309,7 @@ const GroveShowcase = ({ colorScheme }: GroveShowcaseProps) => (
                               {detail}
                             </p>
                           </div>
-                          <Badge variant="secondary">{status}</Badge>
+                          <Badge variant="subtle">{status}</Badge>
                         </div>
                       ),
                     )}
@@ -347,7 +347,7 @@ const GroveShowcase = ({ colorScheme }: GroveShowcaseProps) => (
                         </div>
                         <Progress
                           value={value}
-                          color="primary"
+                          intent="brand"
                           className="mt-2"
                         />
                       </div>

@@ -326,7 +326,7 @@ const App = () => (
       <CardHeader>
         <CardTitle>Notifications</CardTitle>
         <Tooltip tooltip="You have 1 unread notification">
-          <Badge variant="destructiveLight" size="sm">
+          <Badge variant="subtle" intent="danger" size="sm">
             1
           </Badge>
         </Tooltip>
@@ -350,7 +350,7 @@ const App = () => (
       />
       <footer className="flex gap-2 p-5">
         <Button>Mark all as read</Button>
-        <Button variant="secondary">See more</Button>
+        <Button variant="subtle">See more</Button>
       </footer>
     </Card>
   </main>

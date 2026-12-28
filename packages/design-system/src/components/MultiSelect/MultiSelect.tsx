@@ -317,7 +317,7 @@ export const MultiSelectValue = ({
         .filter((value) => items.has(value))
         .map((value) => (
           <Badge
-            variant="secondary"
+            variant="subtle"
             data-selected-item
             className={cn(
               "group/badge flex items-center gap-1 transition",
@@ -340,7 +340,7 @@ export const MultiSelectValue = ({
           </Badge>
         ))}
       <Badge
-        variant="secondary"
+        variant="subtle"
         ref={overflowRef}
         className={cn((overflowAmount <= 0 || shouldWrap) && "hidden")}
       >

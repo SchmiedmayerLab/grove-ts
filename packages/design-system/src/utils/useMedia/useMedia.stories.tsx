@@ -22,9 +22,11 @@ const Row = ({ label, value }: { label: string; value: boolean }) => (
     <TableCell className="font-medium">{label}</TableCell>
     <TableCell>
       {value ? (
-        <Badge variant="success">True</Badge>
+        <Badge intent="success">True</Badge>
       ) : (
-        <Badge variant="destructiveLight">False</Badge>
+        <Badge variant="subtle" intent="danger">
+          False
+        </Badge>
       )}
     </TableCell>
   </TableRow>

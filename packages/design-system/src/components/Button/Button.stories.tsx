@@ -19,6 +19,10 @@ const meta: Meta<typeof Button> = {
       options: Object.keys(buttonVariants.variant),
       control: { type: "select" },
     },
+    intent: {
+      options: Object.keys(buttonVariants.intent),
+      control: { type: "select" },
+    },
     size: {
       options: Object.keys(buttonVariants.size),
       control: { type: "select" },
@@ -31,14 +35,44 @@ export default meta;
 
 type Story = StoryObj<typeof Button>;
 
-export const Default: Story = { args: { variant: "default" } };
-export const Secondary: Story = { args: { variant: "secondary" } };
+export const Solid: Story = { args: { variant: "solid" } };
+export const Subtle: Story = { args: { variant: "subtle" } };
 export const Outline: Story = { args: { variant: "outline" } };
 export const Ghost: Story = { args: { variant: "ghost" } };
-export const GhostPrimary: Story = { args: { variant: "ghostPrimary" } };
 export const Link: Story = { args: { variant: "link" } };
-export const Success: Story = { args: { variant: "success" } };
-export const Destructive: Story = { args: { variant: "destructive" } };
+export const Danger: Story = { args: { intent: "danger" } };
+
+const variants = ["solid", "subtle", "outline", "ghost", "link"] as const;
+const intents = [
+  "neutral",
+  "brand",
+  "success",
+  "warning",
+  "danger",
+  "info",
+] as const;
+
+/**
+ * Every style works with every intent.
+ */
+export const StylesAndIntents: Story = {
+  render: (args) => (
+    <div className="grid grid-cols-5 items-center gap-3">
+      {intents.flatMap((intent) =>
+        variants.map((variant) => (
+          <Button
+            key={`${variant}-${intent}`}
+            {...args}
+            variant={variant}
+            intent={intent}
+          >
+            {variant} {intent}
+          </Button>
+        )),
+      )}
+    </div>
+  ),
+};
 
 export const Xs: Story = { args: { size: "xs" } };
 export const Sm: Story = { args: { size: "sm" } };

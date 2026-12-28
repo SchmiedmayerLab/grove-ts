@@ -8,9 +8,18 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { lightTheme } from "./light";
 
 const sourceDirectory = path.resolve(import.meta.dirname, "..");
+// Another test keeps the theme tokens in tailwind.css equal to the light theme.
+const tokens = new Set(
+  [
+    ...readFileSync(
+      path.join(sourceDirectory, "tailwind.css"),
+      "utf8",
+    ).matchAll(/^ +--(color-[a-z-]+):/gm),
+  ].map((match) => match[1] ?? ""),
+);
+
 const files = readdirSync(sourceDirectory, {
   recursive: true,
   encoding: "utf8",
@@ -22,7 +31,7 @@ const files = readdirSync(sourceDirectory, {
 const foreignFamilies =
   "surface|primary|secondary|muted|accent|destructive|card|popover|inverted|input|ring";
 const families = [
-  ...new Set(Object.keys(lightTheme).map((token) => token.split("-")[1])),
+  ...new Set([...tokens].map((token) => token.split("-")[1])),
   foreignFamilies,
 ];
 const utilities =
@@ -46,7 +55,7 @@ describe("color tokens in the source", () => {
       const source = readFileSync(path.join(sourceDirectory, file), "utf8");
       return [...source.matchAll(references)]
         .map(([, variable, utility]) => variable ?? `color-${utility}`)
-        .filter((token) => !(token in lightTheme))
+        .filter((token) => !tokens.has(token))
         .map((token) => `${file}: ${token}`);
     });
 

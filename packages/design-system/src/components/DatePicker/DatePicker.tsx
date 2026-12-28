@@ -39,7 +39,7 @@ export const DatePicker = (props: DatePickerProps) => {
           data-slot="date-picker"
           variant="outline"
           className={cn(
-            "bg-raised w-full justify-start text-left text-sm",
+            "border-neutral-border bg-raised w-full justify-start text-left text-sm",
             !selected && "text-foreground-muted",
           )}
         >

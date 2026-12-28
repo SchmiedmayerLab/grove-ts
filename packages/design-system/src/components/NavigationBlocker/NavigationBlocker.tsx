@@ -148,12 +148,7 @@ export const NavigationBlocker = ({
           >
             {stayLabel ?? t("navigationBlocker.stay")}
           </Button>
-          <Button
-            onClick={proceed}
-            variant="default"
-            size="sm"
-            className="sm:flex-1"
-          >
+          <Button onClick={proceed} size="sm" className="sm:flex-1">
             {leaveLabel ?? t("navigationBlocker.leave")}
           </Button>
         </DialogFooter>

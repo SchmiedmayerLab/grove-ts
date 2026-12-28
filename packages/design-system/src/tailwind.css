@@ -173,6 +173,86 @@ SPDX-License-Identifier: MIT
   );
 }
 
+/*
+  The slots of the role that the closest `intent-*` class selects, so that a component combines every style with every role.
+*/
+@theme inline {
+  --color-intent-solid: var(--intent-solid);
+  --color-intent-solid-hover: var(--intent-solid-hover);
+  --color-intent-on-solid: var(--intent-on-solid);
+  --color-intent-text: var(--intent-text);
+  --color-intent-subtle: var(--intent-subtle);
+  --color-intent-subtle-hover: var(--intent-subtle-hover);
+  --color-intent-border: var(--intent-border);
+  --color-intent-focus: var(--intent-focus);
+}
+
+@utility intent-neutral {
+  --intent-solid: var(--color-neutral-solid);
+  --intent-solid-hover: var(--color-neutral-solid-hover);
+  --intent-on-solid: var(--color-neutral-on-solid);
+  --intent-text: var(--color-neutral-text);
+  --intent-subtle: var(--color-neutral-subtle);
+  --intent-subtle-hover: var(--color-neutral-subtle-hover);
+  --intent-border: var(--color-neutral-border);
+  --intent-focus: var(--color-focus);
+}
+
+@utility intent-brand {
+  --intent-solid: var(--color-brand-solid);
+  --intent-solid-hover: var(--color-brand-solid-hover);
+  --intent-on-solid: var(--color-brand-on-solid);
+  --intent-text: var(--color-brand-text);
+  --intent-subtle: var(--color-brand-subtle);
+  --intent-subtle-hover: var(--color-brand-subtle-hover);
+  --intent-border: var(--color-brand-border);
+  --intent-focus: var(--color-brand-text);
+}
+
+@utility intent-danger {
+  --intent-solid: var(--color-danger-solid);
+  --intent-solid-hover: var(--color-danger-solid-hover);
+  --intent-on-solid: var(--color-danger-on-solid);
+  --intent-text: var(--color-danger-text);
+  --intent-subtle: var(--color-danger-subtle);
+  --intent-subtle-hover: var(--color-danger-subtle-hover);
+  --intent-border: var(--color-danger-border);
+  --intent-focus: var(--color-danger-text);
+}
+
+@utility intent-success {
+  --intent-solid: var(--color-success-solid);
+  --intent-solid-hover: var(--color-success-solid-hover);
+  --intent-on-solid: var(--color-success-on-solid);
+  --intent-text: var(--color-success-text);
+  --intent-subtle: var(--color-success-subtle);
+  --intent-subtle-hover: var(--color-success-subtle-hover);
+  --intent-border: var(--color-success-border);
+  --intent-focus: var(--color-success-text);
+}
+
+@utility intent-warning {
+  --intent-solid: var(--color-warning-solid);
+  --intent-solid-hover: var(--color-warning-solid-hover);
+  --intent-on-solid: var(--color-warning-on-solid);
+  --intent-text: var(--color-warning-text);
+  --intent-subtle: var(--color-warning-subtle);
+  --intent-subtle-hover: var(--color-warning-subtle-hover);
+  --intent-border: var(--color-warning-border);
+  --intent-focus: var(--color-warning-text);
+}
+
+@utility intent-info {
+  --intent-solid: var(--color-info-solid);
+  --intent-solid-hover: var(--color-info-solid-hover);
+  --intent-on-solid: var(--color-info-on-solid);
+  --intent-text: var(--color-info-text);
+  --intent-subtle: var(--color-info-subtle);
+  --intent-subtle-hover: var(--color-info-subtle-hover);
+  --intent-border: var(--color-info-border);
+  --intent-focus: var(--color-info-text);
+}
+
 @utility focus-ring {
   @apply ring-offset-page focus-visible:ring-focus focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden;
 }

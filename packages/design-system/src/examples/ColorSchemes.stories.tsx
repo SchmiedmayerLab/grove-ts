@@ -8,8 +8,8 @@
 
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { Badge, type BadgeProps } from "@/components/Badge";
-import { Button, type ButtonProps } from "@/components/Button";
+import { Badge } from "@/components/Badge";
+import { Button } from "@/components/Button";
 import { DatePicker } from "@/components/DatePicker";
 import {
   Dialog,
@@ -64,29 +64,16 @@ const router: GroveContextRouter = {
   Link: (props) => <a {...props} />,
 };
 
-const buttonVariants: Array<NonNullable<ButtonProps["variant"]>> = [
-  "default",
-  "secondary",
+const buttonVariants = ["solid", "subtle", "outline", "ghost", "link"] as const;
+const badgeVariants = ["solid", "subtle", "outline"] as const;
+const intents = [
+  "neutral",
+  "brand",
   "success",
-  "destructive",
-  "outline",
-  "outlineBg",
-  "ghost",
-  "ghostPrimary",
-  "link",
-];
-
-const badgeVariants: Array<NonNullable<BadgeProps["variant"]>> = [
-  "default",
-  "secondary",
-  "success",
-  "successLight",
   "warning",
-  "warningLight",
-  "destructive",
-  "destructiveLight",
-  "outline",
-];
+  "danger",
+  "info",
+] as const;
 
 interface PanelProps {
   colorScheme: ColorScheme;
@@ -114,7 +101,7 @@ const Panel = ({ colorScheme, toaster }: PanelProps) => {
         <div className="flex flex-wrap gap-2">
           <Dialog>
             <DialogTrigger asChild>
-              <Button variant="outlineBg">Dialog</Button>
+              <Button variant="outline">Dialog</Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
@@ -141,7 +128,7 @@ const Panel = ({ colorScheme, toaster }: PanelProps) => {
           </Dialog>
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="outlineBg">Sheet</Button>
+              <Button variant="outline">Sheet</Button>
             </SheetTrigger>
             <SheetContent>
               <SheetHeader>
@@ -154,7 +141,7 @@ const Panel = ({ colorScheme, toaster }: PanelProps) => {
           </Sheet>
           <PopoverRoot>
             <PopoverTrigger asChild>
-              <Button variant="outlineBg">Popover</Button>
+              <Button variant="outline">Popover</Button>
             </PopoverTrigger>
             <PopoverContent arrow>
               <PopoverHeader>
@@ -165,7 +152,7 @@ const Panel = ({ colorScheme, toaster }: PanelProps) => {
           </PopoverRoot>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outlineBg">Menu</Button>
+              <Button variant="outline">Menu</Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuLabel>Participant</DropdownMenuLabel>
@@ -183,11 +170,11 @@ const Panel = ({ colorScheme, toaster }: PanelProps) => {
             </DropdownMenuContent>
           </DropdownMenu>
           <Tooltip tooltip="Tooltips render in place">
-            <Button variant="outlineBg">Tooltip</Button>
+            <Button variant="outline">Tooltip</Button>
           </Tooltip>
           {toaster && (
             <Button
-              variant="outlineBg"
+              variant="outline"
               onClick={() =>
                 toast("Participant enrolled", {
                   description: "The toaster follows the provider it is in.",
@@ -215,20 +202,33 @@ const Panel = ({ colorScheme, toaster }: PanelProps) => {
           />
         </div>
         <h3 className="font-medium">Buttons</h3>
-        <div className="flex flex-wrap gap-2">
-          {buttonVariants.map((variant) => (
-            <Button key={variant} variant={variant}>
-              {variant}
-            </Button>
-          ))}
+        <div className="grid w-fit grid-cols-5 gap-2">
+          {intents.flatMap((intent) =>
+            buttonVariants.map((variant) => (
+              <Button
+                key={`${intent}-${variant}`}
+                variant={variant}
+                intent={intent}
+                size="sm"
+              >
+                {intent}
+              </Button>
+            )),
+          )}
         </div>
         <h3 className="font-medium">Badges</h3>
-        <div className="flex flex-wrap gap-2">
-          {badgeVariants.map((variant) => (
-            <Badge key={variant} variant={variant}>
-              {variant}
-            </Badge>
-          ))}
+        <div className="grid w-fit grid-cols-3 gap-2">
+          {intents.flatMap((intent) =>
+            badgeVariants.map((variant) => (
+              <Badge
+                key={`${intent}-${variant}`}
+                variant={variant}
+                intent={intent}
+              >
+                {intent}
+              </Badge>
+            )),
+          )}
         </div>
         {toaster && <Toaster />}
       </section>

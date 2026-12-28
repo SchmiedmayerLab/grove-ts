@@ -54,17 +54,17 @@ export const Full: Story = {
   },
 };
 
-export const Destructive: Story = {
+export const Danger: Story = {
   args: {
     value: 50,
-    color: "destructive",
+    color: "danger",
   },
 };
 
-export const DestructiveFull: Story = {
+export const DangerFull: Story = {
   args: {
     value: 100,
-    color: "destructive",
+    color: "danger",
   },
 };
 

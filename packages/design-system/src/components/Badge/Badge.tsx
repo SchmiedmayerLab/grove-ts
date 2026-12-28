@@ -9,52 +9,40 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
+import { intents } from "@/theme/intents";
 import { cn } from "@/utils/className";
 import type { AsChildProp } from "@/utils/misc";
 
 export const badgeVariance = cva(
-  "inline-flex items-center justify-center border transition focus-ring",
+  "inline-flex items-center justify-center border transition focus-ring focus-visible:ring-intent-focus",
   {
     variants: {
       /**
-       * Controls the visual variant of the badge.
-       * - `default`: filled with primary color.
-       * - `secondary`: filled with secondary color.
-       * - `success`: filled with success color.
-       *    Should be used for indicating positive and successful statues.
-       * - `successLight`: filled with success color of reduced opacity.
-       *    Should be used for indicating positive and successful statues.
-       * - `warning`: filled with warning color.
-       *    Should be used for bringing users' attention to potential upcoming problems or semi-success statuses.
-       * - `warningLight`: filled with warning color of reduced opacity.
-       *    Should be used for bringing users' attention to potential upcoming problems or semi-negative statuses.
-       * - `destructive`: filled with destructive color.
-       *    Should be used for indicating negative and unsuccessful statues.
-       * - `destructiveLight`: filled with destructive color of reduced opacity.
-       *    Should be used for indicating negative and unsuccessful statues.
-       * - `outline`: bordered, transparent fill
+       * Controls the visual style of the badge, in the colors of its `intent`.
+       * - `solid`: filled.
+       * - `subtle`: quiet fill.
+       * - `outline`: bordered, transparent fill.
        *
-       * @default "default"
+       * @default "solid"
        */
       variant: {
-        default:
-          "border-transparent bg-neutral-solid text-neutral-on-solid shadow-sm hover:bg-neutral-solid-hover",
-        secondary:
-          "border-transparent bg-neutral-subtle text-neutral-text hover:bg-neutral-subtle-hover",
-        success:
-          "border-transparent bg-success-solid text-success-on-solid shadow-sm hover:bg-success-solid-hover focus-visible:ring-success-text",
-        successLight:
-          "border-transparent bg-success-subtle text-success-text focus-visible:ring-success-text",
-        warning:
-          "border-transparent bg-warning-solid text-warning-on-solid shadow-sm hover:bg-warning-solid-hover focus-visible:ring-warning-text",
-        warningLight:
-          "border-transparent bg-warning-subtle text-warning-text focus-visible:ring-warning-text",
-        destructive:
-          "border-transparent bg-danger-solid text-danger-on-solid shadow-sm hover:bg-danger-solid-hover focus-visible:ring-danger-text",
-        destructiveLight:
-          "border-transparent bg-danger-subtle text-danger-text focus-visible:ring-danger-text",
-        outline: "text-foreground",
+        solid:
+          "border-transparent bg-intent-solid text-intent-on-solid shadow-sm hover:bg-intent-solid-hover",
+        subtle: "border-transparent bg-intent-subtle text-intent-text",
+        outline: "border-intent-border text-intent-text",
       },
+      /**
+       * Controls the meaning of the badge, and with it the color.
+       * - `neutral`: every label without a special meaning.
+       * - `brand`: labels that promote the application.
+       * - `success`: positive and successful statuses.
+       * - `warning`: potential upcoming problems or semi-success statuses.
+       * - `danger`: negative and unsuccessful statuses.
+       * - `info`: information without a judgement.
+       *
+       * @default "neutral"
+       */
+      intent: intents,
       /**
        * Affects padding, font size, border radius and gap.
        * - `sm`
@@ -68,7 +56,8 @@ export const badgeVariance = cva(
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "solid",
+      intent: "neutral",
       size: "sm",
     },
   },
@@ -91,11 +80,10 @@ export interface BadgeProps
  *
  * @example
  * ```tsx
- * // Different variants
- * <Badge variant="secondary">Secondary</Badge>
- * <Badge variant="destructive">Error</Badge>
- * <Badge variant="destructiveLight">Warning</Badge>
- * <Badge variant="outline">Outline</Badge>
+ * // Different styles and meanings
+ * <Badge variant="subtle">Draft</Badge>
+ * <Badge intent="danger">Error</Badge>
+ * <Badge variant="subtle" intent="success">Synced</Badge>
  * ```
  *
  * @example
@@ -115,7 +103,8 @@ export interface BadgeProps
  */
 export const Badge = ({
   className,
-  variant = "default",
+  variant = "solid",
+  intent = "neutral",
   size = "sm",
   asChild,
   ...props
@@ -125,8 +114,9 @@ export const Badge = ({
     <Component
       data-slot="badge"
       data-variant={variant}
+      data-intent={intent}
       data-size={size}
-      className={cn(badgeVariance({ variant, size }), className)}
+      className={cn(badgeVariance({ variant, intent, size }), className)}
       {...props}
     />
   );
