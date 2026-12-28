@@ -606,6 +606,295 @@ describe("DataTable", () => {
     });
   });
 
+  describe("column sizing", () => {
+    const getHeader = (name: string) =>
+      screen.getByRole("columnheader", { name });
+
+    it("applies no width to columns without sizes", () => {
+      render(<DataTable columns={peopleColumns} data={peopleData} />);
+
+      // TanStack Table's default size of 150 is not a size the column asked for.
+      expect(getHeader("Name")).not.toHaveAttribute("style");
+      expect(
+        screen.getByRole("cell", { name: peopleData[0]?.name }),
+      ).not.toHaveAttribute("style");
+    });
+
+    it("applies the sizes of column definitions to header and body cells", () => {
+      const columns = [
+        columnHelper.accessor("name", {
+          header: "Name",
+          size: 240,
+          minSize: 120,
+          maxSize: 320,
+        }),
+        columnHelper.accessor("age", { header: "Age", minSize: 80 }),
+        columnHelper.accessor("updatedAt", {
+          header: "Updated",
+          cell: dateColumn,
+        }),
+      ];
+      render(<DataTable columns={columns} data={peopleData} />);
+
+      const nameStyle = {
+        width: "240px",
+        minWidth: "120px",
+        maxWidth: "320px",
+      };
+      expect(getHeader("Name")).toHaveStyle(nameStyle);
+      expect(
+        screen.getByRole("cell", { name: peopleData[0]?.name }),
+      ).toHaveStyle(nameStyle);
+
+      const ageHeader = getHeader("Age");
+      expect(ageHeader).toHaveStyle({ minWidth: "80px" });
+      expect(ageHeader.style.width).toBe("");
+      expect(ageHeader.style.maxWidth).toBe("");
+
+      expect(getHeader("Updated")).not.toHaveAttribute("style");
+    });
+
+    it("applies the sizes of defaultColumn to every column", () => {
+      render(
+        <DataTable
+          columns={[
+            peopleColumn.name,
+            columnHelper.accessor("age", { header: "Age", minSize: 60 }),
+          ]}
+          data={peopleData}
+          defaultColumn={{ minSize: 100, maxSize: 300 }}
+        />,
+      );
+
+      expect(getHeader("Name")).toHaveStyle({
+        minWidth: "100px",
+        maxWidth: "300px",
+      });
+      // The column definition wins over the default.
+      expect(getHeader("Age")).toHaveStyle({
+        minWidth: "60px",
+        maxWidth: "300px",
+      });
+    });
+
+    it("keeps the TanStack size API for custom views", () => {
+      render(
+        <DataTable
+          columns={[
+            peopleColumn.name,
+            columnHelper.accessor("age", { header: "Age", size: 90 }),
+          ]}
+          data={peopleData}
+        >
+          {({ table }) => (
+            <output>
+              {table
+                .getAllLeafColumns()
+                .map((column) => column.getSize())
+                .join(",")}
+            </output>
+          )}
+        </DataTable>,
+      );
+
+      expect(screen.getByRole("status")).toHaveTextContent("150,90");
+    });
+  });
+
+  describe("cellOverflow", () => {
+    const longName = "Bartholomew Alexander Montgomery-Fitzgerald";
+    const longData = [
+      { name: longName, age: 52, updatedAt: null },
+      { name: "Doe", age: 19, updatedAt: null },
+    ];
+
+    /**
+     * jsdom does no layout, so the content width that exceeds the cell is mocked.
+     */
+    const mockOverflow = (isOverflowing: (element: HTMLElement) => boolean) => {
+      const clientWidth = vi
+        .spyOn(HTMLElement.prototype, "clientWidth", "get")
+        .mockReturnValue(100);
+      const scrollWidth = vi
+        .spyOn(HTMLElement.prototype, "scrollWidth", "get")
+        .mockImplementation(function scrollWidthMock(this: HTMLElement) {
+          return isOverflowing(this) ? 300 : 100;
+        });
+      return () => {
+        clientWidth.mockRestore();
+        scrollWidth.mockRestore();
+      };
+    };
+
+    const overflowsLongName = (element: HTMLElement) =>
+      element.textContent === longName;
+
+    const truncatedNameColumns = [
+      columnHelper.accessor("name", {
+        header: "Name",
+        maxSize: 200,
+        meta: { cellOverflow: "truncate" },
+      }),
+      peopleColumn.age,
+    ];
+
+    it("lets a column override the cellOverflow of the table", () => {
+      render(
+        <DataTable
+          columns={[
+            columnHelper.accessor("name", {
+              header: "Name",
+              size: 200,
+              meta: { cellOverflow: "wrap" },
+            }),
+            peopleColumn.age,
+          ]}
+          data={peopleData}
+          tableView={{ cellOverflow: "truncate" }}
+        />,
+      );
+
+      const nameCell = screen.getByRole("cell", { name: peopleData[0]?.name });
+      expect(nameCell).toHaveClass("wrap-anywhere");
+      expect(nameCell).not.toHaveClass("truncate");
+      expect(nameCell).toHaveStyle({ width: "200px" });
+      expect(
+        screen.getByRole("cell", { name: String(peopleData[0]?.age) }),
+      ).toHaveClass("truncate");
+    });
+
+    it("sizes a truncating column by its header, not by its content", () => {
+      render(<DataTable columns={truncatedNameColumns} data={longData} />);
+
+      // Without a size, the column prefers its widest allowed width.
+      expect(screen.getByRole("columnheader", { name: "Name" })).toHaveStyle({
+        width: "200px",
+        maxWidth: "200px",
+      });
+      const cell = screen.getByRole("cell", { name: longName });
+      expect(cell).not.toHaveAttribute("style");
+    });
+
+    it("reveals the whole text of a cut off cell on hover", async () => {
+      const user = userEvent.setup();
+      const restore = mockOverflow(overflowsLongName);
+      render(<DataTable columns={truncatedNameColumns} data={longData} />);
+
+      const cell = screen.getByRole("cell", { name: longName });
+      expect(cell).toHaveAttribute("data-truncated", "true");
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+
+      await user.hover(cell);
+
+      expect(await screen.findByRole("tooltip")).toHaveTextContent(longName);
+      // The tooltip is not rendered inside the table, where a row cannot contain it.
+      expect(
+        within(screen.getByRole("table")).queryByRole("tooltip"),
+      ).not.toBeInTheDocument();
+      restore();
+    });
+
+    it("reveals the whole text of a cut off cell on keyboard focus", async () => {
+      const user = userEvent.setup();
+      const restore = mockOverflow(overflowsLongName);
+      render(
+        <DataTable columns={truncatedNameColumns} data={longData} minimal />,
+      );
+
+      const cell = screen.getByRole("cell", { name: longName });
+      expect(cell).toHaveAttribute("tabindex", "0");
+
+      // The sort buttons of the two headers come first.
+      await user.tab();
+      await user.tab();
+      await user.tab();
+      expect(cell).toHaveFocus();
+      expect(await screen.findByRole("tooltip")).toHaveTextContent(longName);
+
+      await user.keyboard("{Escape}");
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+      restore();
+    });
+
+    it("keeps cells that fit out of the tab order and without a tooltip", async () => {
+      const user = userEvent.setup();
+      const restore = mockOverflow(overflowsLongName);
+      render(<DataTable columns={truncatedNameColumns} data={longData} />);
+
+      const cell = screen.getByRole("cell", { name: "Doe" });
+      expect(cell).toHaveClass("truncate");
+      expect(cell).not.toHaveAttribute("tabindex");
+      expect(cell).not.toHaveAttribute("data-truncated");
+
+      await user.hover(cell);
+
+      expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+      restore();
+    });
+
+    it("measures again when the content changes", () => {
+      const restore = mockOverflow(overflowsLongName);
+      const { rerender } = render(
+        <DataTable columns={truncatedNameColumns} data={longData} />,
+      );
+      expect(screen.getByRole("cell", { name: longName })).toHaveAttribute(
+        "tabindex",
+        "0",
+      );
+
+      rerender(
+        <DataTable
+          columns={truncatedNameColumns}
+          data={[{ name: "Ann", age: 52, updatedAt: null }]}
+        />,
+      );
+
+      expect(screen.getByRole("cell", { name: "Ann" })).not.toHaveAttribute(
+        "tabindex",
+      );
+      restore();
+    });
+
+    it("keeps custom cell renderers and cell classes", () => {
+      const restore = mockOverflow(overflowsLongName);
+      render(
+        <DataTable
+          columns={[
+            columnHelper.accessor("name", {
+              header: "Name",
+              cell: (props) => <a href="/people">{props.getValue()}</a>,
+              meta: { cellOverflow: "truncate", cellClassName: "font-medium" },
+            }),
+          ]}
+          data={longData}
+        />,
+      );
+
+      const link = screen.getByRole("link", { name: longName });
+      const cell = screen.getByRole("cell", { name: longName });
+      expect(cell).toContainElement(link);
+      expect(cell).toHaveClass("truncate", "font-medium");
+      restore();
+    });
+
+    it("keeps row clicks on cut off cells", () => {
+      const restore = mockOverflow(overflowsLongName);
+      const onRowClick = vitest.fn();
+      render(
+        <DataTable
+          columns={truncatedNameColumns}
+          data={longData}
+          tableView={{ onRowClick }}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("cell", { name: longName }));
+
+      expect(onRowClick).toHaveBeenCalledWith(longData[0], expect.anything());
+      restore();
+    });
+  });
+
   describe("custom view", () => {
     it("renders people using custom view", () => {
       render(
