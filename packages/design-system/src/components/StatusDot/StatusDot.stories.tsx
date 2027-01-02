@@ -18,33 +18,39 @@ export default meta;
 
 type Story = StoryObj<typeof StatusDot>;
 
-export const Default: Story = {
+export const Neutral: Story = {
   args: {
-    status: "default",
+    intent: "neutral",
   },
 };
 
-export const Primary: Story = {
+export const Brand: Story = {
   args: {
-    status: "primary",
+    intent: "brand",
   },
 };
 
 export const Success: Story = {
   args: {
-    status: "success",
+    intent: "success",
   },
 };
 
 export const Warning: Story = {
   args: {
-    status: "warning",
+    intent: "warning",
   },
 };
 
-export const Destructive: Story = {
+export const Danger: Story = {
   args: {
-    status: "destructive",
+    intent: "danger",
+  },
+};
+
+export const Info: Story = {
+  args: {
+    intent: "info",
   },
 };
 
@@ -68,7 +74,7 @@ export const LargeSize: Story = {
 
 export const CustomColor: Story = {
   args: {
-    status: null,
+    intent: null,
     appearance: "glow",
     className: "bg-blue-500 [--glow-color:var(--color-blue-500)]",
     "aria-label": "In progress",
@@ -79,6 +85,6 @@ export const WithGlow: Story = {
   args: {
     appearance: "glow",
     size: "lg",
-    status: "success",
+    intent: "success",
   },
 };

@@ -168,7 +168,7 @@ export const Field = <
               <p
                 data-slot="field-description"
                 id={descriptionId}
-                className="text-muted-foreground mb-2 text-sm"
+                className="text-foreground-muted mb-2 text-sm"
               >
                 {description}
               </p>

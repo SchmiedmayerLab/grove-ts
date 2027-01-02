@@ -9,27 +9,32 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { useGroveTranslations } from "@/messages/messages";
+import { intents } from "@/theme/intents";
 import { cn } from "@/utils/className";
+
+const intentColors = "bg-intent-solid [--glow-color:var(--intent-solid)]";
 
 export const statusDotVariance = cva("rounded-full", {
   variants: {
     /**
-     * Controls the visual status of the dot.
-     * - `default`: neutral/inactive state
-     * - `primary`: active/enabled state
-     * - `success`: positive/successful state
-     * - `warning`: attention/caution state
-     * - `destructive`: negative/error state
+     * Controls the meaning of the dot, and with it the color.
+     * - `neutral`: inactive or unknown state
+     * - `brand`: active state, in the color of the application
+     * - `success`: positive state
+     * - `warning`: state that needs attention
+     * - `danger`: negative or error state
+     * - `info`: information without a judgement
      *
-     * @default "default"
+     * @default "neutral"
      */
-    status: {
-      default:
-        "bg-muted-foreground [--glow-color:var(--color-muted-foreground)]",
-      primary: "bg-primary [--glow-color:var(--color-primary)]",
-      success: "bg-success [--glow-color:var(--color-success)]",
-      warning: "bg-warning [--glow-color:var(--color-warning)]",
-      destructive: "bg-destructive [--glow-color:var(--color-destructive)]",
+    intent: {
+      neutral:
+        "bg-foreground-muted [--glow-color:var(--color-foreground-muted)]",
+      brand: [intents.brand, intentColors],
+      success: [intents.success, intentColors],
+      warning: [intents.warning, intentColors],
+      danger: [intents.danger, intentColors],
+      info: [intents.info, intentColors],
     },
     /**
      * Controls the size of the status dot.
@@ -57,7 +62,7 @@ export const statusDotVariance = cva("rounded-full", {
     },
   },
   defaultVariants: {
-    status: "default",
+    intent: "neutral",
     size: "sm",
     appearance: "solid",
   },
@@ -67,7 +72,7 @@ export interface StatusDotProps
   extends ComponentProps<"div">, VariantProps<typeof statusDotVariance> {
   /**
    * Screen reader label for the status dot.
-   * If not provided, a default label will be generated based on the status.
+   * If not provided, a default label will be generated based on the intent.
    */
   "aria-label"?: string;
   /**
@@ -87,48 +92,48 @@ export interface StatusDotProps
  * @example
  * ```tsx
  * // Basic status dot with automatic aria-label
- * <StatusDot status="success" />
+ * <StatusDot intent="success" />
  * ```
  *
  * @example
  * ```tsx
  * // With custom aria-label
- * <StatusDot status="success" aria-label="Task completed successfully" />
+ * <StatusDot intent="success" aria-label="Task completed successfully" />
  * ```
  *
  * @example
  * ```tsx
  * // Hidden from screen readers when status is described elsewhere
- * <StatusDot status="success" aria-hidden />
+ * <StatusDot intent="success" aria-hidden />
  * ```
  *
  * @example
  * ```tsx
- * // Different statuses
- * <StatusDot status="primary" />
- * <StatusDot status="warning" />
- * <StatusDot status="destructive" />
+ * // Different intents
+ * <StatusDot intent="brand" />
+ * <StatusDot intent="warning" />
+ * <StatusDot intent="danger" />
  * ```
  *
  * @example
  * ```tsx
  * // Different sizes
- * <StatusDot status="success" size="sm" />
- * <StatusDot status="success" size="md" />
- * <StatusDot status="success" size="lg" />
+ * <StatusDot intent="success" size="sm" />
+ * <StatusDot intent="success" size="md" />
+ * <StatusDot intent="success" size="lg" />
  * ```
  *
  * @example
  * ```tsx
  * // Glow appearance for emphasis
- * <StatusDot status="success" appearance="glow" />
+ * <StatusDot intent="success" appearance="glow" />
  * ```
  *
  * @example
  * ```tsx
  * // Custom colors
- * <StatusDot status={null} className="bg-blue-500" aria-label="In progress" />
- * <StatusDot status={null} appearance="glow" className="bg-purple-500 [--glow-color:var(--color-purple-500)]" aria-label="Active" />
+ * <StatusDot intent={null} className="bg-blue-500" aria-label="In progress" />
+ * <StatusDot intent={null} appearance="glow" className="bg-purple-500 [--glow-color:var(--color-purple-500)]" aria-label="Active" />
  * ```
  *
  * @example
@@ -140,7 +145,7 @@ export interface StatusDotProps
  */
 export const StatusDot = ({
   className,
-  status = "default",
+  intent = "neutral",
   size = "sm",
   appearance = "solid",
   "aria-label": ariaLabel,
@@ -151,19 +156,19 @@ export const StatusDot = ({
   const getEffectiveAriaLabel = () => {
     if (ariaHidden) return undefined;
     if (ariaLabel) return ariaLabel;
-    return t(`statusDot.${status ?? "none"}`);
+    return t(`statusDot.${intent ?? "none"}`);
   };
 
   return (
     <div
       data-slot="status-dot"
-      data-status={status}
+      data-intent={intent}
       data-size={size}
       data-appearance={appearance}
       role="img"
       aria-label={getEffectiveAriaLabel()}
       aria-hidden={ariaHidden}
-      className={cn(statusDotVariance({ status, size, appearance }), className)}
+      className={cn(statusDotVariance({ intent, size, appearance }), className)}
       {...props}
     />
   );

@@ -9,50 +9,44 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 import type { ComponentProps } from "react";
+import { intents } from "@/theme/intents";
 import { cn } from "@/utils/className";
 import type { AsChildProp } from "@/utils/misc";
 
 export const badgeVariance = cva(
-  "inline-flex items-center justify-center border transition focus-ring",
+  "inline-flex items-center justify-center border transition focus-ring focus-visible:ring-intent-focus disabled:pointer-events-none disabled:opacity-50 interactive:cursor-pointer interactive:active:scale-95",
   {
     variants: {
       /**
-       * Controls the visual variant of the badge.
-       * - `default`: filled with primary color.
-       * - `secondary`: filled with secondary color.
-       * - `success`: filled with success color.
-       *    Should be used for indicating positive and successful statues.
-       * - `successLight`: filled with success color of reduced opacity.
-       *    Should be used for indicating positive and successful statues.
-       * - `warning`: filled with warning color.
-       *    Should be used for bringing users' attention to potential upcoming problems or semi-success statuses.
-       * - `warningLight`: filled with warning color of reduced opacity.
-       *    Should be used for bringing users' attention to potential upcoming problems or semi-negative statuses.
-       * - `destructive`: filled with destructive color.
-       *    Should be used for indicating negative and unsuccessful statues.
-       * - `destructiveLight`: filled with destructive color of reduced opacity.
-       *    Should be used for indicating negative and unsuccessful statues.
-       * - `outline`: bordered, transparent fill
+       * Controls the visual style of the badge, in the colors of its `intent`.
+       * - `solid`: filled.
+       * - `subtle`: quiet fill.
+       * - `outline`: bordered, transparent fill.
        *
-       * @default "default"
+       * Hover colors only apply to interactive badges, see {@link BadgeProps#interactive|interactive}.
+       *
+       * @default "solid"
        */
       variant: {
-        default:
-          "border-transparent bg-primary text-primary-foreground shadow-sm hover:bg-primary/80",
-        secondary:
-          "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        success:
-          "border-transparent bg-success text-success-foreground shadow-sm hover:bg-success/80",
-        successLight: "border-transparent bg-success/10 text-success",
-        warning:
-          "border-transparent bg-warning text-warning-foreground shadow-sm hover:bg-warning/80",
-        warningLight: "border-transparent bg-warning/10 text-warning-dark",
-        destructive:
-          "border-transparent bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/80",
-        destructiveLight:
-          "border-transparent bg-destructive/10 text-destructive",
-        outline: "text-foreground",
+        solid:
+          "border-transparent bg-intent-solid text-intent-on-solid shadow-sm interactive:hover:bg-intent-solid-hover",
+        subtle:
+          "border-transparent bg-intent-subtle text-intent-text interactive:hover:bg-intent-subtle-hover",
+        outline:
+          "border-intent-border text-intent-text interactive:hover:bg-intent-subtle",
       },
+      /**
+       * Controls the meaning of the badge, and with it the color.
+       * - `neutral`: every label without a special meaning.
+       * - `brand`: labels that promote the application.
+       * - `success`: positive and successful statuses.
+       * - `warning`: potential upcoming problems or semi-success statuses.
+       * - `danger`: negative and unsuccessful statuses.
+       * - `info`: information without a judgement.
+       *
+       * @default "neutral"
+       */
+      intent: intents,
       /**
        * Affects padding, font size, border radius and gap.
        * - `sm`
@@ -66,7 +60,8 @@ export const badgeVariance = cva(
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "solid",
+      intent: "neutral",
       size: "sm",
     },
   },
@@ -75,11 +70,26 @@ export const badgeVariance = cva(
 export interface BadgeProps
   extends ComponentProps<"div">, VariantProps<typeof badgeVariance> {
   asChild?: AsChildProp;
+  /**
+   * Controls the pointer cursor and the hover and pressed feedback.
+   *
+   * By default, a badge is interactive when it has an `onClick` handler,
+   * or when it is rendered as a link or an enabled button with {@link BadgeProps#asChild|asChild}.
+   * Every other badge is a static label.
+   * Pass `true` or `false` to override the default.
+   *
+   * The keyboard focus ring shows on every badge that can receive focus.
+   * A `div` with a click handler cannot, so render a `button` or a link with `asChild` for actions that keyboard users need.
+   */
+  interactive?: boolean;
 }
 
 /**
  * A status descriptor for UI elements.
  * Badges are used to highlight an item's status for quick recognition.
+ *
+ * A badge is a static label by default and shows no hover feedback.
+ * It becomes {@link BadgeProps#interactive|interactive} with a click handler, or as a link or a button rendered with `asChild`.
  *
  * @example
  * ```tsx
@@ -89,11 +99,10 @@ export interface BadgeProps
  *
  * @example
  * ```tsx
- * // Different variants
- * <Badge variant="secondary">Secondary</Badge>
- * <Badge variant="destructive">Error</Badge>
- * <Badge variant="destructiveLight">Warning</Badge>
- * <Badge variant="outline">Outline</Badge>
+ * // Different styles and meanings
+ * <Badge variant="subtle">Draft</Badge>
+ * <Badge intent="danger">Error</Badge>
+ * <Badge variant="subtle" intent="success">Synced</Badge>
  * ```
  *
  * @example
@@ -105,26 +114,42 @@ export interface BadgeProps
  *
  * @example
  * ```tsx
- * // As child element
+ * // Interactive badge, rendered as a button
  * <Badge asChild>
- *   <button>Click me</button>
+ *   <button type="button" onClick={clearFilter}>Clear filter</button>
+ * </Badge>
+ * ```
+ *
+ * @example
+ * ```tsx
+ * // Interactive badge, rendered as a link
+ * <Badge variant="outline" asChild>
+ *   <a href="/studies?status=active">Active</a>
  * </Badge>
  * ```
  */
 export const Badge = ({
   className,
-  variant = "default",
+  variant = "solid",
+  intent = "neutral",
   size = "sm",
   asChild,
+  interactive,
+  onClick,
   ...props
 }: BadgeProps) => {
   const Component = asChild ? Slot.Root : "div";
+  // Links and buttons are matched by the `interactive` variant in CSS, so the children need no inspection.
+  const isInteractive = interactive ?? (onClick ? true : undefined);
   return (
     <Component
       data-slot="badge"
       data-variant={variant}
+      data-intent={intent}
       data-size={size}
-      className={cn(badgeVariance({ variant, size }), className)}
+      data-interactive={isInteractive}
+      className={cn(badgeVariance({ variant, intent, size }), className)}
+      onClick={onClick}
       {...props}
     />
   );

@@ -44,7 +44,7 @@ export const BeforeUnload = () => {
 
   return (
     <div className="space-y-4">
-      <p className="text-muted-foreground text-sm">
+      <p className="text-foreground-muted text-sm">
         Click “Enable protection”, then try refreshing/closing the tab to see
         the native prompt.
       </p>

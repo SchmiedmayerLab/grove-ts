@@ -36,7 +36,7 @@ export const InputOTPRoot = ({
   <OTPInput
     data-slot="input-otp"
     containerClassName={cn(
-      "flex items-center gap-1.5 has-disabled:opacity-50",
+      "group/input-otp flex items-center gap-1.5 has-disabled:opacity-50",
       containerClassName,
     )}
     className={cn("disabled:cursor-not-allowed", className)}
@@ -108,8 +108,11 @@ export const InputOTPSlot = ({
     <div
       data-slot="input-otp-slot"
       className={cn(
-        "flex items-center justify-center border-input relative size-10 border-y border-r text-sm transition-all first:rounded-l-md first:border-l last:rounded-r-md",
-        isActive && "ring-ring z-10 ring-2",
+        "flex items-center justify-center border-neutral-border relative size-10 border-y border-r text-sm transition-all first:rounded-l-md first:border-l last:rounded-r-md",
+        // The hidden input of InputOTPRoot carries aria-invalid, so the slots follow it.
+        "group-has-aria-invalid/input-otp:border-danger-solid",
+        isActive &&
+          "ring-focus group-has-aria-invalid/input-otp:ring-danger-text z-10 ring-2",
         className,
       )}
       {...props}
@@ -145,7 +148,7 @@ export const InputOTPSlot = ({
  */
 export const InputOTPSeparator = ({ ...props }: ComponentProps<"div">) => (
   <div data-slot="input-otp-separator" role="separator" {...props}>
-    <Minus className="text-muted-foreground w-4" />
+    <Minus className="text-foreground-muted w-4" />
   </div>
 );
 

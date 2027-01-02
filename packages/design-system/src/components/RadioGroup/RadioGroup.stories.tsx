@@ -68,7 +68,7 @@ export const CustomLabels: Story = {
         label: (
           <div className="flex flex-col">
             <span className="font-medium">Basic Plan</span>
-            <span className="text-muted-foreground text-xs">$10/month</span>
+            <span className="text-foreground-muted text-xs">$10/month</span>
           </div>
         ),
         value: "basic",
@@ -77,7 +77,7 @@ export const CustomLabels: Story = {
         label: (
           <div className="flex flex-col">
             <span className="font-medium">Premium Plan</span>
-            <span className="text-muted-foreground text-xs">$20/month</span>
+            <span className="text-foreground-muted text-xs">$20/month</span>
           </div>
         ),
         value: "premium",
@@ -86,7 +86,7 @@ export const CustomLabels: Story = {
         label: (
           <div className="flex flex-col">
             <span className="font-medium">Enterprise Plan</span>
-            <span className="text-muted-foreground text-xs">$50/month</span>
+            <span className="text-foreground-muted text-xs">$50/month</span>
           </div>
         ),
         value: "enterprise",
@@ -106,5 +106,16 @@ export const HorizontalWrapped: Story = {
   args: {
     direction: "row",
     className: "max-w-40",
+  },
+};
+
+export const Brand: Story = {
+  args: {
+    intent: "brand",
+    defaultValue: "small",
+    options: [
+      { label: "Small", value: "small" },
+      { label: "Large", value: "large" },
+    ],
   },
 };

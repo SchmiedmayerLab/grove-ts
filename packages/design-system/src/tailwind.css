@@ -19,37 +19,251 @@ SPDX-License-Identifier: MIT
   GroveProvider overrides them on the document root when a color scheme or theme is set.
 */
 @theme static {
-  --color-surface: rgb(250 250 249);
-  --color-surface-primary: rgb(255 255 255);
-  --color-foreground: rgb(9 4 4);
-  --color-card: rgb(255 255 255);
-  --color-card-foreground: rgb(9 4 4);
-  --color-popover: rgb(255 255 255);
-  --color-popover-foreground: rgb(9 4 4);
-  --color-primary: rgb(62 176 85);
-  --color-primary-foreground: rgb(243 243 243);
-  --color-secondary: rgb(242 240 240);
-  --color-secondary-foreground: rgb(30 15 15);
-  --color-muted: rgb(242 240 240);
-  --color-muted-foreground: rgb(159 159 159);
-  --color-accent: rgb(242 240 240);
-  --color-accent-foreground: rgb(30 15 15);
-  --color-border: rgb(232 215 221);
-  --color-input: rgb(232 215 221);
-  --color-destructive: rgb(222 65 38);
-  --color-destructive-foreground: rgb(243 243 243);
-  --color-success: rgb(34 197 94);
-  --color-success-foreground: rgb(243 243 243);
-  --color-warning: rgb(252 211 3);
-  --color-warning-dark: rgb(153 101 21);
-  --color-warning-foreground: rgb(9 4 4);
-  --color-inverted: rgb(9 4 4);
-  --color-inverted-foreground: rgb(243 243 243);
-  --color-ring: rgb(62 176 85);
+  --color-page: rgb(250 250 249);
+  --color-sunken: rgb(244 242 240);
+  --color-raised: rgb(255 255 255);
+  --color-overlay: rgb(255 255 255);
+  --color-overlay-highlight: color-mix(
+    in oklab,
+    var(--color-neutral-solid) 7%,
+    var(--color-overlay)
+  );
+  --color-foreground: rgb(26 22 21);
+  --color-foreground-muted: rgb(119 114 112);
+  --color-line: rgb(229 225 223);
+  --color-control: rgb(143 137 134);
+  --color-focus: rgb(43 39 37);
+  --color-neutral-solid: rgb(43 39 37);
+  --color-neutral-on-solid: rgb(255 255 255);
+  --color-neutral-text: rgb(26 22 21);
+  --color-neutral-solid-hover: color-mix(
+    in oklab,
+    var(--color-neutral-solid) 86%,
+    var(--color-neutral-on-solid)
+  );
+  --color-neutral-subtle: color-mix(
+    in oklab,
+    var(--color-neutral-solid) 7%,
+    var(--color-raised)
+  );
+  --color-neutral-subtle-hover: color-mix(
+    in oklab,
+    var(--color-neutral-solid) 6%,
+    var(--color-neutral-subtle)
+  );
+  --color-neutral-border: color-mix(
+    in oklab,
+    var(--color-neutral-solid) 22%,
+    var(--color-raised)
+  );
+  --color-brand-solid: rgb(140 21 21);
+  --color-brand-on-solid: rgb(255 255 255);
+  --color-brand-text: rgb(140 21 21);
+  --color-brand-solid-hover: color-mix(
+    in oklab,
+    var(--color-brand-solid) 86%,
+    black
+  );
+  --color-brand-subtle: color-mix(
+    in oklab,
+    var(--color-brand-solid) 10%,
+    var(--color-raised)
+  );
+  --color-brand-subtle-hover: color-mix(
+    in oklab,
+    var(--color-brand-solid) 6%,
+    var(--color-brand-subtle)
+  );
+  --color-brand-border: color-mix(
+    in oklab,
+    var(--color-brand-solid) 40%,
+    var(--color-raised)
+  );
+  --color-danger-solid: rgb(196 40 28);
+  --color-danger-on-solid: rgb(255 255 255);
+  --color-danger-text: rgb(179 38 27);
+  --color-danger-solid-hover: color-mix(
+    in oklab,
+    var(--color-danger-solid) 86%,
+    black
+  );
+  --color-danger-subtle: color-mix(
+    in oklab,
+    var(--color-danger-solid) 10%,
+    var(--color-raised)
+  );
+  --color-danger-subtle-hover: color-mix(
+    in oklab,
+    var(--color-danger-solid) 6%,
+    var(--color-danger-subtle)
+  );
+  --color-danger-border: color-mix(
+    in oklab,
+    var(--color-danger-solid) 40%,
+    var(--color-raised)
+  );
+  --color-success-solid: rgb(10 124 72);
+  --color-success-on-solid: rgb(255 255 255);
+  --color-success-text: rgb(14 100 60);
+  --color-success-solid-hover: color-mix(
+    in oklab,
+    var(--color-success-solid) 86%,
+    black
+  );
+  --color-success-subtle: color-mix(
+    in oklab,
+    var(--color-success-solid) 12%,
+    var(--color-raised)
+  );
+  --color-success-subtle-hover: color-mix(
+    in oklab,
+    var(--color-success-solid) 6%,
+    var(--color-success-subtle)
+  );
+  --color-success-border: color-mix(
+    in oklab,
+    var(--color-success-solid) 40%,
+    var(--color-raised)
+  );
+  --color-warning-solid: rgb(242 179 44);
+  --color-warning-on-solid: rgb(43 29 0);
+  --color-warning-text: rgb(132 84 0);
+  --color-warning-solid-hover: color-mix(
+    in oklab,
+    var(--color-warning-solid) 86%,
+    black
+  );
+  --color-warning-subtle: color-mix(
+    in oklab,
+    var(--color-warning-solid) 22%,
+    var(--color-raised)
+  );
+  --color-warning-subtle-hover: color-mix(
+    in oklab,
+    var(--color-warning-solid) 6%,
+    var(--color-warning-subtle)
+  );
+  --color-warning-border: color-mix(
+    in oklab,
+    var(--color-warning-solid) 60%,
+    var(--color-raised)
+  );
+  --color-info-solid: rgb(0 108 184);
+  --color-info-on-solid: rgb(255 255 255);
+  --color-info-text: rgb(0 92 158);
+  --color-info-solid-hover: color-mix(
+    in oklab,
+    var(--color-info-solid) 86%,
+    black
+  );
+  --color-info-subtle: color-mix(
+    in oklab,
+    var(--color-info-solid) 10%,
+    var(--color-raised)
+  );
+  --color-info-subtle-hover: color-mix(
+    in oklab,
+    var(--color-info-solid) 6%,
+    var(--color-info-subtle)
+  );
+  --color-info-border: color-mix(
+    in oklab,
+    var(--color-info-solid) 40%,
+    var(--color-raised)
+  );
+}
+
+/*
+  The slots of the role that the closest `intent-*` class selects, so that a component combines every style with every role.
+*/
+@theme inline {
+  --color-intent-solid: var(--intent-solid);
+  --color-intent-solid-hover: var(--intent-solid-hover);
+  --color-intent-on-solid: var(--intent-on-solid);
+  --color-intent-text: var(--intent-text);
+  --color-intent-subtle: var(--intent-subtle);
+  --color-intent-subtle-hover: var(--intent-subtle-hover);
+  --color-intent-border: var(--intent-border);
+  --color-intent-focus: var(--intent-focus);
+}
+
+@utility intent-neutral {
+  --intent-solid: var(--color-neutral-solid);
+  --intent-solid-hover: var(--color-neutral-solid-hover);
+  --intent-on-solid: var(--color-neutral-on-solid);
+  --intent-text: var(--color-neutral-text);
+  --intent-subtle: var(--color-neutral-subtle);
+  --intent-subtle-hover: var(--color-neutral-subtle-hover);
+  --intent-border: var(--color-neutral-border);
+  --intent-focus: var(--color-focus);
+}
+
+@utility intent-brand {
+  --intent-solid: var(--color-brand-solid);
+  --intent-solid-hover: var(--color-brand-solid-hover);
+  --intent-on-solid: var(--color-brand-on-solid);
+  --intent-text: var(--color-brand-text);
+  --intent-subtle: var(--color-brand-subtle);
+  --intent-subtle-hover: var(--color-brand-subtle-hover);
+  --intent-border: var(--color-brand-border);
+  --intent-focus: var(--color-brand-text);
+}
+
+@utility intent-danger {
+  --intent-solid: var(--color-danger-solid);
+  --intent-solid-hover: var(--color-danger-solid-hover);
+  --intent-on-solid: var(--color-danger-on-solid);
+  --intent-text: var(--color-danger-text);
+  --intent-subtle: var(--color-danger-subtle);
+  --intent-subtle-hover: var(--color-danger-subtle-hover);
+  --intent-border: var(--color-danger-border);
+  --intent-focus: var(--color-danger-text);
+}
+
+@utility intent-success {
+  --intent-solid: var(--color-success-solid);
+  --intent-solid-hover: var(--color-success-solid-hover);
+  --intent-on-solid: var(--color-success-on-solid);
+  --intent-text: var(--color-success-text);
+  --intent-subtle: var(--color-success-subtle);
+  --intent-subtle-hover: var(--color-success-subtle-hover);
+  --intent-border: var(--color-success-border);
+  --intent-focus: var(--color-success-text);
+}
+
+@utility intent-warning {
+  --intent-solid: var(--color-warning-solid);
+  --intent-solid-hover: var(--color-warning-solid-hover);
+  --intent-on-solid: var(--color-warning-on-solid);
+  --intent-text: var(--color-warning-text);
+  --intent-subtle: var(--color-warning-subtle);
+  --intent-subtle-hover: var(--color-warning-subtle-hover);
+  --intent-border: var(--color-warning-border);
+  --intent-focus: var(--color-warning-text);
+}
+
+@utility intent-info {
+  --intent-solid: var(--color-info-solid);
+  --intent-solid-hover: var(--color-info-solid-hover);
+  --intent-on-solid: var(--color-info-on-solid);
+  --intent-text: var(--color-info-text);
+  --intent-subtle: var(--color-info-subtle);
+  --intent-subtle-hover: var(--color-info-subtle-hover);
+  --intent-border: var(--color-info-border);
+  --intent-focus: var(--color-info-text);
 }
 
 @utility focus-ring {
-  @apply ring-offset-surface focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden;
+  @apply ring-offset-page focus-visible:ring-focus focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden;
+}
+
+/*
+  Look of a form control that is marked with aria-invalid.
+*/
+@utility invalid-state {
+  &[aria-invalid="true"] {
+    @apply border-danger-solid focus-visible:ring-danger-text;
+  }
 }
 
 @utility no-scrollbar {
@@ -122,11 +336,37 @@ SPDX-License-Identifier: MIT
 }
 
 /*
+  Matches elements that users can activate: links, enabled buttons, and elements marked with data-interactive="true".
+  data-interactive="false" opts an element out.
+  Components that are static by default, like Badge, use it to show pointer, hover, and active feedback only where it applies.
+*/
+@custom-variant interactive (&:is(:any-link, button:enabled, [data-interactive="true"]):not([data-interactive="false"]));
+
+/*
+  Keeps only the fade of tw-animate-css enter and exit animations when the user prefers reduced motion.
+  Slides, zooms, and rotations are reset, so the element appears and disappears in place.
+  The entrance utilities below include it; use it next to animate-in and animate-out in custom animations.
+*/
+@utility reduced-motion-fade {
+  @media (prefers-reduced-motion: reduce) {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-enter-rotate: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-exit-rotate: 0 !important;
+  }
+}
+
+/*
   Utility for data-state based fade in animations.
   RadixUI components use it.
+  With reduced motion, only the fade remains.
 */
 @utility animate-entrance-fade {
-  @apply data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0;
+  @apply reduced-motion-fade data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0;
 }
 
 /*

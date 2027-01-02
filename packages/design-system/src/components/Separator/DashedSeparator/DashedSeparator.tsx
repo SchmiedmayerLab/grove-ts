@@ -89,7 +89,7 @@ export const DashedSeparator = ({
     orientation={orientation}
     className={cn(
       // We need this CSS variable so the bg class is applied in projects without a 'border' color var in the Tailwind config
-      "[--default-border-color:var(--color-border)]",
+      "[--default-border-color:var(--color-line)]",
       orientation === "vertical" ? "[--tilt:0deg]" : "[--tilt:90deg]",
       "bg-[linear-gradient(var(--tilt),var(--dash-color,var(--default-border-color)),var(--dash-color,var(--default-border-color))_calc(100%_-_var(--dash-gap,--spacing(1))),transparent_calc(100%_-_var(--dash-gap,--spacing(1))),transparent_100%)]",
       "bg-[length:var(--dash-size,--spacing(4))_var(--dash-size,--spacing(4))]",

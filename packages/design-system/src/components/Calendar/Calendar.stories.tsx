@@ -24,6 +24,9 @@ export const Default = () => {
   return <Calendar mode="single" selected={date} onSelect={setDate} />;
 };
 
+/**
+ * The time input is named "Time" for assistive technology.
+ */
 export const WithTimePicker = () => {
   const [date, setDate] = useState<Date | undefined>(() => new Date());
   return (

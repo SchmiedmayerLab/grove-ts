@@ -46,7 +46,7 @@ export const NoPadding: Story = {
     <div className="flex gap-6">
       {[true, false].map((padding) => (
         <div key={String(padding)} className="space-y-2">
-          <p className="text-muted-foreground text-xs">
+          <p className="text-foreground-muted text-xs">
             {padding ? "Default padding" : "padding={false}"}
           </p>
           <div className="w-64 rounded-md border">

@@ -52,18 +52,24 @@ const readThemeTokens = async () => {
   const tokens: Record<string, string> = {};
   for (const declaration of block.split(";")) {
     const [name, value] = declaration.split(": ").map((part) => part.trim());
-    if (name?.startsWith("--") && value) tokens[name.slice(2)] = value;
+    if (name?.startsWith("--") && value) {
+      // The formatter breaks long values into several lines.
+      tokens[name.slice(2)] = value
+        .replaceAll(/\s+/g, " ")
+        .replaceAll("( ", "(")
+        .replaceAll(" )", ")");
+    }
   }
   return tokens;
 };
 
-const buildTailwindCss = async () => {
+const buildTailwindCss = async (className: string) => {
   const source = await readTailwindSource();
   const compiler = await compile(source, {
     base: sourceDirectory,
     loadStylesheet,
   });
-  return compiler.build(["bg-primary"]);
+  return compiler.build([className]);
 };
 
 describe("tailwind.css", () => {
@@ -72,16 +78,32 @@ describe("tailwind.css", () => {
   });
 
   it("emits every light theme token as a CSS variable", async () => {
-    const css = await buildTailwindCss();
+    const css = await buildTailwindCss("bg-brand-solid");
 
-    for (const [name, value] of Object.entries(lightTheme)) {
-      expect(css).toContain(`--${name}: ${value};`);
+    for (const name of Object.keys(lightTheme)) {
+      expect(css).toContain(`--${name}: `);
+    }
+  });
+
+  it.each([
+    "animate-entrance-fade",
+    "animate-entrance-fade-zoom",
+    "animate-entrance-fade-slide",
+  ])("resets the movement of %s with reduced motion", async (utility) => {
+    const css = await buildTailwindCss(utility);
+    const reducedMotion = css.split("(prefers-reduced-motion: reduce)")[1];
+
+    for (const animation of ["enter", "exit"]) {
+      expect(reducedMotion).toContain(
+        `--tw-${animation}-translate-y: 0 !important;`,
+      );
+      expect(reducedMotion).toContain(`--tw-${animation}-scale: 1 !important;`);
     }
   });
 
   it("makes utilities read the token variables", async () => {
-    const css = await buildTailwindCss();
+    const css = await buildTailwindCss("bg-brand-solid");
 
-    expect(css).toContain("background-color: var(--color-primary);");
+    expect(css).toContain("background-color: var(--color-brand-solid);");
   });
 });

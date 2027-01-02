@@ -12,3 +12,4 @@
  * @packageDocumentation
  */
 export * from "./DropdownMenu";
+export * from "./DropdownMenuActionItems";

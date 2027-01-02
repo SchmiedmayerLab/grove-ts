@@ -7,6 +7,7 @@
 //
 
 import type { Meta, StoryObj } from "@storybook/react";
+import { action } from "storybook/actions";
 import { StatusDot, type StatusDotProps } from "../StatusDot";
 import { Badge, type BadgeProps } from "./Badge";
 
@@ -22,24 +23,99 @@ export default meta;
 
 type Story = StoryObj<typeof Badge>;
 
-export const Default: Story = { args: { variant: "default" } };
-export const Secondary: Story = { args: { variant: "secondary" } };
-export const Success: Story = { args: { variant: "success" } };
-export const SuccessLight: Story = { args: { variant: "successLight" } };
-export const Warning: Story = { args: { variant: "warning" } };
-export const WarningLight: Story = { args: { variant: "warningLight" } };
-export const Destructive: Story = { args: { variant: "destructive" } };
-export const DestructiveLight: Story = {
-  args: { variant: "destructiveLight" },
-};
+export const Solid: Story = { args: { variant: "solid" } };
+export const Subtle: Story = { args: { variant: "subtle" } };
 export const Outline: Story = { args: { variant: "outline" } };
+
+const variants = ["solid", "subtle", "outline"] as const;
+const intents = [
+  "neutral",
+  "brand",
+  "success",
+  "warning",
+  "danger",
+  "info",
+] as const;
+
+/**
+ * Every style works with every intent.
+ */
+export const StylesAndIntents: Story = {
+  render: (args) => (
+    <div className="grid w-fit grid-cols-3 gap-3">
+      {intents.flatMap((intent) =>
+        variants.map((variant) => (
+          <Badge
+            key={`${variant}-${intent}`}
+            {...args}
+            variant={variant}
+            intent={intent}
+          >
+            {intent}
+          </Badge>
+        )),
+      )}
+    </div>
+  ),
+};
 
 export const Sm: Story = { args: { size: "sm" } };
 export const Lg: Story = { args: { size: "lg" } };
 
+/**
+ * A badge is interactive when it is rendered as a link or a button with `asChild`, or when it has a click handler.
+ * Interactive badges show a pointer cursor, hover and pressed feedback, and the keyboard focus ring in every variant.
+ * Prefer a `button` or a link for actions, because a `div` with a click handler cannot be reached with the keyboard.
+ */
+export const Interactive: Story = {
+  render: (args) => (
+    <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 text-sm">
+      <span>Button</span>
+      <div className="flex flex-wrap gap-2">
+        {variants.map((variant) => (
+          <Badge key={variant} {...args} variant={variant} asChild>
+            <button type="button">{variant}</button>
+          </Badge>
+        ))}
+      </div>
+      <span>Link</span>
+      <div className="flex flex-wrap gap-2">
+        {variants.map((variant) => (
+          <Badge key={variant} {...args} variant={variant} asChild>
+            <a href="#interactive">{variant}</a>
+          </Badge>
+        ))}
+      </div>
+      <span>Click handler</span>
+      <div className="flex flex-wrap gap-2">
+        {variants.map((variant) => (
+          <Badge
+            key={variant}
+            {...args}
+            variant={variant}
+            onClick={action("onClick")}
+          >
+            {variant}
+          </Badge>
+        ))}
+      </div>
+      <span>Disabled button</span>
+      <div className="flex flex-wrap gap-2">
+        {variants.map((variant) => (
+          <Badge key={variant} {...args} variant={variant} asChild>
+            <button type="button" disabled>
+              {variant}
+            </button>
+          </Badge>
+        ))}
+      </div>
+    </div>
+  ),
+};
+
 type StoryWithStatusDot = StoryObj<
   BadgeProps & {
-    statusDotStatus: StatusDotProps["status"];
+    statusDotIntent: StatusDotProps["intent"];
     statusDotAppearance: StatusDotProps["appearance"];
     statusDotSize: StatusDotProps["size"];
   }
@@ -49,14 +125,14 @@ export const WithStatusDot: StoryWithStatusDot = {
   args: {
     variant: "outline",
     children: "Published",
-    statusDotStatus: "success",
+    statusDotIntent: "success",
     statusDotAppearance: "glow",
     statusDotSize: "sm",
   },
   argTypes: {
-    statusDotStatus: {
+    statusDotIntent: {
       control: { type: "select" },
-      options: ["default", "primary", "success", "warning", "destructive"],
+      options: ["neutral", "brand", "success", "warning", "danger", "info"],
     },
     statusDotAppearance: {
       control: { type: "select" },
@@ -69,14 +145,14 @@ export const WithStatusDot: StoryWithStatusDot = {
   },
   render: ({
     statusDotSize,
-    statusDotStatus,
+    statusDotIntent,
     statusDotAppearance,
     children,
     ...args
   }) => (
     <Badge {...args}>
       <StatusDot
-        status={statusDotStatus}
+        intent={statusDotIntent}
         appearance={statusDotAppearance}
         size={statusDotSize}
       />

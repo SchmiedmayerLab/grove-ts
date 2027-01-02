@@ -111,7 +111,7 @@ export const avatarVariance = cva("relative flex shrink-0", {
  * @example
  * ```tsx
  * // With overlay (e.g., status badge)
- * <Avatar name="John Doe" overlay={<Badge variant="success" />} />
+ * <Avatar name="John Doe" overlay={<Badge intent="success" />} />
  * ```
  *
  * @example
@@ -169,7 +169,7 @@ export const Avatar = ({
         {fallbackContent ? (
           <div
             data-slot="avatar-fallback"
-            className="bg-muted flex size-full items-center justify-center rounded-full"
+            className="bg-neutral-subtle flex size-full items-center justify-center rounded-full"
           >
             {fallbackContent}
           </div>

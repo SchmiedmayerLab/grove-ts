@@ -45,13 +45,13 @@ describe("Toaster", () => {
     const title = await screen.findByText("Themed");
     const toaster = title.closest<HTMLElement>("[data-sonner-toaster]");
     expect(toaster?.style.getPropertyValue("--normal-bg")).toBe(
-      "var(--color-popover)",
+      "var(--color-overlay)",
     );
     expect(toaster?.style.getPropertyValue("--normal-border")).toBe(
-      "var(--color-border)",
+      "var(--color-line)",
     );
     expect(toaster?.style.getPropertyValue("--normal-text")).toBe(
-      "var(--color-popover-foreground)",
+      "var(--color-foreground)",
     );
     expect(toaster?.style.fontFamily).toBe("inherit");
     expect(toaster?.style.zIndex).toBe("5");

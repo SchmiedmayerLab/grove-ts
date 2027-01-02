@@ -186,4 +186,21 @@ describe("CheckboxGroup component", () => {
     expect(checkboxes[0]).not.toBeDisabled();
     expect(checkboxes[1]).toBeDisabled();
   });
+
+  it("passes its intent to the options, unless an option has its own", () => {
+    render(
+      <CheckboxGroup
+        intent="brand"
+        options={[
+          { label: "Open", value: "open" },
+          { label: "Closed", value: "closed", intent: "neutral" },
+        ]}
+      />,
+    );
+
+    const getIntent = (name: string) =>
+      screen.getByRole("checkbox", { name }).dataset.intent;
+    expect(getIntent("Open")).toBe("brand");
+    expect(getIntent("Closed")).toBe("neutral");
+  });
 });

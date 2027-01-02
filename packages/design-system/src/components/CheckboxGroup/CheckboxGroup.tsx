@@ -10,6 +10,7 @@ import { useControllableState } from "@radix-ui/react-use-controllable-state";
 import type { ComponentProps, ReactNode } from "react";
 import { Checkbox } from "@/components/Checkbox";
 import { SideLabel } from "@/components/SideLabel";
+import type { SelectionIntent } from "@/theme/intents";
 import { cn } from "@/utils/className";
 
 const emptyCheckboxValues: never[] = [];
@@ -68,6 +69,12 @@ export interface CheckboxGroupProps<
    * @default "column"
    */
   direction?: "row" | "column";
+  /**
+   * Color of the checked options.
+   *
+   * @default The `defaultIntent` of `GroveProvider`
+   */
+  intent?: SelectionIntent;
 }
 
 /**
@@ -94,6 +101,7 @@ export const CheckboxGroup = <T extends string | number>({
   onChange,
   defaultValue = emptyCheckboxValues,
   className,
+  intent,
   direction = "column",
   ...props
 }: CheckboxGroupProps<T>) => {
@@ -125,6 +133,7 @@ export const CheckboxGroup = <T extends string | number>({
       {options.map(({ label, ...checkboxProps }) => (
         <SideLabel key={checkboxProps.value} label={label}>
           <Checkbox
+            intent={intent}
             {...checkboxProps}
             checked={value.includes(checkboxProps.value)}
             onCheckedChange={(isChecked) =>

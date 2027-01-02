@@ -14,9 +14,19 @@ import {
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { GroveProvider, type GroveContextType } from "@/GroveProvider";
+import type { ColorScheme } from "@/theme/utils";
 
 interface TestProvidersProps {
   children: ReactNode;
+  /**
+   * Color scheme of the GroveProvider.
+   * Leave it out for the provider's light default.
+   */
+  colorScheme?: ColorScheme;
+  /**
+   * Element that receives the theme instead of the document root.
+   */
+  root?: HTMLElement | null;
 }
 
 const queryClient = new QueryClient();
@@ -30,9 +40,19 @@ const groveProviderContext: GroveContextType = {
 /**
  * Renders all required context providers for test environments.
  */
-export const TestProviders = ({ children }: TestProvidersProps) => (
+export const TestProviders = ({
+  children,
+  colorScheme,
+  root,
+}: TestProvidersProps) => (
   <QueryClientProvider client={queryClient}>
-    <GroveProvider {...groveProviderContext}>{children}</GroveProvider>
+    <GroveProvider
+      {...groveProviderContext}
+      colorScheme={colorScheme}
+      root={root}
+    >
+      {children}
+    </GroveProvider>
   </QueryClientProvider>
 );
 
