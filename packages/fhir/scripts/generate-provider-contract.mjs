@@ -1,0 +1,264 @@
+//
+// This source file is part of the Grove open-source project
+//
+// SPDX-FileCopyrightText: 2026 Stanford University and the project authors (see CONTRIBUTORS.md)
+//
+// SPDX-License-Identifier: MIT
+//
+
+/**
+ * Projects the pinned Grove FHIR release into the constants of the exchange protocol and the
+ * measurements and source rows of the connected providers.
+ *
+ *   node scripts/generate-provider-contract.mjs           rewrite the contract
+ *   node scripts/generate-provider-contract.mjs --check   fail if it is stale
+ */
+
+import { readFile, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import process, { argv, stdout } from "node:process";
+import { fileURLToPath } from "node:url";
+import { formatSource } from "./format-source.mjs";
+import { contract, pin, verifyRelease } from "./grove-fhir-release.mjs";
+
+const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+await verifyRelease();
+const { value: adapter } = await contract("catalog/providers-adapter.json");
+const { value: catalog } = await contract("catalog/measurement-catalog.json");
+const { value: exchange } = await contract("catalog/exchange-protocol.json");
+for (const { schemaVersion, version } of [adapter, catalog, exchange]) {
+  if (schemaVersion !== 0) {
+    throw new Error(
+      `A catalog has the unknown schema version ${schemaVersion}.`,
+    );
+  }
+  if (version !== pin.version) {
+    throw new Error(
+      `A catalog has the version ${version}, not ${pin.version}.`,
+    );
+  }
+}
+
+const coding = ({ system, code, display }) => ({
+  system,
+  code,
+  ...(display === undefined ? {} : { display }),
+});
+
+const quantity = ({ system, code, unit, valueDomain }) => {
+  const { minimum, maximum, integerOnly } = valueDomain ?? {};
+  for (const bound of [minimum, maximum]) {
+    if (bound && bound.inclusive !== true) {
+      throw new Error(`A bound of ${code} is not inclusive.`);
+    }
+  }
+  return {
+    unit: { unit, system, code },
+    ...(minimum && { minimum: minimum.value }),
+    ...(maximum && { maximum: maximum.value }),
+    ...(integerOnly && { integer: true }),
+  };
+};
+
+const profileUrl = ({ owner = "mobile", profile }) => {
+  const root = catalog.canonicalRoot.replace("/mobile/", "/" + owner + "/");
+  return `${root}/${profile}`;
+};
+
+/** The facts of a measurement an Observation states. */
+const measurement = (row) => ({
+  profile: profileUrl(row),
+  codes: [row.code, ...(row.requiredCodings ?? [])]
+    .filter(
+      (entry, index, all) =>
+        all.findIndex(
+          ({ system, code }) => system === entry.system && code === entry.code,
+        ) === index,
+    )
+    .map(coding),
+  ...(row.category && { category: coding(row.category) }),
+  effective: row.effective,
+  ...(row.quantity && { quantity: quantity(row.quantity) }),
+  ...(row.method && {
+    method: { code: row.method.code, display: row.method.display },
+  }),
+  ...(row.valueKind === "components" && {
+    components: row.components.map((component) => ({
+      id: component.id,
+      code: coding(component),
+      quantity: quantity(component.quantity),
+    })),
+  }),
+});
+
+/**
+ * The conversions the modules scale by hand. A changed text means a changed conversion, so the
+ * generation fails until the module follows it.
+ */
+const SCALED = {
+  "distance.millimeters": "millimetres divided by 1000 to UCUM m",
+  "height.heightMillimeters": "millimetres divided by 10 to UCUM cm",
+  "sleep.summary.minutesAsleep": "minutes divided by 60 to UCUM h",
+  total_sleep_duration: "seconds divided by 3600 to UCUM h",
+  "weight.weightGrams": "grams divided by 1000 to UCUM kg",
+  "getmeas:4": "provider SI value to UCUM cm",
+};
+const UNSCALED = new Set([
+  undefined,
+  "identity UCUM Cel",
+  "identity UCUM kcal",
+  "identity UCUM m",
+  "integer count to UCUM {steps}",
+  "provider integer years to UCUM a",
+  "provider SI value to UCUM a",
+  "provider SI value to UCUM kg",
+  "provider SI value to UCUM m/s",
+  "provider SI value to UCUM mm[Hg]",
+  "provider SI value to UCUM ms",
+  "provider value to UCUM %",
+  "provider value to UCUM /min",
+  "provider value to UCUM Cel",
+  "unitless provider value to the dimensionless UCUM {score} annotation",
+]);
+
+const rows = new Map(catalog.measurements.map((row) => [row.id, row]));
+const used = new Set();
+
+/** An element with its measurement, or with the reason it has no output. */
+const element = (token, { path, status, ...facts }) => {
+  const { measurementIds = [], aggregationMethod = {}, unitConversion } = facts;
+  const expected = SCALED[token] ?? SCALED[path];
+  if (expected ? unitConversion !== expected : !UNSCALED.has(unitConversion)) {
+    throw new Error(`${token} ${path} converts by "${unitConversion}".`);
+  }
+  if (["deferred", "intentionally-unsupported", "unmodeled"].includes(status)) {
+    return { path, omission: "not-admitted" };
+  }
+  if (status === "mapped-standard") {
+    return { path, omission: "not-yet-implemented" };
+  }
+  if (!["platform-exclusive", "supported"].includes(status)) {
+    throw new Error(`${token} ${path} has the unknown status ${status}.`);
+  }
+  if (measurementIds.length !== 1) {
+    throw new Error(`${token} ${path} does not name one measurement.`);
+  }
+  const [id] = measurementIds;
+  const { valueKind } = rows.get(id);
+  if (valueKind === "codeableConcept") {
+    return { path, omission: "not-yet-implemented" };
+  }
+  if (valueKind !== "quantity" && valueKind !== "components") {
+    throw new Error(`${id} has the unknown value kind ${valueKind}.`);
+  }
+  used.add(id);
+  const method = aggregationMethod[id];
+  return { path, measurement: id, ...(method && { method }) };
+};
+
+const sources = Object.fromEntries(
+  adapter.providers.map((provider) => [
+    provider.id,
+    {
+      profile: provider.observationProfile,
+      tokens: Object.fromEntries([
+        ...provider.sourceTypes.map(({ token, elements }) => [
+          token,
+          elements.map((entry) => element(token, entry)),
+        ]),
+        ...(provider.groupedMappings ?? []).map(
+          ({ token, status, measurementIds, outputRole }) => [
+            token,
+            [
+              {
+                ...element(token, {
+                  path: "measure-group",
+                  status,
+                  measurementIds,
+                }),
+                role: outputRole,
+              },
+            ],
+          ],
+        ),
+      ]),
+    },
+  ]),
+);
+// The modules divide the seconds of these durations by hand, so another unit fails the generation.
+for (const id of used) {
+  const unit = { "sleep-duration": "h" }[id] ?? "min";
+  const { code } = rows.get(id).quantity ?? {};
+  if (/sleep(?:-awake)?-duration$/u.test(id) && code !== unit) {
+    throw new Error(`${id} has the unit ${code}, not ${unit}.`);
+  }
+}
+const measurements = Object.fromEntries(
+  [...used].toSorted().map((id) => [id, measurement(rows.get(id))]),
+);
+
+const { identityKinds, domain } = exchange.opaqueIdentity;
+const minted = [
+  "provider-record",
+  "provider-output",
+  "device-snapshot",
+  "record-version",
+];
+const protocol = {
+  identityDomain: domain,
+  identityRoles: Object.fromEntries(
+    minted.map((kind) => [
+      kind,
+      identityKinds.find((entry) => entry.kind === kind).identifierRole,
+    ]),
+  ),
+  identifierRoleSystem: exchange.codeSystems.identifierRole,
+  recordContentDomain: exchange.recordVersion.contentDomain,
+  fullUrlNamespace: exchange.entryIdentity.fullUrl.namespace,
+  bundleProfile: exchange.profiles.activeBundle,
+  provenanceProfile: adapter.conversionProvenanceProfile,
+  entryKeyExtension: exchange.extensions.entryKey,
+  recordVersionExtension: exchange.extensions.recordVersion,
+  providerExtension: adapter.providerExtension.url,
+  sourceTypeExtension: adapter.sourceTypeExtension.url,
+};
+
+const HEADER = `//
+// This source file is part of the Grove open-source project
+//
+// SPDX-FileCopyrightText: 2026 Stanford University and the project authors (see CONTRIBUTORS.md)
+//
+// SPDX-License-Identifier: MIT
+//
+// GENERATED FILE. Run \`pnpm run generate:providers\` after changing the generator or grove-fhir.json.
+//
+
+`;
+const outputs = {
+  "src/exchange/protocol.generated.ts": `${HEADER}/** The constants of the exchange protocol of the Grove FHIR ${pin.version} release. */
+export const protocol = ${JSON.stringify(protocol)} as const;
+`,
+  "src/providers/contract.generated.ts": `${HEADER}import type { Measurement, ProviderSources } from "./contract.js";
+
+/** The measurements the connected providers report, from the Grove FHIR ${pin.version} release. */
+export const measurements: Readonly<Record<string, Measurement>> = ${JSON.stringify(measurements)};
+
+/** The source rows of each provider, from the Grove FHIR ${pin.version} release. */
+export const sources: ProviderSources = ${JSON.stringify(sources)};
+`,
+};
+
+for (const [name, text] of Object.entries(outputs)) {
+  const path = join(PACKAGE_ROOT, name);
+  const source = await formatSource(path, text);
+  if (!argv.includes("--check")) {
+    await writeFile(path, source);
+    stdout.write(`Wrote ${name}\n`);
+  } else if ((await readFile(path, "utf8").catch(() => "")) === source) {
+    stdout.write(`${name} of Grove FHIR ${pin.version} current\n`);
+  } else {
+    stdout.write(`${name} is stale; run pnpm run generate:providers\n`);
+    process.exitCode = 1;
+  }
+}
