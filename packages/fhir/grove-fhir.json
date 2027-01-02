@@ -1,0 +1,10 @@
+{
+  "version": "0.10.0",
+  "commit": "9c640937afaae15933bd40e08262b739cd663ceb",
+  "assets": {
+    "publication-manifest-0.10.0.json": "b53e7cbe272dc861ab914cad0930dfe369e312fcb2cbe9d3ba3eb3910bb89f01",
+    "grove-fhir-machine-contracts-0.10.0.tar.gz": "c44525ce609c7622d57c3eed623d6a1e4cadad054a55fb9c9006fe002a9cafa3",
+    "org.grovealliance.fhir.mobile-0.10.0.tgz": "7fe41b6cabb711196749bad18bed23199d4cfdd00601f71a1a9162f1de39a336",
+    "org.grovealliance.fhir.questionnaire-0.10.0.tgz": "f1967e2a19041f3943f3aa7c0dfa55e931e5adf14914d8c00db03de06cb06dc4"
+  }
+}

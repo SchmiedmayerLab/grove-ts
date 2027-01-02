@@ -13,7 +13,12 @@ export default defineConfig({
   extends: [oxlintNodeConfig],
   overrides: [
     {
-      files: ["src/modules/*.custom.ts", "test/helpers.test.ts"],
+      files: [
+        "src/modules/*.custom.ts",
+        "src/questionnaire-authoring/data.generated.ts",
+        "test/helpers.test.ts",
+        "test/questionnaire-authoring.test.ts",
+      ],
       rules: {
         // These are canonical FHIR code system identifiers, which are `http` URIs by definition.
         "sonarjs/no-clear-text-protocols": "off",

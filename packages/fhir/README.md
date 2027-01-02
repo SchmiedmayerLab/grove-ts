@@ -15,6 +15,7 @@ SPDX-License-Identifier: MIT
 
 [Zod](https://zod.dev) schemas for every FHIR R4 resource and datatype, generated from the HL7 StructureDefinitions of `hl7.fhir.r4.core` 4.0.1.
 The [Grove FHIR Implementation Guides](https://github.com/SchmiedmayerLab/grove-fhir) build on FHIR R4, and so does this package.
+The package also provides the data of these guides that a Questionnaire editor needs.
 
 ## Installation
 
@@ -86,6 +87,25 @@ Every function takes `ReadonlyFhirJson<T>`, so it accepts parsed schema output, 
 `Period` functions treat an absent period or side as unbounded and a malformed side as no period at all.
 `Bundle.resolve` matches an absolute reference, including `urn:uuid:` and versioned ones, against `fullUrl`, and a relative `Type/id` reference against the entry resources.
 
+## Questionnaire Authoring Data
+
+`@schmiedmayerlab/grove-fhir/questionnaire-authoring` provides the facts a Questionnaire editor needs from the [Grove FHIR Implementation Guides](https://github.com/SchmiedmayerLab/grove-fhir), as typed data that needs no Zod at run time.
+
+```typescript
+import { questionnaireAuthoringData } from "@schmiedmayerlab/grove-fhir/questionnaire-authoring";
+
+for (const measurement of questionnaireAuthoringData.measurements) {
+  if (measurement.valueKind === "quantity") {
+    console.log(measurement.title, measurement.quantity.unit);
+  }
+}
+```
+
+`extensions` lists the profile's extension slices, `coverage` the guide's status of every measurement, and `revision` and `packages` the guide release the data comes from.
+A `unitOption` Coding displays its UCUM code; `quantity.unit` is the unit label of the Observation.
+`@schmiedmayerlab/grove-fhir/questionnaire-authoring/schemas` has the Zod schemas of the data.
+The [Grove FHIR notice](GROVE-FHIR-NOTICE.md) covers the LOINC, UCUM and FHIR content.
+
 ## Validation Rules
 
 The schemas check what a StructureDefinition states structurally:
@@ -113,11 +133,15 @@ Decimals are JavaScript numbers after `JSON.parse`, so their lexical precision i
 `scripts/generate-modules.mjs` writes the helper modules, the root namespaces and the package.json subpath exports.
 A hand-written `src/modules/<name>.custom.ts` adds functions to a module; it may not declare a name the generated part declares.
 
+`scripts/generate-questionnaire-authoring.mjs` writes the authoring data from the Grove FHIR release that `grove-fhir.json` pins by version, source commit and SHA-256 digests.
+
 ```sh
 pnpm run generate:zod       # rewrite the generated schemas
 pnpm run check:zod          # fail if they differ from a fresh generation
 pnpm run generate:modules   # rewrite the helper modules and subpath exports
 pnpm run check:modules      # fail if they differ from a fresh generation
+pnpm run generate:authoring # rewrite the authoring data from the pinned release
+pnpm run check:authoring    # fail if it differs from a fresh generation
 ```
 
 Generation fails when the release states one of the implemented invariants with an expression other than the one its implementation was written for.
