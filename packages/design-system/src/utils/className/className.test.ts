@@ -28,20 +28,20 @@ describe("cn", () => {
   });
 
   it("lets later classes override conflicting earlier ones", () => {
-    expect(cn("h-10 w-full bg-surface-primary", "h-9 w-55 bg-muted")).toBe(
-      "h-9 w-55 bg-muted",
+    expect(cn("h-10 w-full bg-raised", "h-9 w-55 bg-neutral-subtle")).toBe(
+      "h-9 w-55 bg-neutral-subtle",
     );
   });
 
   it("keeps a font size and a theme text color together", () => {
-    expect(cn("text-sm", "text-muted-foreground")).toBe(
-      "text-sm text-muted-foreground",
+    expect(cn("text-sm", "text-foreground-muted")).toBe(
+      "text-sm text-foreground-muted",
     );
   });
 
   it("resolves theme colors against each other", () => {
-    expect(cn("text-warning-dark", "text-inverted-foreground")).toBe(
-      "text-inverted-foreground",
+    expect(cn("text-warning-text", "text-neutral-on-solid")).toBe(
+      "text-neutral-on-solid",
     );
   });
 

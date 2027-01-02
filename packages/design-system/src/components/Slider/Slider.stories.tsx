@@ -37,3 +37,7 @@ export const Steps: Story = {
 export const Disabled: Story = {
   args: { "aria-label": "Volume", defaultValue: [40], disabled: true },
 };
+
+export const Brand: Story = {
+  args: { intent: "brand", defaultValue: [40], "aria-label": "Slider" },
+};

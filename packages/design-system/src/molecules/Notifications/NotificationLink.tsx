@@ -32,7 +32,7 @@ export const NotificationLink = ({
       <Link
         href={href}
         data-slot="notification-link"
-        className="hover:bg-accent/50 cursor-pointer transition"
+        className="hover:bg-neutral-subtle cursor-pointer transition"
       >
         {children}
       </Link>

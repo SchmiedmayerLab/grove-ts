@@ -8,6 +8,8 @@
 
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
+import { type SelectionIntent, intents } from "@/theme/intents";
+import { useSelectionIntent } from "@/theme/selectionIntent";
 import { cn } from "@/utils/className";
 
 /**
@@ -16,6 +18,17 @@ import { cn } from "@/utils/className";
  * Use {@link RadioGroup} for a complete radio selection list component.
  */
 export const RadioRoot = RadioGroupPrimitive.Root;
+
+export interface RadioProps extends ComponentProps<
+  typeof RadioGroupPrimitive.Item
+> {
+  /**
+   * Color of the selected state.
+   *
+   * @default The `defaultIntent` of `GroveProvider`
+   */
+  intent?: SelectionIntent;
+}
 
 /**
  * Radio component, it implements just the Radio control input.
@@ -44,19 +57,29 @@ export const RadioRoot = RadioGroupPrimitive.Root;
  */
 export const Radio = ({
   className,
+  intent: intentProp,
   ...props
-}: ComponentProps<typeof RadioGroupPrimitive.Item>) => (
-  <RadioGroupPrimitive.Item
-    data-slot="radio"
-    className={cn(
-      "focus-ring flex items-center justify-center border-input size-4 shrink-0 rounded-full border disabled:cursor-not-allowed disabled:opacity-50",
-      className,
-    )}
-    {...props}
-  >
-    <RadioGroupPrimitive.Indicator
-      data-slot="radio-indicator"
-      className="bg-primary flex size-2 items-center justify-center rounded-full"
-    />
-  </RadioGroupPrimitive.Item>
-);
+}: RadioProps) => {
+  const intent = useSelectionIntent(intentProp);
+  return (
+    <RadioGroupPrimitive.Item
+      data-slot="radio"
+      data-intent={intent}
+      className={cn(
+        "focus-ring invalid-state flex items-center justify-center border-control size-4 shrink-0 rounded-full border disabled:cursor-not-allowed disabled:opacity-50",
+        intents[intent],
+        // An invalid RadioGroup or CheckboxGroup marks all of its options.
+        "in-aria-invalid:border-danger-solid in-aria-invalid:focus-visible:ring-danger-text",
+        // The pseudo-element grows the hit area to 24 by 24 pixels around the 16 pixel box (WCAG 2.5.8).
+        "relative after:absolute after:-inset-1.25",
+        className,
+      )}
+      {...props}
+    >
+      <RadioGroupPrimitive.Indicator
+        data-slot="radio-indicator"
+        className="bg-intent-solid flex size-2 items-center justify-center rounded-full"
+      />
+    </RadioGroupPrimitive.Item>
+  );
+};

@@ -20,8 +20,8 @@ describe("theme utilities", () => {
   it("converts theme tokens to CSS custom properties", () => {
     const properties = themeToCSSProperties(lightTheme);
 
-    expect(properties["--color-surface"]).toBe(lightTheme["color-surface"]);
-    expect(properties["--color-ring"]).toBe(lightTheme["color-ring"]);
+    expect(properties["--color-page"]).toBe(lightTheme["color-page"]);
+    expect(properties["--color-focus"]).toBe(lightTheme["color-focus"]);
     expect(Object.keys(properties)).toHaveLength(
       Object.keys(lightTheme).length,
     );
@@ -29,15 +29,10 @@ describe("theme utilities", () => {
 
   it("uses neutral structural colors for the dark theme", () => {
     const structuralTokens = [
-      "color-surface",
-      "color-surface-primary",
-      "color-card",
-      "color-popover",
-      "color-secondary",
-      "color-muted",
-      "color-accent",
-      "color-border",
-      "color-input",
+      "color-page",
+      "color-raised",
+      "color-overlay",
+      "color-line",
     ] as const;
 
     structuralTokens.forEach((token) => {

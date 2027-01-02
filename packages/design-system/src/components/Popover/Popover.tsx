@@ -95,7 +95,7 @@ export const PopoverDescription = ({
 }: ComponentProps<"h6">) => (
   <p
     data-slot="popover-description"
-    className={cn("text-muted-foreground text-sm", className)}
+    className={cn("text-foreground-muted text-sm", className)}
     {...props}
   />
 );
@@ -124,7 +124,7 @@ export const PopoverCloseX = ({
     <PopoverPrimitive.Close
       data-slot="popover-close"
       className={cn(
-        "focus-ring text-muted-foreground absolute top-4 right-4 rounded-xs opacity-70 transition hover:opacity-100 disabled:pointer-events-none",
+        "focus-ring text-foreground-muted absolute top-3 right-3 rounded-sm p-1 opacity-70 transition hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-offset-overlay disabled:pointer-events-none",
         className,
       )}
       {...props}
@@ -172,13 +172,13 @@ export const PopoverContent = ({
       align={align}
       sideOffset={sideOffset}
       className={cn(
-        "animate-entrance-fade-slide bg-popover text-popover-foreground z-50 w-72 rounded-md border p-4 shadow-sm outline-hidden",
+        "animate-entrance-fade-slide bg-overlay text-foreground z-50 w-72 rounded-md border p-4 shadow-sm outline-hidden",
         className,
       )}
       {...props}
     >
       {children}
-      {arrow && <PopoverArrow className="fill-popover" width={12} height={8} />}
+      {arrow && <PopoverArrow className="fill-overlay" width={12} height={8} />}
     </PopoverPrimitive.Content>
   </PopoverPrimitive.Portal>
 );

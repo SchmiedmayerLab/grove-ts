@@ -12,5 +12,5 @@ SPDX-License-Identifier: MIT
 @import "../src/base.css";
 
 .sb-show-main {
-  @apply bg-surface;
+  @apply bg-page;
 }
