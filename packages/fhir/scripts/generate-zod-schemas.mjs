@@ -19,7 +19,6 @@
  *   node scripts/generate-zod-schemas.mjs --release r4
  */
 
-import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -35,6 +34,7 @@ import {
 import { dirname, join, resolve } from "node:path";
 import process, { argv, stdout } from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { fetchBytes } from "./fetch-bytes.mjs";
 import { formatSource } from "./format-source.mjs";
 import {
   assertSafeGeneratorInput,
@@ -43,8 +43,6 @@ import {
   resourceDispatchIdentifiers,
   structureSchemaIdentifier,
 } from "./zod-generator-input.mjs";
-
-const { fetch } = globalThis;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PACKAGE_ROOT = resolve(HERE, "..");
@@ -142,12 +140,7 @@ export const fhirPackage = async ({ packageId, version, integrity }) => {
       ? cachedArchive
       : undefined;
   if (bytes === undefined) {
-    const url = `${REGISTRY}/${packageId}/${version}`;
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`Could not fetch ${url}: ${response.status}`);
-    }
-    bytes = Buffer.from(await response.arrayBuffer());
+    bytes = await fetchBytes(`${REGISTRY}/${packageId}/${version}`);
   }
   // A registry tarball is mutable in principle; the digest pins what this generator was built
   // against, so a substituted archive fails the build rather than silently changing the output.

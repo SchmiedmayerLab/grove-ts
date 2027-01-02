@@ -6,5 +6,12 @@
     "grove-fhir-machine-contracts-0.10.0.tar.gz": "c44525ce609c7622d57c3eed623d6a1e4cadad054a55fb9c9006fe002a9cafa3",
     "org.grovealliance.fhir.mobile-0.10.0.tgz": "7fe41b6cabb711196749bad18bed23199d4cfdd00601f71a1a9162f1de39a336",
     "org.grovealliance.fhir.questionnaire-0.10.0.tgz": "f1967e2a19041f3943f3aa7c0dfa55e931e5adf14914d8c00db03de06cb06dc4"
+  },
+  "unreleased": {
+    "commit": "9ec7bb431303ee8de54e112c6f237164f9a6a96c",
+    "files": {
+      "catalog/questionnaire-translatable-texts.json": "439ddc8dc9886efe486b1042c15aaeb180f7b9384f15a7d2c4a8496ef4656435",
+      "questionnaire/fixtures/translation/cases.json": "241c8ba2d6bc7ea366380c25b5845e189f7c32bb7b7e17da55ea40fdc651b723"
+    }
   }
 }
