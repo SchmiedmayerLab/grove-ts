@@ -7,4 +7,5 @@
 //
 
 export * from "./zod/r4/index.js";
-export type { FhirJson } from "./zod/json.js";
+export type { FhirJson, ReadonlyFhirJson } from "./zod/json.js";
+export * from "./modules.generated.js";

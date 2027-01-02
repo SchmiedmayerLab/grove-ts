@@ -60,7 +60,7 @@ export const EXAMPLE_PACKAGES = {
   },
 };
 
-const RELEASES = {
+export const RELEASES = {
   r4: {
     packageId: "hl7.fhir.r4.core",
     version: "4.0.1",
@@ -198,7 +198,7 @@ export const fhirPackage = async ({ packageId, version, integrity }) => {
 };
 
 /** Every StructureDefinition and ValueSet the release publishes, keyed by name/url. */
-const loadDefinitions = async (packageDir) => {
+export const loadDefinitions = async (packageDir) => {
   const structures = new Map();
   const valueSets = new Map();
   const codeSystems = new Map();

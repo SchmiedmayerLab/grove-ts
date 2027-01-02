@@ -30,6 +30,402 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./activity-definition": {
+      "types": "./dist/modules/activity-definition.d.ts",
+      "default": "./dist/modules/activity-definition.js"
+    },
+    "./allergy-intolerance": {
+      "types": "./dist/modules/allergy-intolerance.d.ts",
+      "default": "./dist/modules/allergy-intolerance.js"
+    },
+    "./annotation": {
+      "types": "./dist/modules/annotation.d.ts",
+      "default": "./dist/modules/annotation.js"
+    },
+    "./appointment": {
+      "types": "./dist/modules/appointment.d.ts",
+      "default": "./dist/modules/appointment.js"
+    },
+    "./attachment": {
+      "types": "./dist/modules/attachment.d.ts",
+      "default": "./dist/modules/attachment.js"
+    },
+    "./audit-event": {
+      "types": "./dist/modules/audit-event.d.ts",
+      "default": "./dist/modules/audit-event.js"
+    },
+    "./biologically-derived-product": {
+      "types": "./dist/modules/biologically-derived-product.d.ts",
+      "default": "./dist/modules/biologically-derived-product.js"
+    },
+    "./bundle": {
+      "types": "./dist/modules/bundle.d.ts",
+      "default": "./dist/modules/bundle.js"
+    },
+    "./care-plan": {
+      "types": "./dist/modules/care-plan.d.ts",
+      "default": "./dist/modules/care-plan.js"
+    },
+    "./charge-item": {
+      "types": "./dist/modules/charge-item.d.ts",
+      "default": "./dist/modules/charge-item.js"
+    },
+    "./claim": {
+      "types": "./dist/modules/claim.d.ts",
+      "default": "./dist/modules/claim.js"
+    },
+    "./claim-response": {
+      "types": "./dist/modules/claim-response.d.ts",
+      "default": "./dist/modules/claim-response.js"
+    },
+    "./clinical-impression": {
+      "types": "./dist/modules/clinical-impression.d.ts",
+      "default": "./dist/modules/clinical-impression.js"
+    },
+    "./code-system": {
+      "types": "./dist/modules/code-system.d.ts",
+      "default": "./dist/modules/code-system.js"
+    },
+    "./codeable-concept": {
+      "types": "./dist/modules/codeable-concept.d.ts",
+      "default": "./dist/modules/codeable-concept.js"
+    },
+    "./coding": {
+      "types": "./dist/modules/coding.d.ts",
+      "default": "./dist/modules/coding.js"
+    },
+    "./communication": {
+      "types": "./dist/modules/communication.d.ts",
+      "default": "./dist/modules/communication.js"
+    },
+    "./communication-request": {
+      "types": "./dist/modules/communication-request.d.ts",
+      "default": "./dist/modules/communication-request.js"
+    },
+    "./composition": {
+      "types": "./dist/modules/composition.d.ts",
+      "default": "./dist/modules/composition.js"
+    },
+    "./concept-map": {
+      "types": "./dist/modules/concept-map.d.ts",
+      "default": "./dist/modules/concept-map.js"
+    },
+    "./condition": {
+      "types": "./dist/modules/condition.d.ts",
+      "default": "./dist/modules/condition.js"
+    },
+    "./consent": {
+      "types": "./dist/modules/consent.d.ts",
+      "default": "./dist/modules/consent.js"
+    },
+    "./contact-point": {
+      "types": "./dist/modules/contact-point.d.ts",
+      "default": "./dist/modules/contact-point.js"
+    },
+    "./contract": {
+      "types": "./dist/modules/contract.d.ts",
+      "default": "./dist/modules/contract.js"
+    },
+    "./coverage": {
+      "types": "./dist/modules/coverage.d.ts",
+      "default": "./dist/modules/coverage.js"
+    },
+    "./coverage-eligibility-request": {
+      "types": "./dist/modules/coverage-eligibility-request.d.ts",
+      "default": "./dist/modules/coverage-eligibility-request.js"
+    },
+    "./coverage-eligibility-response": {
+      "types": "./dist/modules/coverage-eligibility-response.d.ts",
+      "default": "./dist/modules/coverage-eligibility-response.js"
+    },
+    "./data-requirement": {
+      "types": "./dist/modules/data-requirement.d.ts",
+      "default": "./dist/modules/data-requirement.js"
+    },
+    "./date-time": {
+      "types": "./dist/modules/date-time.d.ts",
+      "default": "./dist/modules/date-time.js"
+    },
+    "./detected-issue": {
+      "types": "./dist/modules/detected-issue.d.ts",
+      "default": "./dist/modules/detected-issue.js"
+    },
+    "./device-definition": {
+      "types": "./dist/modules/device-definition.d.ts",
+      "default": "./dist/modules/device-definition.js"
+    },
+    "./device-request": {
+      "types": "./dist/modules/device-request.d.ts",
+      "default": "./dist/modules/device-request.js"
+    },
+    "./device-use-statement": {
+      "types": "./dist/modules/device-use-statement.d.ts",
+      "default": "./dist/modules/device-use-statement.js"
+    },
+    "./diagnostic-report": {
+      "types": "./dist/modules/diagnostic-report.d.ts",
+      "default": "./dist/modules/diagnostic-report.js"
+    },
+    "./dosage": {
+      "types": "./dist/modules/dosage.d.ts",
+      "default": "./dist/modules/dosage.js"
+    },
+    "./element-definition": {
+      "types": "./dist/modules/element-definition.d.ts",
+      "default": "./dist/modules/element-definition.js"
+    },
+    "./event-definition": {
+      "types": "./dist/modules/event-definition.d.ts",
+      "default": "./dist/modules/event-definition.js"
+    },
+    "./evidence-variable": {
+      "types": "./dist/modules/evidence-variable.d.ts",
+      "default": "./dist/modules/evidence-variable.js"
+    },
+    "./explanation-of-benefit": {
+      "types": "./dist/modules/explanation-of-benefit.d.ts",
+      "default": "./dist/modules/explanation-of-benefit.js"
+    },
+    "./extension": {
+      "types": "./dist/modules/extension.d.ts",
+      "default": "./dist/modules/extension.js"
+    },
+    "./family-member-history": {
+      "types": "./dist/modules/family-member-history.d.ts",
+      "default": "./dist/modules/family-member-history.js"
+    },
+    "./goal": {
+      "types": "./dist/modules/goal.d.ts",
+      "default": "./dist/modules/goal.js"
+    },
+    "./group": {
+      "types": "./dist/modules/group.d.ts",
+      "default": "./dist/modules/group.js"
+    },
+    "./guidance-response": {
+      "types": "./dist/modules/guidance-response.d.ts",
+      "default": "./dist/modules/guidance-response.js"
+    },
+    "./human-name": {
+      "types": "./dist/modules/human-name.d.ts",
+      "default": "./dist/modules/human-name.js"
+    },
+    "./identifier": {
+      "types": "./dist/modules/identifier.d.ts",
+      "default": "./dist/modules/identifier.js"
+    },
+    "./immunization": {
+      "types": "./dist/modules/immunization.d.ts",
+      "default": "./dist/modules/immunization.js"
+    },
+    "./immunization-evaluation": {
+      "types": "./dist/modules/immunization-evaluation.d.ts",
+      "default": "./dist/modules/immunization-evaluation.js"
+    },
+    "./immunization-recommendation": {
+      "types": "./dist/modules/immunization-recommendation.d.ts",
+      "default": "./dist/modules/immunization-recommendation.js"
+    },
+    "./implementation-guide": {
+      "types": "./dist/modules/implementation-guide.d.ts",
+      "default": "./dist/modules/implementation-guide.js"
+    },
+    "./invoice": {
+      "types": "./dist/modules/invoice.d.ts",
+      "default": "./dist/modules/invoice.js"
+    },
+    "./library": {
+      "types": "./dist/modules/library.d.ts",
+      "default": "./dist/modules/library.js"
+    },
+    "./measure": {
+      "types": "./dist/modules/measure.d.ts",
+      "default": "./dist/modules/measure.js"
+    },
+    "./media": {
+      "types": "./dist/modules/media.d.ts",
+      "default": "./dist/modules/media.js"
+    },
+    "./medication": {
+      "types": "./dist/modules/medication.d.ts",
+      "default": "./dist/modules/medication.js"
+    },
+    "./medication-administration": {
+      "types": "./dist/modules/medication-administration.d.ts",
+      "default": "./dist/modules/medication-administration.js"
+    },
+    "./medication-dispense": {
+      "types": "./dist/modules/medication-dispense.d.ts",
+      "default": "./dist/modules/medication-dispense.js"
+    },
+    "./medication-knowledge": {
+      "types": "./dist/modules/medication-knowledge.d.ts",
+      "default": "./dist/modules/medication-knowledge.js"
+    },
+    "./medication-request": {
+      "types": "./dist/modules/medication-request.d.ts",
+      "default": "./dist/modules/medication-request.js"
+    },
+    "./medication-statement": {
+      "types": "./dist/modules/medication-statement.d.ts",
+      "default": "./dist/modules/medication-statement.js"
+    },
+    "./medicinal-product": {
+      "types": "./dist/modules/medicinal-product.d.ts",
+      "default": "./dist/modules/medicinal-product.js"
+    },
+    "./medicinal-product-authorization": {
+      "types": "./dist/modules/medicinal-product-authorization.d.ts",
+      "default": "./dist/modules/medicinal-product-authorization.js"
+    },
+    "./medicinal-product-contraindication": {
+      "types": "./dist/modules/medicinal-product-contraindication.d.ts",
+      "default": "./dist/modules/medicinal-product-contraindication.js"
+    },
+    "./medicinal-product-indication": {
+      "types": "./dist/modules/medicinal-product-indication.d.ts",
+      "default": "./dist/modules/medicinal-product-indication.js"
+    },
+    "./medicinal-product-interaction": {
+      "types": "./dist/modules/medicinal-product-interaction.d.ts",
+      "default": "./dist/modules/medicinal-product-interaction.js"
+    },
+    "./message-definition": {
+      "types": "./dist/modules/message-definition.d.ts",
+      "default": "./dist/modules/message-definition.js"
+    },
+    "./message-header": {
+      "types": "./dist/modules/message-header.d.ts",
+      "default": "./dist/modules/message-header.js"
+    },
+    "./nutrition-order": {
+      "types": "./dist/modules/nutrition-order.d.ts",
+      "default": "./dist/modules/nutrition-order.js"
+    },
+    "./observation": {
+      "types": "./dist/modules/observation.d.ts",
+      "default": "./dist/modules/observation.js"
+    },
+    "./parameters": {
+      "types": "./dist/modules/parameters.d.ts",
+      "default": "./dist/modules/parameters.js"
+    },
+    "./patient": {
+      "types": "./dist/modules/patient.d.ts",
+      "default": "./dist/modules/patient.js"
+    },
+    "./period": {
+      "types": "./dist/modules/period.d.ts",
+      "default": "./dist/modules/period.js"
+    },
+    "./plan-definition": {
+      "types": "./dist/modules/plan-definition.d.ts",
+      "default": "./dist/modules/plan-definition.js"
+    },
+    "./population": {
+      "types": "./dist/modules/population.d.ts",
+      "default": "./dist/modules/population.js"
+    },
+    "./procedure": {
+      "types": "./dist/modules/procedure.d.ts",
+      "default": "./dist/modules/procedure.js"
+    },
+    "./provenance": {
+      "types": "./dist/modules/provenance.d.ts",
+      "default": "./dist/modules/provenance.js"
+    },
+    "./questionnaire": {
+      "types": "./dist/modules/questionnaire.d.ts",
+      "default": "./dist/modules/questionnaire.js"
+    },
+    "./questionnaire-response": {
+      "types": "./dist/modules/questionnaire-response.d.ts",
+      "default": "./dist/modules/questionnaire-response.js"
+    },
+    "./reference": {
+      "types": "./dist/modules/reference.d.ts",
+      "default": "./dist/modules/reference.js"
+    },
+    "./request-group": {
+      "types": "./dist/modules/request-group.d.ts",
+      "default": "./dist/modules/request-group.js"
+    },
+    "./research-definition": {
+      "types": "./dist/modules/research-definition.d.ts",
+      "default": "./dist/modules/research-definition.js"
+    },
+    "./research-element-definition": {
+      "types": "./dist/modules/research-element-definition.d.ts",
+      "default": "./dist/modules/research-element-definition.js"
+    },
+    "./risk-assessment": {
+      "types": "./dist/modules/risk-assessment.d.ts",
+      "default": "./dist/modules/risk-assessment.js"
+    },
+    "./service-request": {
+      "types": "./dist/modules/service-request.d.ts",
+      "default": "./dist/modules/service-request.js"
+    },
+    "./slot": {
+      "types": "./dist/modules/slot.d.ts",
+      "default": "./dist/modules/slot.js"
+    },
+    "./specimen": {
+      "types": "./dist/modules/specimen.d.ts",
+      "default": "./dist/modules/specimen.js"
+    },
+    "./specimen-definition": {
+      "types": "./dist/modules/specimen-definition.d.ts",
+      "default": "./dist/modules/specimen-definition.js"
+    },
+    "./structure-map": {
+      "types": "./dist/modules/structure-map.d.ts",
+      "default": "./dist/modules/structure-map.js"
+    },
+    "./substance": {
+      "types": "./dist/modules/substance.d.ts",
+      "default": "./dist/modules/substance.js"
+    },
+    "./substance-amount": {
+      "types": "./dist/modules/substance-amount.d.ts",
+      "default": "./dist/modules/substance-amount.js"
+    },
+    "./substance-reference-information": {
+      "types": "./dist/modules/substance-reference-information.d.ts",
+      "default": "./dist/modules/substance-reference-information.js"
+    },
+    "./substance-specification": {
+      "types": "./dist/modules/substance-specification.d.ts",
+      "default": "./dist/modules/substance-specification.js"
+    },
+    "./supply-delivery": {
+      "types": "./dist/modules/supply-delivery.d.ts",
+      "default": "./dist/modules/supply-delivery.js"
+    },
+    "./supply-request": {
+      "types": "./dist/modules/supply-request.d.ts",
+      "default": "./dist/modules/supply-request.js"
+    },
+    "./task": {
+      "types": "./dist/modules/task.d.ts",
+      "default": "./dist/modules/task.js"
+    },
+    "./timing": {
+      "types": "./dist/modules/timing.d.ts",
+      "default": "./dist/modules/timing.js"
+    },
+    "./trigger-definition": {
+      "types": "./dist/modules/trigger-definition.d.ts",
+      "default": "./dist/modules/trigger-definition.js"
+    },
+    "./usage-context": {
+      "types": "./dist/modules/usage-context.d.ts",
+      "default": "./dist/modules/usage-context.js"
+    },
+    "./value-set": {
+      "types": "./dist/modules/value-set.d.ts",
+      "default": "./dist/modules/value-set.js"
     }
   },
   "publishConfig": {
@@ -47,10 +443,12 @@
     "test": "vitest run --coverage",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "typecheck": "pnpm run check:zod && tsc --noEmit && tsc -p test/tsconfig.json",
+    "typecheck": "pnpm run check:zod && pnpm run check:modules && tsc --noEmit && tsc -p test/tsconfig.json",
     "prepublishOnly": "pnpm run clean && pnpm run build",
     "generate:zod": "node scripts/generate-zod-schemas.mjs --release r4",
-    "check:zod": "node scripts/generate-zod-schemas.mjs --release r4 --check"
+    "check:zod": "node scripts/generate-zod-schemas.mjs --release r4 --check",
+    "generate:modules": "node scripts/generate-modules.mjs",
+    "check:modules": "node scripts/generate-modules.mjs --check"
   },
   "dependencies": {
     "@types/fhir": "^0.0.44"
