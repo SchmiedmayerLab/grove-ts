@@ -33,7 +33,7 @@ minimumReleaseAge: 10080
 overrides:
   # TypeDoc still requests minimatch 10. Remove this override and the TypeDoc patch below once a release
   # includes https://github.com/TypeStrong/typedoc/pull/3177 or an equivalent fix.
-  "typedoc@0.28.20>minimatch": 11.0.10
+  "typedoc@0.28.20>minimatch": 11.0.25
   # Documentation site build tooling.
   # Keep the legacy selector consumers on the patched parser until they update their ranges.
   "cheerio-select@2>css-what": 8.1.0
