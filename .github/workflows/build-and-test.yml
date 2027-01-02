@@ -49,12 +49,12 @@ jobs:
           node-version-file: .nvmrc
           cache: true
           require-lockfile: true
-      # The generators download the HL7 and Grove FHIR packages they check against pinned digests.
+      # The generators download the HL7 and Grove FHIR packages and the time zone database they check against pinned digests.
       - name: Cache the FHIR packages
         uses: actions/cache@v6
         with:
           path: packages/fhir/.fhir-cache
-          key: fhir-packages-${{ hashFiles('packages/fhir/scripts/generate-zod-schemas.mjs', 'packages/fhir/grove-fhir.json') }}
+          key: fhir-packages-${{ hashFiles('packages/fhir/scripts/generate-zod-schemas.mjs', 'packages/fhir/scripts/generate-time-zones.mjs', 'packages/fhir/grove-fhir.json') }}
       - name: Check formatting
         run: pnpm run format:check
       - name: Build packages with strict TypeScript checks
@@ -94,7 +94,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: packages/fhir/.fhir-cache
-          key: fhir-test-packages-${{ hashFiles('packages/fhir/scripts/generate-zod-schemas.mjs', 'packages/fhir/grove-fhir.json') }}
+          key: fhir-test-packages-${{ hashFiles('packages/fhir/scripts/generate-zod-schemas.mjs', 'packages/fhir/scripts/generate-time-zones.mjs', 'packages/fhir/grove-fhir.json') }}
       - name: Build packages
         run: pnpm run build
       - name: Type-check source and tests

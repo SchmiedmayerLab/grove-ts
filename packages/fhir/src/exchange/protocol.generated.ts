@@ -8,7 +8,7 @@
 // GENERATED FILE. Run `pnpm run generate:providers` after changing the generator or grove-fhir.json.
 //
 
-/** The constants of the exchange protocol of the Grove FHIR 0.10.0 release. */
+/** The constants of the Grove FHIR exchange protocol. */
 export const protocol = {
   identityDomain: "org.grovealliance.fhir.identity.v0",
   identityRoles: {
@@ -33,4 +33,19 @@ export const protocol = {
     "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
   sourceTypeExtension:
     "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+  applicationVersionCoding: {
+    system: "urn:iso:std:iso:11073:10101",
+    version: "2024-12-05",
+    code: "531975",
+    display: "MDC_ID_PROD_SPEC_SW",
+  },
+  manualEntry: {
+    url: "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-recording-method",
+    valueCoding: {
+      system:
+        "https://grovealliance.org/fhir/mobile/CodeSystem/grove-recording-method",
+      code: "manual-entry",
+      display: "Manual entry",
+    },
+  },
 } as const;

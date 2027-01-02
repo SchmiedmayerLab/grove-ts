@@ -299,11 +299,11 @@
                   }
                 ]
               },
-              "value": "v0:test-key:1:QWg_pFyZbL6FHtCAzI9r1MedZY-uIlq0r8lqZvkPMN0"
+              "value": "v0:test-key:1:dy8AlHkcKzaS5xzAU0wsXkvugan9QlE7-yXyGQRACt8"
             }
           }
         ],
-        "fullUrl": "urn:uuid:3a2e0a72-4f9c-56c0-a031-70521a163a6a",
+        "fullUrl": "urn:uuid:26d7e95c-e29d-5e91-aca4-3d7bb91b8bef",
         "resource": {
           "resourceType": "Device",
           "meta": {
@@ -323,9 +323,10 @@
               "type": {
                 "coding": [
                   {
+                    "system": "urn:iso:std:iso:11073:10101",
+                    "version": "2024-12-05",
                     "code": "531975",
-                    "display": "MDC_ID_PROD_SPEC_SW",
-                    "system": "urn:iso:std:iso:11073:10101"
+                    "display": "MDC_ID_PROD_SPEC_SW"
                   }
                 ]
               },
@@ -358,7 +359,7 @@
                   }
                 ]
               },
-              "value": "v0:test-key:1:QWg_pFyZbL6FHtCAzI9r1MedZY-uIlq0r8lqZvkPMN0"
+              "value": "v0:test-key:1:dy8AlHkcKzaS5xzAU0wsXkvugan9QlE7-yXyGQRACt8"
             }
           ]
         }
@@ -377,11 +378,11 @@
                   }
                 ]
               },
-              "value": "v0:test-key:1:W9bQTuL1EmgHTLb4AYsUsPk-tshvvEfEadRSonmHYvA"
+              "value": "v0:test-key:1:SvNjYxlosZDg0MdFRpBlweutQ4dVo7NdRJiIh6_WH4w"
             }
           }
         ],
-        "fullUrl": "urn:uuid:e31cb776-c73c-5f4c-a28e-633850740377",
+        "fullUrl": "urn:uuid:578ec498-0b23-5bf0-9501-a4b6a9ee75c0",
         "resource": {
           "resourceType": "Provenance",
           "meta": {
@@ -420,7 +421,7 @@
                 ]
               },
               "who": {
-                "reference": "urn:uuid:3a2e0a72-4f9c-56c0-a031-70521a163a6a"
+                "reference": "urn:uuid:26d7e95c-e29d-5e91-aca4-3d7bb91b8bef"
               }
             }
           ],
@@ -456,7 +457,7 @@
                     }
                   ]
                 },
-                "value": "v0:test-key:1:W9bQTuL1EmgHTLb4AYsUsPk-tshvvEfEadRSonmHYvA"
+                "value": "v0:test-key:1:SvNjYxlosZDg0MdFRpBlweutQ4dVo7NdRJiIh6_WH4w"
               }
             }
           ]
@@ -587,11 +588,11 @@
                   }
                 ]
               },
-              "value": "v0:test-key:1:x1tFa7Fl77GwWt7Pedqv3YXup_O9IlCpWolGtPMyB18"
+              "value": "v0:test-key:1:OvjasyXHp6cy44Jd2fYHfjsTxDGOcNmT63efIp5aCrg"
             }
           }
         ],
-        "fullUrl": "urn:uuid:8d0d6d85-2f44-5900-9e97-9b397667b297",
+        "fullUrl": "urn:uuid:8a4ee821-20de-52e6-9131-f988b1cf9476",
         "resource": {
           "resourceType": "Device",
           "meta": {
@@ -611,9 +612,10 @@
               "type": {
                 "coding": [
                   {
+                    "system": "urn:iso:std:iso:11073:10101",
+                    "version": "2024-12-05",
                     "code": "531975",
-                    "display": "MDC_ID_PROD_SPEC_SW",
-                    "system": "urn:iso:std:iso:11073:10101"
+                    "display": "MDC_ID_PROD_SPEC_SW"
                   }
                 ]
               },
@@ -631,7 +633,7 @@
                   }
                 ]
               },
-              "value": "v0:test-key:1:x1tFa7Fl77GwWt7Pedqv3YXup_O9IlCpWolGtPMyB18"
+              "value": "v0:test-key:1:OvjasyXHp6cy44Jd2fYHfjsTxDGOcNmT63efIp5aCrg"
             }
           ]
         }
@@ -650,11 +652,11 @@
                   }
                 ]
               },
-              "value": "v0:test-key:1:KutO_2S902FqoXNjYT-uRcclcdLYwII_yYJX-jUElG0"
+              "value": "v0:test-key:1:smFcsNf0ewClSs6JCR4gEQED8OJHCNUvZF_UluPi8V0"
             }
           }
         ],
-        "fullUrl": "urn:uuid:4bdd0e2f-ca98-54c3-b677-f1550f2840d9",
+        "fullUrl": "urn:uuid:15009134-c633-5074-9884-8a52275bcc89",
         "resource": {
           "resourceType": "Provenance",
           "meta": {
@@ -690,7 +692,7 @@
                 ]
               },
               "who": {
-                "reference": "urn:uuid:8d0d6d85-2f44-5900-9e97-9b397667b297"
+                "reference": "urn:uuid:8a4ee821-20de-52e6-9131-f988b1cf9476"
               }
             }
           ],
@@ -726,7 +728,7 @@
                     }
                   ]
                 },
-                "value": "v0:test-key:1:KutO_2S902FqoXNjYT-uRcclcdLYwII_yYJX-jUElG0"
+                "value": "v0:test-key:1:smFcsNf0ewClSs6JCR4gEQED8OJHCNUvZF_UluPi8V0"
               }
             }
           ]

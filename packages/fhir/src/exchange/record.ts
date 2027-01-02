@@ -36,6 +36,8 @@ export interface RecordDraft {
   /** The provider's complete key space, which the native identifier is unique in. */
   readonly scope: BusinessIdentifier;
   readonly nativeId: string;
+  /** Whether the source states that a person entered the record by hand. */
+  readonly manual?: boolean;
   readonly recordedAt: Date;
   readonly outputs: readonly RecordOutput[];
 }
@@ -124,6 +126,7 @@ export const assembleRecord = async (
         identifier: [sourceRecord, key],
         subject,
         extension: [
+          ...(draft.manual ? [protocol.manualEntry] : []),
           {
             url: protocol.providerExtension,
             valueCode: draft.provider,

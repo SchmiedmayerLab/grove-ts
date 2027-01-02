@@ -18,6 +18,7 @@ import {
   type IdentityOptions,
   type Mint,
 } from "./identity.js";
+import { protocol } from "./protocol.generated.js";
 
 /** The application that converts the records. */
 export interface ApplicationOptions {
@@ -144,13 +145,8 @@ const applicationDevice = (
   version: [
     {
       type: {
-        coding: [
-          {
-            code: "531975",
-            display: "MDC_ID_PROD_SPEC_SW",
-            system: "urn:iso:std:iso:11073:10101",
-          },
-        ],
+        // The guide requires the MDC edition before the snapshot identifier is computed.
+        coding: [{ ...protocol.applicationVersionCoding }],
       },
       value: application.version,
     },

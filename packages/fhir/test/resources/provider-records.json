@@ -1,35 +1,37 @@
 {
   "withings": {
     "versions": {
-      "getmeas:9+10": "v0:provider-test:1:zbicc_bazb6Qg4NJ2_6IPEcURDV9rjVOYJeXQImVAlc",
-      "getmeas:1": "v0:provider-test:1:VO_R828z2BvzNTvcOSX4ibny81xPRyQ263DbDy6stSc",
-      "getmeas:4": "v0:provider-test:1:L4BNT5HArK9laRic5JbKM8UcsQ1P4crthKpcj_2CeFg",
-      "getmeas:5": "v0:provider-test:1:B_zaEikQsH92Nss98ncxFA8-ex4a_DTyWAC9yyHGGRA",
-      "getmeas:6": "v0:provider-test:1:itepQdc8QFnivuWeL03sgikmj6Ya8BN2izZfgPkHWYQ",
-      "getmeas:8": "v0:provider-test:1:vCL5IfqpZTJ50_EsozeFDpdrT9-nxZr_mG_0quHc-OU",
-      "getmeas:11": "v0:provider-test:1:9dh8a6sY3Fu0NTqw7B6HO-elPfKMljFFNUkataGbbdU",
-      "getmeas:54": "v0:provider-test:1:aRXKgf5AachdfVVYVHBeGT7qmSFZsXTIjVZr9fhOTwI",
-      "getmeas:71": "v0:provider-test:1:DXtnAtFrvlbO7519CwTa8F-_YKi6KYZplXlrna6j_II",
-      "getmeas:73": "v0:provider-test:1:IQtcclZyaybRKOp8bf0It71XXVboaMU504Nh9T9dFtw",
-      "getmeas:76": "v0:provider-test:1:G0E_I6j10W4JsX4Gf9CcBqohmo1jDwgaz6AwM4Mr7kc",
-      "getmeas:77": "v0:provider-test:1:de_drXF04HipOQUR9E3lSRtVCBVjCmk5L51yUiRyv10",
-      "getmeas:88": "v0:provider-test:1:Rjy9gwsK_RZ8R_KRskHZY_2sw0CiRMp909kgdZhbPgw",
-      "getmeas:91": "v0:provider-test:1:muUlMzZjgltW8DaQnOvKOQXEtIcWHf4pjN7IZW1XvRc",
-      "getmeas:123": "v0:provider-test:1:Js6DfaOgU20rWPEYlugWLfiIq_d8qbI_i2HaYDdGy-A",
-      "getmeas:155": "v0:provider-test:1:PZqJOv_8fVffBm1lTWLQ1oqblQN6NzYx0mfBJTW3bOI",
-      "getmeas:167": "v0:provider-test:1:SEcXFRTP6dthJtJJMduv8vJ6E3WliPIbA5AtFqAMBzI",
-      "getmeas:168": "v0:provider-test:1:nesjOlDfS-vB6_NXVrA8_jm_3BQGHElj1hr_uTVPMGY",
-      "getmeas:169": "v0:provider-test:1:6hvyr3RtyG-Mz2gLFJbjVG3i7SMsmDw7TbydTP3OwIs",
-      "getmeas:170": "v0:provider-test:1:Qm1AFKo494ZM93K0c4zb1dOcmFG04S6nhGapSgd00n8",
-      "getactivity:steps": "v0:provider-test:1:w9jtm7gyf7lK2Gtkeh05ns_wMOS9f7eQgpOL0_NZO58",
-      "getactivity:distance": "v0:provider-test:1:gupcIfT5k88HWNd_fcDsc79I7iw30_jQ0H69UJOpsEw",
-      "getactivity:calories": "v0:provider-test:1:BbMdWGUZxiZhwOdI4IekttcnNpSZf6-GlG6VdQNOsUQ",
-      "getsummary:deepsleepduration": "v0:provider-test:1:VEKE_smxL3kMVPqRlyv9QvZ698Hn-1IrrkB_25llnU4",
-      "getsummary:remsleepduration": "v0:provider-test:1:zYTxYNZE0cspJZt5VuH7h06wRn-K1N7MQX6tbpupykk",
-      "getsummary:lightsleepduration": "v0:provider-test:1:KZmghUF39mg8EMr5v76FYlVP4FgjawKmQeI_wdgSj-A",
-      "getsummary:wakeupduration": "v0:provider-test:1:xS6R7AfvyZBQ6CI4UnWaviOBQ8TpRmc-Q65ntzapWng",
-      "getsummary:hr_average": "v0:provider-test:1:PRrnRpN7Tt7QYxi04kxJbCTDD8oYWogWiV5_8M2pkdM",
-      "getsummary:rr_average": "v0:provider-test:1:TplVLJqN3VVjLzEE6dU3T3cs4HbP3gtAVBbE2dqkJe4"
+      "getmeas:9+10": "v0:provider-test:1:Z23J0Xy1eI-T4tCuSsMyE1oGoH-WtobV52_8NI9tp7E",
+      "getmeas:1": "v0:provider-test:1:ZTyAf9MMiYFYxzh65mFSfgutAqGd4RZ9KMMOdNwgmXA",
+      "getmeas:4": "v0:provider-test:1:1sr4EB924ebHWDib55DuYWxhReyHuQ4oiU8SEAZrsvQ",
+      "getmeas:5": "v0:provider-test:1:VfZ5cRl1J7lzYc-2PqkUMDxOyAz-PT42zKg-KJXuBe4",
+      "getmeas:6": "v0:provider-test:1:y2HzLXCKKsSADkJMbKU6DePkSsN2YDDi6wYQT77T14U",
+      "getmeas:8": "v0:provider-test:1:CVHF3inI7TyK4FOKIMxFk0VcFhWkBb7XWwmGOPiwAU4",
+      "getmeas:11": "v0:provider-test:1:gjWZeEJzUNTQIzMRwWr9hBjvJaMHJFi3ebzxO7dVRFA",
+      "getmeas:54": "v0:provider-test:1:zDFDvfe5pe5nkPxG_DKoNHJW8a4IXXndjygRAnUAAIQ",
+      "getmeas:71": "v0:provider-test:1:6D8KQyaH402UM8lKJKmLO71mN-clY56MzZ3BIN2jTp8",
+      "getmeas:73": "v0:provider-test:1:XYUG4XUoMGavHr4lSG-qKfyd8xY0f5xUNbGXm4dOmrU",
+      "getmeas:76": "v0:provider-test:1:xPyMwWc69zTpJ8SqhEuSmBUcXPlEx01X0jJXROwuvvU",
+      "getmeas:77": "v0:provider-test:1:n3i-6JB9kYVWC6rhyIANlKnDb2s8zpfXFVjBh17Aciw",
+      "getmeas:88": "v0:provider-test:1:tzr3z7NwarKCG9GPXQDY0tspe5OfyC_02TQpno0CtJo",
+      "getmeas:91": "v0:provider-test:1:n8arL9Y5yvBrnT1_y8jl7VqGhh7gvabH_dfiLaKRCrc",
+      "getmeas:123": "v0:provider-test:1:tC30s_20bqsC8xwRfVargsOaZ67shd8xQUHEU5_w-bQ",
+      "getmeas:130": "v0:provider-test:1:dRZda7-30srgMsUQStGFTiCyhPu1BIOHIRwO8RaoWJ4",
+      "getmeas:155": "v0:provider-test:1:I9QmtYwYTLu_WNHvYHDMLEymX2y8FyXG04cvIcNir30",
+      "getmeas:167": "v0:provider-test:1:stgRqNrCfxC1-xRYfxjB3yO2PhtECxgO7vcxC9EpcNw",
+      "getmeas:168": "v0:provider-test:1:0M5FfFaTnqc0QI6PMyTKE4qP32fRBZ8Xm-h3U5jhMBE",
+      "getmeas:169": "v0:provider-test:1:VuPHCw6yRgXeHLIoOkltcn_r0a_7VTT5IOsHD66aqX4",
+      "getmeas:170": "v0:provider-test:1:BfGnoyKVAEKlDAeyLvL8d1ylFbPnXbabRCffPyBB8Ps",
+      "getactivity:steps": "v0:provider-test:1:TirXB0GwrF-HyELFf4PZVYcbo__JUVSWNrazVRshDjk",
+      "getactivity:distance": "v0:provider-test:1:Doy_pqZ2XFoTOiPoSkAbItqH18sfCGrb_eHvFegadS4",
+      "getactivity:calories": "v0:provider-test:1:tVMf8NZMFNwluB39xLAg2JN-ocZCrbNzJtMXB-Rj1lU",
+      "getsummary:deepsleepduration": "v0:provider-test:1:VFHFm-6ZMOxFRRHu1QCvAYi6pYmVcz6_0OyAyAtjzLg",
+      "getsummary:remsleepduration": "v0:provider-test:1:3H5ySAE-dSVSWvIusxBdU-J2pazz_vAOjlrfytq2H7w",
+      "getsummary:lightsleepduration": "v0:provider-test:1:ahcMDLiE6C0PDU3DbSv_G_WU10rIJfuwGaZGoZ_dXb4",
+      "getsummary:wakeupduration": "v0:provider-test:1:5961ojMvq8zdHuP32kdADTe5YoLjXaVQPTinDPUIBaE",
+      "getsummary:hr_average": "v0:provider-test:1:fdDo2LWsK2Alt0iVIbhdFVmWBhvU8qBiW9e_V6U0i7M",
+      "getsummary:rr_average": "v0:provider-test:1:7z0vHgQOSLd1BQJ2Lynq1c1WghC6RSACYVYYPCGuGH0",
+      "getworkouts:interval": "v0:provider-test:1:PeQMqv9bl3zDgLu0j57M2MFPW3giXofHrsMDGKTr1bc"
     },
     "golden": {
       "sourceToken": "getmeas:9+10",
@@ -257,11 +259,11 @@
                       }
                     ]
                   },
-                  "value": "v0:provider-test:1:2k8p8K1RqkeBUQ3HSgnRe8tXdRRkqAuJRhY9EcqS2hU"
+                  "value": "v0:provider-test:1:xy7UReL66df00QnTsp8DsJCj2C4sss6-PXxXcije03A"
                 }
               }
             ],
-            "fullUrl": "urn:uuid:366e256f-c44c-5184-8a08-13ac5f225cd9",
+            "fullUrl": "urn:uuid:22886016-8108-5000-a4c7-00c8d99a06c1",
             "resource": {
               "resourceType": "Device",
               "meta": {
@@ -281,9 +283,10 @@
                   "type": {
                     "coding": [
                       {
+                        "system": "urn:iso:std:iso:11073:10101",
+                        "version": "2024-12-05",
                         "code": "531975",
-                        "display": "MDC_ID_PROD_SPEC_SW",
-                        "system": "urn:iso:std:iso:11073:10101"
+                        "display": "MDC_ID_PROD_SPEC_SW"
                       }
                     ]
                   },
@@ -304,7 +307,7 @@
                       }
                     ]
                   },
-                  "value": "v0:provider-test:1:2k8p8K1RqkeBUQ3HSgnRe8tXdRRkqAuJRhY9EcqS2hU"
+                  "value": "v0:provider-test:1:xy7UReL66df00QnTsp8DsJCj2C4sss6-PXxXcije03A"
                 }
               ]
             }
@@ -323,11 +326,11 @@
                       }
                     ]
                   },
-                  "value": "v0:provider-test:1:zbicc_bazb6Qg4NJ2_6IPEcURDV9rjVOYJeXQImVAlc"
+                  "value": "v0:provider-test:1:Z23J0Xy1eI-T4tCuSsMyE1oGoH-WtobV52_8NI9tp7E"
                 }
               }
             ],
-            "fullUrl": "urn:uuid:a697a996-701a-5ace-91a7-9f7daf2dbe7e",
+            "fullUrl": "urn:uuid:8bd4420f-2a2a-5ede-b79a-7248919ef7f9",
             "resource": {
               "resourceType": "Provenance",
               "meta": {
@@ -363,7 +366,7 @@
                     ]
                   },
                   "who": {
-                    "reference": "urn:uuid:366e256f-c44c-5184-8a08-13ac5f225cd9"
+                    "reference": "urn:uuid:22886016-8108-5000-a4c7-00c8d99a06c1"
                   }
                 }
               ],
@@ -399,7 +402,7 @@
                         }
                       ]
                     },
-                    "value": "v0:provider-test:1:zbicc_bazb6Qg4NJ2_6IPEcURDV9rjVOYJeXQImVAlc"
+                    "value": "v0:provider-test:1:Z23J0Xy1eI-T4tCuSsMyE1oGoH-WtobV52_8NI9tp7E"
                   }
                 }
               ]
@@ -411,12 +414,13 @@
   },
   "oura": {
     "versions": {
-      "daily_activity": "v0:provider-test:1:-WBDcqoEO4r6SrdMr-KbSxoWtKCRx-_XP6ecbObauQ8",
-      "sleep": "v0:provider-test:1:6n-kyWz4UHr0O0DQSxFh5zaAFosePEOWaUT7zoahu5g",
-      "daily_spo2": "v0:provider-test:1:46vPVwgVLEnDadiN8G8cIGMdSBHtdTTlX9rw7ao2k8o",
-      "vO2_max": "v0:provider-test:1:F9Y5uZvqAf2tLVzdmdvD1JNVvpUhS_bo8dohmnyiqOw",
-      "daily_cardiovascular_age": "v0:provider-test:1:OCFtK1EBYrEVgYxZFlIgeybyIz1NzYPhfChWDH4n2DM",
-      "daily_readiness": "v0:provider-test:1:C5SYGZuwTA9y2C27k3_tDf-YKL2ZpApkNq2YqEM62Qc"
+      "daily_activity": "v0:provider-test:1:QftnOauXMGe3R5kYKkt0ZYYgJO4pc2rlmQrTYA7jl7Q",
+      "sleep": "v0:provider-test:1:T5RBNYyVW2PmlvAALTcBq1n7b-srJNMDq1GfRnFhoIQ",
+      "daily_spo2": "v0:provider-test:1:CFdrHJGDcbP3aulHQFhzEb-zHPh3uh8iWrCEfz6ugbk",
+      "vO2_max": "v0:provider-test:1:zhM51Pucf3bO85jNsUSfKUAEZ-Y5ejrcos-JntV5TAM",
+      "daily_cardiovascular_age": "v0:provider-test:1:0kehf4O-607inK7C1v_Fd2pYw7tSS1JJFCXNobV63jM",
+      "daily_readiness": "v0:provider-test:1:jCWcXHAtz74h2aS2lhuhyE8OX9ymaAAMwA3gTvsyTN0",
+      "workout": "v0:provider-test:1:e7Guwz6IS0bvDpSwSCw8ft6vM8Mn4ErkSemW8isx388"
     },
     "golden": {
       "sourceToken": "sleep",
@@ -571,9 +575,9 @@
               "method": {
                 "coding": [
                   {
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
                     "code": "session-total",
-                    "display": "Session total",
-                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                    "display": "Session total"
                   }
                 ]
               },
@@ -672,9 +676,9 @@
               "method": {
                 "coding": [
                   {
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
                     "code": "session-total",
-                    "display": "Session total",
-                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                    "display": "Session total"
                   }
                 ]
               },
@@ -773,9 +777,9 @@
               "method": {
                 "coding": [
                   {
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
                     "code": "session-total",
-                    "display": "Session total",
-                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                    "display": "Session total"
                   }
                 ]
               },
@@ -874,9 +878,9 @@
               "method": {
                 "coding": [
                   {
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
                     "code": "session-total",
-                    "display": "Session total",
-                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                    "display": "Session total"
                   }
                 ]
               },
@@ -975,8 +979,8 @@
               "method": {
                 "coding": [
                   {
-                    "code": "session-minimum",
-                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+                    "code": "session-minimum"
                   }
                 ]
               },
@@ -1075,8 +1079,8 @@
               "method": {
                 "coding": [
                   {
-                    "code": "session-mean",
-                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
+                    "code": "session-mean"
                   }
                 ]
               },
@@ -1204,11 +1208,11 @@
                       }
                     ]
                   },
-                  "value": "v0:provider-test:1:2k8p8K1RqkeBUQ3HSgnRe8tXdRRkqAuJRhY9EcqS2hU"
+                  "value": "v0:provider-test:1:xy7UReL66df00QnTsp8DsJCj2C4sss6-PXxXcije03A"
                 }
               }
             ],
-            "fullUrl": "urn:uuid:366e256f-c44c-5184-8a08-13ac5f225cd9",
+            "fullUrl": "urn:uuid:22886016-8108-5000-a4c7-00c8d99a06c1",
             "resource": {
               "resourceType": "Device",
               "meta": {
@@ -1228,9 +1232,10 @@
                   "type": {
                     "coding": [
                       {
+                        "system": "urn:iso:std:iso:11073:10101",
+                        "version": "2024-12-05",
                         "code": "531975",
-                        "display": "MDC_ID_PROD_SPEC_SW",
-                        "system": "urn:iso:std:iso:11073:10101"
+                        "display": "MDC_ID_PROD_SPEC_SW"
                       }
                     ]
                   },
@@ -1251,7 +1256,7 @@
                       }
                     ]
                   },
-                  "value": "v0:provider-test:1:2k8p8K1RqkeBUQ3HSgnRe8tXdRRkqAuJRhY9EcqS2hU"
+                  "value": "v0:provider-test:1:xy7UReL66df00QnTsp8DsJCj2C4sss6-PXxXcije03A"
                 }
               ]
             }
@@ -1270,11 +1275,11 @@
                       }
                     ]
                   },
-                  "value": "v0:provider-test:1:6n-kyWz4UHr0O0DQSxFh5zaAFosePEOWaUT7zoahu5g"
+                  "value": "v0:provider-test:1:T5RBNYyVW2PmlvAALTcBq1n7b-srJNMDq1GfRnFhoIQ"
                 }
               }
             ],
-            "fullUrl": "urn:uuid:24a35f10-7bd2-54fd-ad83-955f9a00f058",
+            "fullUrl": "urn:uuid:7106e403-e1e7-5602-a576-81954cfd86f7",
             "resource": {
               "resourceType": "Provenance",
               "meta": {
@@ -1328,7 +1333,7 @@
                     ]
                   },
                   "who": {
-                    "reference": "urn:uuid:366e256f-c44c-5184-8a08-13ac5f225cd9"
+                    "reference": "urn:uuid:22886016-8108-5000-a4c7-00c8d99a06c1"
                   }
                 }
               ],
@@ -1364,7 +1369,7 @@
                         }
                       ]
                     },
-                    "value": "v0:provider-test:1:6n-kyWz4UHr0O0DQSxFh5zaAFosePEOWaUT7zoahu5g"
+                    "value": "v0:provider-test:1:T5RBNYyVW2PmlvAALTcBq1n7b-srJNMDq1GfRnFhoIQ"
                   }
                 }
               ]
@@ -1376,22 +1381,23 @@
   },
   "google-health-api": {
     "versions": {
-      "steps": "v0:provider-test:1:iso02HqDMWEOiVg9phA8tcN9tyfVBzrr8ksc9azDRmY",
-      "distance": "v0:provider-test:1:QBEnIrkcNyRzfC_adRVvC7ILe8BQutoJllujXiyx_Rg",
-      "active-energy-burned": "v0:provider-test:1:TekjOy7o7wa4Ram0N3SrY9M8thoBp10tGYhg9TMdLdU",
-      "weight": "v0:provider-test:1:gWLU_1sWWMvFYlrGzqNzi_Sm7a11J0dfpJIrz8vMzz8",
-      "body-fat": "v0:provider-test:1:s0u2JqdgFZTY5X5jofE0a6xAKQPE2Wps1igP7zNnYAo",
-      "height": "v0:provider-test:1:dsp4R7H7XgI1vgNxx8PmouiJKVA_IzadM1jX0aoewqw",
-      "vo2-max": "v0:provider-test:1:OrUCV36_fSql9RFrDYAhRDKp7NKKcjcTi9fCzfR5zSU",
-      "daily-oxygen-saturation": "v0:provider-test:1:_-bLORD1iFlEFtvaOJQpkDY12-oem2EkM2cFySMKMVk",
-      "heart-rate-variability": "v0:provider-test:1:qymbecxvhHyX6n_fdwdpNvot7VEUs01dkcT6tT15a8E",
-      "daily-resting-heart-rate": "v0:provider-test:1:NPQjdabkTkdcLics2t4qxugEsiD4NYr-wVYIBpKsvWw",
-      "daily-respiratory-rate": "v0:provider-test:1:Y1ogcGk9w-Pw0mV6xZ7F3h94zzgDl81CckuFzGe4j_8",
-      "blood-glucose": "v0:provider-test:1:N-7FqVkgdg9Hr3Cqzy0-w-htJiMYzk2J44E45zrxPnA",
-      "core-body-temperature": "v0:provider-test:1:EsKp4yah0jUsEDX7A32OIS4epyS3VJvF7zkzbyHJzGA",
-      "floors": "v0:provider-test:1:GOdwngCPz3o_WdXxZzKOtn3GLTmYyY6HuPt2jVW4Z4M",
-      "basal-energy-burned": "v0:provider-test:1:_w3MVU5JJz_xrD9twc_40TVv8UiVvG1q5cta_7-j_Xg",
-      "sleep": "v0:provider-test:1:UmFaxXBWQIqH1wCYrzNWINBhgfLwB2x_Y9Tg9RpCgHQ"
+      "steps": "v0:provider-test:1:YgWOIRiQTov-GEK75AVzeEj4-VwWtHpvkQq__JO05xM",
+      "distance": "v0:provider-test:1:ym1zUSinXnYRyujFGhQ-a0864w3WOqZMmiHMRintxkw",
+      "active-energy-burned": "v0:provider-test:1:2aMSc_VOEA3ajvjoQDyCBblCIfZqbV41Gb_kGqG-jeY",
+      "weight": "v0:provider-test:1:n6728k9m8p-CKkT9m2BCuxgn8zYZo0OYJeyodv9cVH8",
+      "body-fat": "v0:provider-test:1:El3gj9-GH5E26ORFbuBs8iK_ly1zkDKKLIfbsVuxSyk",
+      "height": "v0:provider-test:1:Okshy0IdWc4rghHZ_pdRVUHq9rg4F7AV6MecoxWQ4AM",
+      "vo2-max": "v0:provider-test:1:5ViEEYsMygxjmjUfKyFIVpO_wLkznAG4pGT8QwtxAZ4",
+      "daily-oxygen-saturation": "v0:provider-test:1:MguuD1Mlsl3EzPojxhigLb0Th5DHf89ZvoguNSVMrHA",
+      "heart-rate-variability": "v0:provider-test:1:5d2X__BIYP15bi6bAA1uV28vD80q4MvUZrKQz8-A23E",
+      "daily-resting-heart-rate": "v0:provider-test:1:MicD5Ao1hSTfXRBwmT_apmG_ag7MKVWZmpt_93u71ps",
+      "daily-respiratory-rate": "v0:provider-test:1:7EHWM5zQB4TbB6fB0JsQqOxmf4QbTdYh4iFJzX98jgg",
+      "blood-glucose": "v0:provider-test:1:M3CJDkNg4hSGkUHOUfHV7n2n2gRNe47HzVJWdHtDybQ",
+      "core-body-temperature": "v0:provider-test:1:pE1neyWCrrimbma_sGkp3-HrZsCYhGIs9RSb3PQycfw",
+      "floors": "v0:provider-test:1:-4EpaL7fAyGjpuGNAAhLGfPg_7F9gvGIANVTxoGykEY",
+      "basal-energy-burned": "v0:provider-test:1:kmk-VA57cIrvDq767-PImlwEW9SEsOzy-WPRjXRKP9g",
+      "exercise": "v0:provider-test:1:cP5tIr9bFwKragZD3-CSp1tzJykoQon3dtbRhYTW4zA",
+      "sleep": "v0:provider-test:1:hdRpCOal5txETb9Vbn-Xr3gEm2B8wHl8zRWztnCP4IU"
     },
     "golden": {
       "sourceToken": "daily-oxygen-saturation",
@@ -1455,9 +1461,9 @@
               "method": {
                 "coding": [
                   {
+                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method",
                     "code": "daily-mean",
-                    "display": "Daily mean",
-                    "system": "https://grovealliance.org/fhir/mobile/CodeSystem/grove-aggregation-method"
+                    "display": "Daily mean"
                   }
                 ]
               },
@@ -1585,11 +1591,11 @@
                       }
                     ]
                   },
-                  "value": "v0:provider-test:1:2k8p8K1RqkeBUQ3HSgnRe8tXdRRkqAuJRhY9EcqS2hU"
+                  "value": "v0:provider-test:1:xy7UReL66df00QnTsp8DsJCj2C4sss6-PXxXcije03A"
                 }
               }
             ],
-            "fullUrl": "urn:uuid:366e256f-c44c-5184-8a08-13ac5f225cd9",
+            "fullUrl": "urn:uuid:22886016-8108-5000-a4c7-00c8d99a06c1",
             "resource": {
               "resourceType": "Device",
               "meta": {
@@ -1609,9 +1615,10 @@
                   "type": {
                     "coding": [
                       {
+                        "system": "urn:iso:std:iso:11073:10101",
+                        "version": "2024-12-05",
                         "code": "531975",
-                        "display": "MDC_ID_PROD_SPEC_SW",
-                        "system": "urn:iso:std:iso:11073:10101"
+                        "display": "MDC_ID_PROD_SPEC_SW"
                       }
                     ]
                   },
@@ -1632,7 +1639,7 @@
                       }
                     ]
                   },
-                  "value": "v0:provider-test:1:2k8p8K1RqkeBUQ3HSgnRe8tXdRRkqAuJRhY9EcqS2hU"
+                  "value": "v0:provider-test:1:xy7UReL66df00QnTsp8DsJCj2C4sss6-PXxXcije03A"
                 }
               ]
             }
@@ -1651,11 +1658,11 @@
                       }
                     ]
                   },
-                  "value": "v0:provider-test:1:_-bLORD1iFlEFtvaOJQpkDY12-oem2EkM2cFySMKMVk"
+                  "value": "v0:provider-test:1:MguuD1Mlsl3EzPojxhigLb0Th5DHf89ZvoguNSVMrHA"
                 }
               }
             ],
-            "fullUrl": "urn:uuid:cea2bd9a-d24b-5e3b-9a22-6643fd80bd10",
+            "fullUrl": "urn:uuid:6949a33b-ec1f-523b-b736-b828ac08e471",
             "resource": {
               "resourceType": "Provenance",
               "meta": {
@@ -1691,7 +1698,7 @@
                     ]
                   },
                   "who": {
-                    "reference": "urn:uuid:366e256f-c44c-5184-8a08-13ac5f225cd9"
+                    "reference": "urn:uuid:22886016-8108-5000-a4c7-00c8d99a06c1"
                   }
                 }
               ],
@@ -1727,7 +1734,7 @@
                         }
                       ]
                     },
-                    "value": "v0:provider-test:1:_-bLORD1iFlEFtvaOJQpkDY12-oem2EkM2cFySMKMVk"
+                    "value": "v0:provider-test:1:MguuD1Mlsl3EzPojxhigLb0Th5DHf89ZvoguNSVMrHA"
                   }
                 }
               ]

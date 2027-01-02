@@ -14,7 +14,6 @@ export interface QuantityContract {
   readonly unit: Required<Pick<R4.Quantity, "code" | "system" | "unit">>;
   readonly minimum?: number;
   readonly maximum?: number;
-  readonly integer?: true;
 }
 
 /** What the guide fixes for the Observations of one measurement. */
@@ -24,8 +23,13 @@ export interface Measurement {
   readonly category?: R4.Coding;
   readonly effective: string;
   readonly quantity?: QuantityContract;
-  /** The aggregation method, where the measurement fixes one. */
-  readonly method?: Pick<R4.Coding, "code" | "display">;
+  /** The method, where the measurement fixes one. */
+  readonly method?: R4.Coding;
+  /** The code system of a coded result, and the codes the measurement admits. */
+  readonly result?: {
+    readonly system: string;
+    readonly codes: readonly string[];
+  };
   readonly components?: ReadonlyArray<{
     readonly id: "diastolic" | "systolic";
     readonly code: R4.Coding;
@@ -33,15 +37,27 @@ export interface Measurement {
   }>;
 }
 
+/** Where a workout states its activity, and what the provider's types mean. */
+export interface ActivityContract {
+  readonly path: string;
+  /** The code system of the provider's types, if the provider documents them. */
+  readonly system?: string;
+  /** The shared activity by the provider's type, or `null` for a type without an output. */
+  readonly types: Readonly<Record<string, string | null>>;
+}
+
 /** One element of a source row, with its measurement or the reason it has no output. */
 export interface SourceElement {
   readonly path: string;
   readonly measurement?: string;
   readonly omission?: "not-admitted" | "not-yet-implemented";
+  /** The guide's code for the omission, where it is not that of the reason. */
+  readonly diagnostic?: "mobile-input.intentionally-unsupported-source-type";
   /** The aggregation method the source uses, where the measurement leaves a choice. */
-  readonly method?: string;
+  readonly method?: R4.Coding;
   /** The output role, where it is not the measurement's identifier. */
   readonly role?: string;
+  readonly activity?: ActivityContract;
 }
 
 export type ProviderSources = Readonly<

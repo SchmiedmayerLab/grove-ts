@@ -11,7 +11,9 @@ import { ConversionError, requireText } from "../exchange/error.js";
 import type { BusinessIdentifier } from "../exchange/identity.js";
 import { measurements, sources } from "./contract.generated.js";
 import {
+  convertActivityType,
   convertSource,
+  omission,
   omitted,
   parsePayload,
   readMembers,
@@ -35,6 +37,7 @@ import { periodIn, Zone } from "./zone.js";
 export type {
   ConversionResult,
   Omission,
+  OmissionDiagnostic,
   OmissionReason,
 } from "./conversion.js";
 
@@ -53,6 +56,10 @@ export interface GoogleHealthContext extends ConversionContext {
 /** The source rows by token; a map, because a payload names the token. */
 const tokens = new Map(Object.entries(sources["google-health-api"].tokens));
 
+const dataPoint = z.looseObject({
+  name: z.string().nullish(),
+  dataSource: z.object({ recordingMethod: z.string().nullish() }).nullish(),
+});
 const sample = z.object({
   sampleTime: z.object({ physicalTime: z.string(), utcOffset: z.string() }),
 });
@@ -174,7 +181,7 @@ const convertSleep = async (
     const seconds = Number(value) * 60;
     if (admitted.has(path)) {
       values.set(path, duration(seconds, divisor, fits(seconds, start, end)));
-    } else omissions.push({ element: path, reason: "not-admitted" });
+    } else omissions.push(omission(path, "unsupported-value"));
   };
   state("sleep.summary.minutesAsleep", summary?.minutesAsleep, 3600);
   for (const { type, minutes: stage } of stages) {
@@ -222,15 +229,13 @@ export const convertDataPoint = async (
   point: unknown,
   context: GoogleHealthContext,
 ): Promise<ConversionResult> => {
-  const { name, ...members } = parsePayload(
-    z.looseObject({ name: z.string().nullish() }),
-    point,
+  const { name, dataSource, ...members } = parsePayload(dataPoint, point);
+  const stated = Object.keys(members).filter(
+    (key) => (members[key] ?? null) !== null,
   );
-  const [member, ...others] = Object.keys(members).filter((key) =>
-    tokens.has(tokenOf(key)),
-  );
+  const [member, ...others] = stated.filter((key) => tokens.has(tokenOf(key)));
   // Without a member the guide knows, `name` states the type, or else the member itself.
-  const [unknown] = Object.keys(members).filter((key) => key !== "dataSource");
+  const [unknown] = stated;
   const type = NAME.exec(name ?? "")?.[1] ?? (unknown && tokenOf(unknown));
   const token = member ? tokenOf(member) : type;
   if (token === undefined || others.length > 0) {
@@ -245,13 +250,16 @@ export const convertDataPoint = async (
     token,
     id: nativeId(name, token, context.importKey),
     scope: requireScope("account", context.account),
+    manual: dataSource?.recordingMethod === "MANUAL",
   };
-  const [first] = tokens.get(token) ?? [];
-  if (member === undefined || first === undefined) {
-    return omitted(source, token, "not-admitted");
+  const [first, ...rest] = tokens.get(token) ?? [];
+  if (first === undefined) return omitted(source, token, "not-admitted");
+  const { path, measurement, omission: refused, diagnostic } = first;
+  if (refused) return omitted(source, path, refused, diagnostic);
+  if (member === undefined) {
+    const element = rest.length === 0 ? path : token;
+    return omitted(source, element, "missing-required-evidence");
   }
-  const { path, measurement, omission } = first;
-  if (omission) return omitted(source, path, omission);
   const data = members[member];
   if (member === "sleep") return convertSleep(source, data, context);
   if (member === "bloodGlucose") {
@@ -260,19 +268,28 @@ export const convertDataPoint = async (
       z.object({ specimen: z.string().nullish() }),
       data,
     );
-    if (specimen && specimen !== "SPECIMEN_UNSPECIFIED") {
-      return omitted(source, "bloodGlucose.specimen", "not-admitted");
+    if ((specimen ?? "SPECIMEN_UNSPECIFIED") !== "SPECIMEN_UNSPECIFIED") {
+      return omitted(source, "bloodGlucose.specimen", "unsupported-value");
     }
+  }
+  const effective = effectiveOf(
+    member,
+    data,
+    measurements[measurement ?? ""]?.effective,
+    context.timeZone,
+  );
+  if (member === "exercise") {
+    const { exerciseType } = payload(
+      member,
+      z.object({ exerciseType: z.string().nullish() }),
+      data,
+    );
+    return convertActivityType(source, context, effective, exerciseType);
   }
   return convertSource(
     source,
     context,
-    effectiveOf(
-      member,
-      data,
-      measurements[measurement ?? ""]?.effective,
-      context.timeZone,
-    ),
+    effective,
     readMembers(source, point, read),
   );
 };

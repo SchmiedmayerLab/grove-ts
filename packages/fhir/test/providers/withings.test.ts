@@ -10,8 +10,16 @@ import {
   convertActivity,
   convertMeasureGroup,
   convertSleepSummary,
+  convertWorkout,
 } from "../../src/providers/withings.js";
-import { account, observations, producer, recordedAt } from "./support.js";
+import {
+  account,
+  manualEntry,
+  observations,
+  producer,
+  recordedAt,
+  recordingMethods,
+} from "./support.js";
 
 const context = async () => ({
   producer: await producer,
@@ -92,8 +100,10 @@ describe("convertMeasureGroup", () => {
       [9, 80, 0],
       [54, 101, 0],
       [77, 1, 1_000_000_000],
-      [130, 1, 0],
+      [130, 14, 0],
       [135, 90, 0],
+      [138, 90, 0],
+      [139, 1, 0],
       [174, 10, 0],
       [196, 70, 0],
       [229, 60, 0],
@@ -109,28 +119,82 @@ describe("convertMeasureGroup", () => {
       ["getmeas:1", true],
       ["getmeas:54", false, "measure.value*10^unit: invalid-value"],
       ["getmeas:77", false, "measure.value*10^unit: invalid-value"],
-      [
-        "getmeas:130",
-        false,
-        "measure.value*10^unit: missing-required-evidence",
-      ],
+      ["getmeas:130", false, "measure.value: unsupported-value"],
       [
         "getmeas:135",
         false,
         "measure.value*10^unit: missing-required-evidence",
       ],
-      ["getmeas:174", false, "measure.value*10^unit: not-admitted"],
       [
-        "getmeas:196",
+        "getmeas:138",
         false,
         "measure.value*10^unit: missing-required-evidence",
       ],
+      ["getmeas:139", false, "measure.value: not-admitted"],
+      ["getmeas:174", false, "measure.value*10^unit: not-admitted"],
+      ["getmeas:196", false, "measure.value*10^unit: not-admitted"],
       ["getmeas:229", false, "measure.value*10^unit: not-admitted"],
+    ]);
+  });
+
+  test("reads the ECG classification from the value alone", async () => {
+    const [result] = await convertMeasures([130, 13, -1]);
+    expect(result && observations(result)).toMatchObject([
+      {
+        meta: {
+          profile: [
+            "https://grovealliance.org/fhir/withings/StructureDefinition/withings-ecg-classification",
+            "https://grovealliance.org/fhir/withings/StructureDefinition/withings-observation",
+          ],
+        },
+        method: {
+          coding: [
+            {
+              system:
+                "https://grovealliance.org/fhir/withings/CodeSystem/withings-algorithm",
+              code: "ecg-atrial-fibrillation",
+            },
+          ],
+        },
+        valueCodeableConcept: {
+          coding: [
+            {
+              system:
+                "https://grovealliance.org/fhir/withings/CodeSystem/withings-ecg-classification",
+              code: "13",
+            },
+          ],
+        },
+      },
+    ]);
+  });
+
+  test("admits zero and omits a value below the measurement's range", async () => {
+    const reasons = async (...measures: number[][]) =>
+      (await convertMeasures(...measures)).map(
+        ({ omissions }) => omissions[0]?.reason,
+      );
+    expect(
+      await reasons([1, 0, 0], [9, 0, 0], [10, 0, 0], [71, -27_315, -2]),
+    ).toEqual([undefined, undefined, undefined]);
+    expect(
+      await reasons([1, -1, 0], [9, -1, 0], [10, 120, 0], [71, -27_316, -2]),
+    ).toEqual(["invalid-value", "invalid-value", "invalid-value"]);
+  });
+
+  test.each([
+    ["mobile-input.value-outside-domain", [9, -1, 0], [10, 120, 0]],
+    ["mobile-input.unclassified", [9, 80, 0], [10, 1, -400]],
+  ])("reports %s for a pressure pair", async (diagnostic, ...measures) => {
+    const [result] = await convertMeasures(...measures);
+    expect(result?.omissions).toEqual([
+      { element: "measure-group", reason: "invalid-value", diagnostic },
     ]);
   });
 
   test.each([
     [{ category: 2 }, "category"],
+    [{ category: 3 }, "category"],
     [{ attrib: 1 }, "attrib"],
     [{ attrib: 2 }, undefined],
     [{ attrib: 4 }, undefined],
@@ -143,8 +207,10 @@ describe("convertMeasureGroup", () => {
         await context(),
       );
       expect(result?.record === undefined).toBe(element !== undefined);
-      expect(result?.omissions).toEqual(
-        element === undefined ? [] : [{ element, reason: "not-admitted" }],
+      expect(result?.omissions).toMatchObject(
+        element === undefined
+          ? []
+          : [{ element, diagnostic: "mobile-input.unsupported-source-value" }],
       );
     },
   );
@@ -187,13 +253,39 @@ describe("convertMeasureGroup", () => {
     expect(
       results.map(({ sourceToken, omissions }) => [
         sourceToken,
-        ...omissions.map(({ reason }) => reason),
+        ...omissions.map(({ diagnostic }) => diagnostic),
       ]),
     ).toEqual([
-      ["getmeas:9+10", "missing-required-evidence"],
+      ["getmeas:9+10", "mobile-input.required-component-missing"],
       ["getmeas:1"],
-      ["getmeas:77", "missing-required-evidence"],
-      ["getmeas:174", "not-admitted"],
+      ["getmeas:77", "mobile-input.required-metadata-missing"],
+      ["getmeas:174", "mobile-input.intentionally-unsupported-source-type"],
+    ]);
+  });
+
+  test("reports the guide's diagnostic of each omission", async () => {
+    const results = await convertMeasures(
+      [1, -1, 0],
+      [9, 80, 0],
+      [130, 14, 0],
+      [135, 90, 0],
+      [139, 1, 0],
+      [174, 3400, -3],
+      [9999, 1, 0],
+    );
+    expect(
+      results.map(({ sourceToken, omissions }) => [
+        sourceToken,
+        ...omissions.map(({ diagnostic }) => diagnostic),
+      ]),
+    ).toEqual([
+      ["getmeas:9+10", "mobile-input.required-component-missing"],
+      ["getmeas:1", "mobile-input.value-outside-domain"],
+      ["getmeas:130", "mobile-input.unsupported-source-value"],
+      ["getmeas:135", "mobile-input.required-metadata-missing"],
+      ["getmeas:139", "mobile-input.unsupported-source-type"],
+      ["getmeas:174", "mobile-input.intentionally-unsupported-source-type"],
+      ["getmeas:9999", "mobile-input.unsupported-source-type"],
     ]);
   });
 
@@ -203,8 +295,8 @@ describe("convertMeasureGroup", () => {
       zone,
       await context(),
     );
-    expect(result?.omissions).toEqual([
-      { element: "category", reason: "not-admitted" },
+    expect(result?.omissions).toMatchObject([
+      { element: "category", reason: "unsupported-value" },
     ]);
   });
 
@@ -214,7 +306,11 @@ describe("convertMeasureGroup", () => {
         id: "4759723856",
         sourceToken: "getmeas",
         omissions: [
-          { element: "measures", reason: "missing-required-evidence" },
+          {
+            element: "measures",
+            reason: "missing-required-evidence",
+            diagnostic: "mobile-input.required-metadata-missing",
+          },
         ],
       },
     ]);
@@ -283,12 +379,12 @@ describe("convertActivity", () => {
     });
   });
 
-  test("omits a fraction of a step", async () => {
+  test("omits a negative step count", async () => {
     const [steps] = await convertActivity(
-      { ...row, steps: 1.5 },
+      { ...row, steps: -1 },
       { ...(await context()), importKey: "import-1" },
     );
-    expect(steps?.omissions).toEqual([
+    expect(steps?.omissions).toMatchObject([
       { element: "steps", reason: "invalid-value" },
     ]);
   });
@@ -399,4 +495,110 @@ describe("convertSleepSummary", () => {
       convertSleepSummary({ ...row, ...change }, await context()),
     ).rejects.toMatchObject({ code: "invalid-payload", path });
   });
+});
+
+describe("convertWorkout", () => {
+  const row = {
+    id: 12_345,
+    category: 498,
+    timezone: "America/Los_Angeles",
+    attrib: 0,
+    startdate: 1_787_234_400,
+    enddate: 1_787_237_100,
+    date: "2026-08-20",
+    data: { calories: 310 },
+  };
+
+  test("states the shared activity and the category over the session", async () => {
+    const result = await convertWorkout(row, await context());
+    expect(result).toMatchObject({
+      id: "12345",
+      sourceToken: "getworkouts:interval",
+      omissions: [],
+    });
+    expect(observations(result)).toMatchObject([
+      {
+        effectivePeriod: {
+          start: "2026-08-20T07:00:00-07:00",
+          end: "2026-08-20T07:45:00-07:00",
+          _start: { extension: [{ valueCode: "America/Los_Angeles" }] },
+        },
+      },
+    ]);
+  });
+
+  test.each([
+    [498, ["running", "498"], undefined],
+    // A listed type without a shared activity.
+    [456, ["other", "456"], undefined],
+    // A type of a later API version.
+    [9999, ["other"], "9999"],
+  ])("converts the category %i", async (category, codes, text) => {
+    const result = await convertWorkout({ ...row, category }, await context());
+    const systems = [
+      "https://grovealliance.org/fhir/mobile/CodeSystem/grove-workout-activity",
+      "https://grovealliance.org/fhir/withings/CodeSystem/withings-workout-category",
+    ];
+    expect(observations(result)[0]?.valueCodeableConcept).toStrictEqual({
+      coding: codes.map((code, index) => ({ system: systems[index], code })),
+      ...(text !== undefined && { text }),
+    });
+  });
+
+  test.each([
+    [{ category: 128 }, "category", "unsupported-value"],
+    [{ category: null }, "category", "missing-required-evidence"],
+    [{ attrib: 1 }, "attrib", "unsupported-value"],
+  ])("omits %o", async (change, element, reason) => {
+    const result = await convertWorkout({ ...row, ...change }, await context());
+    expect(result.record).toBeUndefined();
+    expect(result.omissions).toMatchObject([{ element, reason }]);
+  });
+
+  test.each([
+    ["enddate", { enddate: row.startdate }],
+    ["recordedAt", { modified: recordedAt.getTime() / 1000 + 1 }],
+  ])("refuses a faulty %s", async (path, change) => {
+    await expect(
+      convertWorkout({ ...row, ...change }, await context()),
+    ).rejects.toMatchObject({ code: "invalid-payload", path });
+  });
+});
+
+test.each([
+  [0, undefined],
+  [2, manualEntry],
+  [4, manualEntry],
+  [5, undefined],
+  [7, undefined],
+])("states the recording method of attrib %i", async (attrib, method) => {
+  const results = await convertMeasureGroup(
+    {
+      ...group,
+      attrib,
+      measures: [
+        { type: 9, value: 80, unit: 0 },
+        { type: 10, value: 120, unit: 0 },
+        { type: 11, value: 60, unit: 0 },
+      ],
+    },
+    zone,
+    await context(),
+  );
+  const workout = await convertWorkout(
+    {
+      id: 1,
+      category: 2,
+      timezone: zone,
+      attrib,
+      startdate: 1_787_234_400,
+      enddate: 1_787_237_100,
+    },
+    await context(),
+  );
+  expect([...results, workout].flatMap(recordingMethods)).toEqual([
+    method,
+    method,
+    method,
+  ]);
 });
