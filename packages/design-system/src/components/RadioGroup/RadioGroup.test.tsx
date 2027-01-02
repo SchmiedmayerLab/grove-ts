@@ -102,4 +102,21 @@ describe("RadioGroup component", () => {
     expect(screen.getByTestId("custom-label")).toBeInTheDocument();
     expect(screen.getByText("Regular Label")).toBeInTheDocument();
   });
+
+  it("passes its intent to the options, unless an option has its own", () => {
+    render(
+      <RadioGroup
+        intent="brand"
+        options={[
+          { label: "Open", value: "open" },
+          { label: "Closed", value: "closed", intent: "neutral" },
+        ]}
+      />,
+    );
+
+    const getIntent = (name: string) =>
+      screen.getByRole("radio", { name }).dataset.intent;
+    expect(getIntent("Open")).toBe("brand");
+    expect(getIntent("Closed")).toBe("neutral");
+  });
 });

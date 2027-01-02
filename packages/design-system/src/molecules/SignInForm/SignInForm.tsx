@@ -125,7 +125,7 @@ export const SignInForm = ({
       {providers.map((provider) => (
         <Button
           key={provider.name}
-          variant="outlineBg"
+          variant="outline"
           size={buttonSize}
           onClick={() => signInWithProvider(provider)}
         >

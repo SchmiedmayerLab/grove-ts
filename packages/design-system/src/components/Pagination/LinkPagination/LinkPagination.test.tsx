@@ -68,4 +68,27 @@ describe("LinkPagination", () => {
       expect(pageButton).toBeInTheDocument();
     });
   });
+
+  it("renders links without buttons around them", () => {
+    renderWithProviders(
+      <LinkPagination total={5} page={3} getHref={getHref} />,
+    );
+
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(7);
+  });
+
+  it("marks only the link of the current page as current", () => {
+    renderWithProviders(
+      <LinkPagination total={5} page={3} getHref={getHref} />,
+    );
+
+    expect(screen.getByRole("link", { name: "3" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "2" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
 });

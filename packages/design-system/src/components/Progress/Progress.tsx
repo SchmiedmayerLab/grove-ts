@@ -9,18 +9,22 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Progress as ProgressPrimitive } from "radix-ui";
 import type { ComponentProps } from "react";
+import { intents } from "@/theme/intents";
 import { cn } from "@/utils/className";
-import { strategy } from "@/utils/misc";
 
 const progressVariance = cva(
-  "relative h-1 w-full overflow-hidden rounded-full",
+  "bg-intent-subtle relative h-1 w-full overflow-hidden rounded-full",
   {
     variants: {
-      color: {
-        primary: "bg-primary/10",
-        foreground: "bg-foreground/10",
-        destructive: "bg-destructive/10",
-      },
+      /**
+       * Controls the meaning of the progress bar, and with it the color.
+       *
+       * @default "neutral"
+       */
+      intent: intents,
+    },
+    defaultVariants: {
+      intent: "neutral",
     },
   },
 );
@@ -38,14 +42,14 @@ type ProgressProps = ComponentProps<typeof ProgressPrimitive.Root> &
  *
  * @example
  * ```tsx
- * <Progress value={75} color="destructive" />
+ * <Progress value={75} intent="danger" />
  * ```
  */
 export const Progress = ({
   className,
   value: valueProp,
   max: maxProp = 100,
-  color = "foreground",
+  intent = "neutral",
   ...props
 }: ProgressProps) => {
   const max = Number.isFinite(maxProp) && maxProp > 0 ? maxProp : 100;
@@ -55,25 +59,15 @@ export const Progress = ({
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
-      data-color={color}
-      className={cn(progressVariance({ color }), className)}
+      data-intent={intent}
+      className={cn(progressVariance({ intent }), className)}
       value={value}
       max={max}
       {...props}
     >
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
-        className={cn(
-          "size-full flex-1 transition",
-          strategy(
-            {
-              primary: "bg-primary",
-              foreground: "bg-foreground",
-              destructive: "bg-destructive",
-            },
-            color,
-          ),
-        )}
+        className="bg-intent-solid size-full flex-1 transition"
         style={{
           transform: `translateX(-${100 - percentage}%)`,
         }}

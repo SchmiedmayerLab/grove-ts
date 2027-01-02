@@ -10,9 +10,7 @@ import { rankings, rankItem } from "@tanstack/match-sorter-utils";
 import { useQuery } from "@tanstack/react-query";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { DynamicIcon, type IconName } from "lucide-react/dynamic";
-import { Tooltip } from "radix-ui";
 import { memo, useMemo, useState } from "react";
-import { usePortalContainer } from "@/GroveProvider";
 import { useGroveTranslations } from "@/messages/messages";
 import { times, upperFirst } from "@/utils/misc";
 import { EmptyState } from "../EmptyState";
@@ -21,6 +19,7 @@ import { ScrollArea } from "../ScrollArea";
 import { Skeleton } from "../Skeleton";
 import {
   TooltipContent,
+  TooltipPortal,
   TooltipProvider,
   TooltipRoot,
   TooltipTrigger,
@@ -72,7 +71,6 @@ interface IconRendererProps {
 
 const IconRenderer = memo(({ name, showTooltip }: IconRendererProps) => {
   const [isHovered, setIsHovered] = useState(false);
-  const portalContainer = usePortalContainer();
   return (
     <div
       data-testid={`icon-renderer-${name}`}
@@ -91,7 +89,7 @@ const IconRenderer = memo(({ name, showTooltip }: IconRendererProps) => {
               onMouseLeave={() => setIsHovered(false)}
             />
           </TooltipTrigger>
-          <Tooltip.Portal container={portalContainer}>
+          <TooltipPortal>
             <TooltipContent
               data-testid="icon-tooltip"
               sideOffset={2}
@@ -99,7 +97,7 @@ const IconRenderer = memo(({ name, showTooltip }: IconRendererProps) => {
             >
               {upperFirst(name.split("-").join(" "))}
             </TooltipContent>
-          </Tooltip.Portal>
+          </TooltipPortal>
         </TooltipRoot>
       )}
     </div>
@@ -130,7 +128,7 @@ const IconRow = memo(
             type="button"
             key={icon.name}
             aria-label={upperFirst(icon.name.split("-").join(" "))}
-            className="focus:bg-muted hover:bg-muted rounded-md transition outline-none"
+            className="focus:bg-neutral-subtle hover:bg-neutral-subtle rounded-md transition outline-none"
             onClick={() => onValueChange?.(icon.name as IconName)}
           >
             <IconRenderer

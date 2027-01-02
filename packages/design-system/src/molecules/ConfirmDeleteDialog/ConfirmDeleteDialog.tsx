@@ -8,20 +8,21 @@
 
 import type { ComponentProps, MouseEventHandler, ReactNode } from "react";
 import { nodeArgument, useGroveTranslations } from "@/messages/messages";
-import { Button } from "../../components/Button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "../../components/Dialog";
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../../components/AlertDialog";
+import { Button } from "../../components/Button";
 
 const maxVisibleItems = 4;
 
 export interface ConfirmDeleteDialogProps extends ComponentProps<
-  typeof Dialog
+  typeof AlertDialog
 > {
   /**
    * Name of the entity type being deleted.
@@ -42,11 +43,18 @@ export interface ConfirmDeleteDialogProps extends ComponentProps<
   onDelete: MouseEventHandler;
   /**
    * Reflects that the delete operation is in progress.
-   * When true, the delete button shows a loader and is disabled
-   * to prevent duplicate submissions.
+   * When true, the delete button shows a loader and ignores activation
+   * to prevent duplicate submissions. It keeps its focus.
+   * The cancel button stays enabled.
    * @default undefined
    */
   isPending?: boolean;
+  /**
+   * Label of the button that closes the dialog without deleting.
+   * Defaults to the `confirmDeleteDialog.cancel` message of `GroveProvider`, which is "Cancel".
+   * @example "Keep user"
+   */
+  cancelLabel?: ReactNode;
 }
 
 interface ItemNamesProps {
@@ -85,10 +93,18 @@ const ItemNames = ({ itemNames }: ItemNamesProps) => {
 
 /**
  * A dialog component for confirming destructive actions like deletion.
- * Built on top of the Dialog component, it provides a consistent interface
+ * Built on top of the {@link AlertDialog} component, it provides a consistent interface
  * for confirming irreversible actions.
  *
  * Supports both single and bulk deletion via the `itemName` prop.
+ *
+ * The dialog opens with focus on the cancel button,
+ * so pressing Enter right after opening closes it instead of deleting.
+ * Deleting takes a deliberate Tab to the delete button or a click on it.
+ * Escape cancels, and a click outside does nothing.
+ *
+ * The delete button does not close the dialog.
+ * Close it through `open` when the deletion finishes.
  *
  * @example Single item
  * ```tsx
@@ -117,40 +133,41 @@ export const ConfirmDeleteDialog = ({
   itemName,
   onDelete,
   isPending,
+  cancelLabel,
   ...props
 }: ConfirmDeleteDialogProps) => {
   const t = useGroveTranslations();
   const entityNameArgument = nodeArgument(entityName);
+
   let itemNames: ReactNode[] | null = null;
   if (itemName) itemNames = Array.isArray(itemName) ? itemName : [itemName];
 
   return (
-    <Dialog {...props}>
-      <DialogContent data-slot="confirm-delete-dialog">
-        <DialogHeader>
-          <DialogTitle>
+    <AlertDialog {...props}>
+      <AlertDialogContent data-slot="confirm-delete-dialog">
+        <AlertDialogHeader>
+          <AlertDialogTitle>
             {t.rich("confirmDeleteDialog.title", {
               entityName: entityNameArgument,
             })}
-          </DialogTitle>
-          <DialogDescription>
+          </AlertDialogTitle>
+          <AlertDialogDescription>
             {t("confirmDeleteDialog.description")}
             {itemNames && <ItemNames itemNames={itemNames} />}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button
-            onClick={onDelete}
-            variant="destructive"
-            isPending={isPending}
-            disabled={isPending}
-          >
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>
+            {cancelLabel ?? t("confirmDeleteDialog.cancel")}
+          </AlertDialogCancel>
+          {/* Not an AlertDialogAction, because that closes the dialog before the deletion finishes. */}
+          <Button onClick={onDelete} intent="danger" isPending={isPending}>
             {t.rich("confirmDeleteDialog.confirm", {
               entityName: entityNameArgument,
             })}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 };

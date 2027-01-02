@@ -79,4 +79,17 @@ describe("Calendar", () => {
 
     expect(screen.queryByTestId("dateInput")).not.toBeInTheDocument();
   });
+
+  it("names the time input with timeLabel", () => {
+    render(
+      <Calendar
+        mode="single"
+        selected={undefined}
+        showTimePicker
+        timeLabel="Visit time"
+      />,
+    );
+
+    expect(screen.getByLabelText("Visit time")).toHaveAttribute("type", "time");
+  });
 });

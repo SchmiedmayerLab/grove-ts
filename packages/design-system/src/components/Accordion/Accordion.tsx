@@ -95,7 +95,7 @@ export const AccordionTrigger = ({
       {...props}
     >
       {children}
-      <ChevronDownIcon className="text-muted-foreground size-4 shrink-0 translate-y-0.5 transition" />
+      <ChevronDownIcon className="text-foreground-muted size-4 shrink-0 translate-y-0.5 transition" />
     </AccordionPrimitive.Trigger>
   </AccordionPrimitive.Header>
 );

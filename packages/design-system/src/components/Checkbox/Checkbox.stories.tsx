@@ -45,8 +45,37 @@ export const Checked: Story = {
   },
 };
 
+export const Indeterminate: Story = {
+  ...Default,
+  args: {
+    checked: "indeterminate",
+  },
+};
+
 export const Labeled = () => (
   <SideLabel label="Show unread only">
     <Checkbox />
   </SideLabel>
 );
+
+export const Brand: Story = {
+  args: { intent: "brand", checked: true, "aria-label": "Checkbox" },
+};
+
+/**
+ * With `aria-invalid`, which `Field` sets after a failed validation, the control has a danger border and focus ring.
+ */
+export const Invalid: Story = {
+  ...Default,
+  args: {
+    "aria-invalid": true,
+  },
+};
+
+/**
+ * The control accepts clicks in a 24 pixel area around its visible box (WCAG 2.5.8), shaded here for illustration.
+ */
+export const HitArea: Story = {
+  ...Default,
+  args: { className: "after:bg-neutral-solid/20", "aria-label": "Checkbox" },
+};

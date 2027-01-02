@@ -131,7 +131,7 @@ export const NavigationBlocker = ({
         <DialogHeader className="items-center sm:items-start">
           <div className="mb-4 size-8 rounded-lg border shadow-xs">
             <div className="flex size-full items-center justify-center">
-              <CircleAlert className="text-muted-foreground size-4" />
+              <CircleAlert className="text-foreground-muted size-4" />
             </div>
           </div>
           <DialogTitle>{title ?? t("navigationBlocker.title")}</DialogTitle>
@@ -148,12 +148,7 @@ export const NavigationBlocker = ({
           >
             {stayLabel ?? t("navigationBlocker.stay")}
           </Button>
-          <Button
-            onClick={proceed}
-            variant="default"
-            size="sm"
-            className="sm:flex-1"
-          >
+          <Button onClick={proceed} size="sm" className="sm:flex-1">
             {leaveLabel ?? t("navigationBlocker.leave")}
           </Button>
         </DialogFooter>

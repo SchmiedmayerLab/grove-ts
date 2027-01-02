@@ -38,3 +38,25 @@ export const Labeled = () => (
     <Switch checked />
   </SideLabel>
 );
+
+export const Brand: Story = {
+  args: { intent: "brand", defaultChecked: true, "aria-label": "Switch" },
+};
+
+/**
+ * With `aria-invalid`, which `Field` sets after a failed validation, the control has a danger border and focus ring.
+ */
+export const Invalid: Story = {
+  args: { checked: false, "aria-invalid": true },
+};
+
+/**
+ * The control accepts clicks in a 24 pixel area around its visible box (WCAG 2.5.8), shaded here for illustration.
+ */
+export const HitArea: Story = {
+  args: {
+    checked: false,
+    className: "after:bg-neutral-solid/20",
+    "aria-label": "Switch",
+  },
+};

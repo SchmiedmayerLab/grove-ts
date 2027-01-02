@@ -38,7 +38,7 @@ describe("DashedSeparator", () => {
   it("renders separator with custom style props", () => {
     render(
       <DashedSeparator
-        dashColor="var(--color-primary)"
+        dashColor="var(--color-brand-solid)"
         dashSize="8px"
         dashGap="10%"
       />,
@@ -48,7 +48,7 @@ describe("DashedSeparator", () => {
     expect(element).toBeInTheDocument();
     // The computed value of a custom property substitutes var() references, so check the inline style.
     expect(element.style.getPropertyValue("--dash-color")).toBe(
-      "var(--color-primary)",
+      "var(--color-brand-solid)",
     );
     expect(element.style.getPropertyValue("--dash-size")).toBe("8px");
     expect(element.style.getPropertyValue("--dash-gap")).toBe("10%");

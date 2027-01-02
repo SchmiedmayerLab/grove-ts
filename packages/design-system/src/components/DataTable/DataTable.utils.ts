@@ -69,12 +69,12 @@ declare module "@tanstack/table-core" {
      * @example
      * ```ts
      * // Static
-     * meta: { cellClassName: "bg-success/10 text-success" }
+     * meta: { cellClassName: "bg-success-subtle text-success-text" }
      *
      * // Dynamic
      * meta: {
      *   cellClassName: (ctx) => ctx.getValue() > 50
-     *     ? "bg-destructive/10 text-destructive"
+     *     ? "bg-danger-subtle text-danger-text"
      *     : undefined,
      * }
      * ```
@@ -84,8 +84,35 @@ declare module "@tanstack/table-core" {
       | ((
           context: CellContext<TFeatures, TData, TValue>,
         ) => string | undefined);
+    /**
+     * Controls how the cells of this column handle content that is wider than the column.
+     * Overrides the `cellOverflow` of the table view.
+     * See {@link DataTableCellOverflow}.
+     *
+     * @example
+     * ```ts
+     * columnHelper.accessor("notes", {
+     *   header: "Notes",
+     *   maxSize: 280,
+     *   meta: { cellOverflow: "truncate" },
+     * })
+     * ```
+     */
+    cellOverflow?: DataTableCellOverflow;
   }
 }
+
+/**
+ * How a DataTable cell handles content that is wider than its column.
+ * - `wrap`: the content wraps onto more lines and long words break, so the row grows instead of the column.
+ * - `truncate`: the content stays on one line and is cut off with an ellipsis.
+ *   Cut off cells show their whole text in a tooltip on hover and on keyboard focus.
+ *   The column needs a width limit to cut the content at: `maxSize`, or `size` when there is no `maxSize`.
+ *
+ * Without a value, cells keep the default table behavior:
+ * the content wraps between words, and words that do not fit widen the column.
+ */
+export type DataTableCellOverflow = "wrap" | "truncate";
 
 /**
  * Filter metadata that DataTable's fuzzy filter attaches to every matched row.
@@ -214,6 +241,18 @@ export interface UseDataTableProps<Data extends RowData> extends PartialSome<
 }
 
 /**
+ * TanStack Table gives every column a size of 150, a minimum of 20, and no maximum.
+ * Unsetting these defaults leaves only the sizes that the column definitions or `defaultColumn` declare,
+ * so the table view applies no width to columns without one.
+ * `column.getSize()` still falls back to the TanStack defaults.
+ */
+const unsetColumnSizing = {
+  size: undefined,
+  minSize: undefined,
+  maxSize: undefined,
+};
+
+/**
  * Composes useTable usage, contains core data table logic.
  */
 export const useDataTable = <Data extends RowData>({
@@ -221,6 +260,7 @@ export const useDataTable = <Data extends RowData>({
   data,
   pageSize = 50,
   initialState,
+  defaultColumn,
   ...props
 }: UseDataTableProps<Data>) => {
   const table = useTable({
@@ -229,6 +269,7 @@ export const useDataTable = <Data extends RowData>({
     data,
     globalFilterFn: "fuzzy",
     ...props,
+    defaultColumn: { ...unsetColumnSizing, ...defaultColumn },
     initialState: {
       ...initialState,
       pagination: {

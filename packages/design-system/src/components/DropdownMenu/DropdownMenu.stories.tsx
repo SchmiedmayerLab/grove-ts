@@ -7,7 +7,7 @@
 //
 
 import type { Meta } from "@storybook/react";
-import { LogOut } from "lucide-react";
+import { LogOut, Settings, UserMinus } from "lucide-react";
 import { useIsDocs } from "@/tests/storybook";
 import { Button } from "../Button";
 import {
@@ -81,6 +81,37 @@ export const Simple = () => {
           <DropdownMenuItem>
             <LogOut />
             Action two
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+};
+
+/**
+ * Use `intent="danger"` for actions that delete or irreversibly change data.
+ * Keep an icon or a clear label, so the color is never the only cue.
+ * For the common delete action, see `DropdownMenuDeleteItem`.
+ */
+export const Danger = () => {
+  const props = useProps();
+  return (
+    <div style={{ minHeight: 140 }}>
+      <DropdownMenu open={true} {...props.menu}>
+        <DropdownMenuTrigger>Trigger</DropdownMenuTrigger>
+        <DropdownMenuContent className="w-48" {...props.content}>
+          <DropdownMenuItem>
+            <Settings />
+            Settings
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem intent="danger">
+            <UserMinus />
+            Remove member
+          </DropdownMenuItem>
+          <DropdownMenuItem intent="danger" disabled>
+            <LogOut />
+            Leave study
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

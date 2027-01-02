@@ -7,6 +7,7 @@
 //
 
 import { fireEvent, render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { vitest } from "vitest";
 import { DialogHeader, DialogTitle } from "@/components/Dialog";
 import {
@@ -55,6 +56,30 @@ describe("ConsentDialog", () => {
 
     fireEvent.click(submitButton);
     expect(onSubmit).toHaveBeenCalled();
+  });
+
+  it("explains with a custom tooltip why the submit button is disabled", async () => {
+    const user = userEvent.setup();
+    render(
+      <ConsentDialog open={true}>
+        <DialogHeader>
+          <DialogTitle>Test</DialogTitle>
+        </DialogHeader>
+        <ConsentDialogCheckbox label="Test checkbox" />
+        <ConsentDialogSubmit tooltip="Read the consent first">
+          Submit
+        </ConsentDialogSubmit>
+      </ConsentDialog>,
+    );
+
+    await user.hover(screen.getByRole("button", { name: "Submit" }));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Read the consent first",
+    );
+
+    await user.click(screen.getByRole("checkbox"));
+    await user.hover(screen.getByRole("button", { name: "Submit" }));
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
   it("prevents dialog from closing", () => {

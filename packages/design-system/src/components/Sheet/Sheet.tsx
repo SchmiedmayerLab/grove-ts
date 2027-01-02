@@ -105,7 +105,7 @@ export const SheetCloseX = ({
     <SheetPrimitive.Close
       data-slot="sheet-close"
       className={cn(
-        "focus-ring absolute top-4 right-4 opacity-70 transition hover:opacity-100 disabled:pointer-events-none",
+        "focus-ring absolute top-3 right-3 rounded-sm p-1 opacity-70 transition hover:opacity-100 focus-visible:opacity-100 disabled:pointer-events-none",
         className,
       )}
       {...props}
@@ -182,7 +182,7 @@ export const SheetContentElement = ({
   return (
     <SheetPrimitive.Content
       className={cn(
-        "bg-surface data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 overflow-y-auto p-4 shadow-lg transition duration-300 [--screenGap:2rem] lg:[--screenGap:3rem]",
+        "bg-page data-[state=open]:animate-in data-[state=closed]:animate-out reduced-motion-fade motion-reduce:fade-in-0 motion-reduce:fade-out-0 fixed z-50 flex flex-col gap-4 overflow-y-auto p-4 shadow-lg transition duration-300 [--screenGap:2rem] lg:[--screenGap:3rem]",
         dimensions,
         placementClasses[side],
         className,
@@ -320,7 +320,7 @@ export const SheetDescription = ({
   ...props
 }: ComponentProps<typeof SheetPrimitive.Description>) => (
   <SheetPrimitive.Description
-    className={cn("text-muted-foreground text-sm", className)}
+    className={cn("text-foreground-muted text-sm", className)}
     data-slot="sheet-description"
     {...props}
   />
