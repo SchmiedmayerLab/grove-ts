@@ -14,10 +14,14 @@ import { z } from "zod";
 import { ToggleSortButton } from "@/components/DataTable/ToggleSortButton";
 import { Slider } from "@/components/Slider";
 import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
   Async,
   BreadcrumbsRoot,
   Breadcrumbs,
   Button,
+  Calendar,
   Command,
   CommandDialogContent,
   CommandEmpty,
@@ -32,6 +36,12 @@ import {
   DatePicker,
   Dialog,
   DialogContent,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuDeleteItem,
+  DropdownMenuEditItem,
+  DropdownMenuOpenItem,
+  DropdownMenuRenameItem,
   EmptyState,
   enMessages,
   Field,
@@ -179,6 +189,17 @@ const testCases: TestCase[] = [
     keys: ["slider.minimum", "slider.maximum", "slider.thumb"],
   },
   {
+    name: "AlertDialogCancel",
+    node: (
+      <AlertDialog open>
+        <AlertDialogContent>
+          <AlertDialogCancel />
+        </AlertDialogContent>
+      </AlertDialog>
+    ),
+    keys: ["alertDialog.cancel"],
+  },
+  {
     name: "Async",
     node: <Async error>content</Async>,
     keys: ["async.entityName", "errorState.message"],
@@ -200,7 +221,11 @@ const testCases: TestCase[] = [
     ),
     keys: ["breadcrumb.label", "breadcrumb.more", "breadcrumb.toggleMenu"],
   },
-  { name: "Button", node: <Button isPending />, keys: ["button.loading"] },
+  {
+    name: "Calendar with a time picker",
+    node: <Calendar mode="single" showTimePicker />,
+    keys: ["calendar.time"],
+  },
   {
     name: "CommandDialogContent",
     node: (
@@ -242,6 +267,7 @@ const testCases: TestCase[] = [
       "confirmDeleteDialog.description",
       "confirmDeleteDialog.items",
       "confirmDeleteDialog.confirm",
+      "confirmDeleteDialog.cancel",
     ],
   },
   {
@@ -313,6 +339,25 @@ const testCases: TestCase[] = [
     keys: ["dataTable.openActions", "dataTable.openItemActions"],
   },
   {
+    name: "DropdownMenu action items",
+    node: (
+      <DropdownMenu open>
+        <DropdownMenuContent container={null}>
+          <DropdownMenuOpenItem />
+          <DropdownMenuEditItem />
+          <DropdownMenuRenameItem />
+          <DropdownMenuDeleteItem />
+        </DropdownMenuContent>
+      </DropdownMenu>
+    ),
+    keys: [
+      "dropdownMenu.open",
+      "dropdownMenu.edit",
+      "dropdownMenu.rename",
+      "dropdownMenu.delete",
+    ],
+  },
+  {
     name: "ToggleSortButton",
     node: (["asc", "desc", false] as const).map((nextSorting) => (
       <div key={String(nextSorting)}>
@@ -335,6 +380,16 @@ const testCases: TestCase[] = [
     name: "DatePicker",
     node: <DatePicker />,
     keys: ["datePicker.placeholder"],
+  },
+  {
+    name: "DatePicker with several dates",
+    node: (
+      <DatePicker
+        mode="multiple"
+        selected={[new Date(2026, 0, 5), new Date(2026, 0, 9)]}
+      />
+    ),
+    keys: ["datePicker.dates"],
   },
   {
     name: "Dialog",
@@ -398,6 +453,20 @@ const testCases: TestCase[] = [
     ),
     keys: ["multiSelect.searchPlaceholder", "multiSelect.empty"],
     interact: (user) => user.click(screen.getByRole("combobox")),
+  },
+  {
+    name: "MultiSelect with a creatable option",
+    node: (
+      <MultiSelect create>
+        <MultiSelectTrigger />
+        <MultiSelectContent>{null}</MultiSelectContent>
+      </MultiSelect>
+    ),
+    keys: ["multiSelect.create"],
+    interact: async (user) => {
+      await user.click(screen.getByRole("combobox"));
+      await user.keyboard("Mango");
+    },
   },
   {
     name: "NavigationBlocker",
@@ -553,21 +622,23 @@ const testCases: TestCase[] = [
     name: "StatusDot",
     node: (
       <>
-        <StatusDot status={null} />
+        <StatusDot intent={null} />
         <StatusDot />
-        <StatusDot status="primary" />
-        <StatusDot status="success" />
-        <StatusDot status="warning" />
-        <StatusDot status="destructive" />
+        <StatusDot intent="brand" />
+        <StatusDot intent="success" />
+        <StatusDot intent="warning" />
+        <StatusDot intent="danger" />
+        <StatusDot intent="info" />
       </>
     ),
     keys: [
       "statusDot.none",
-      "statusDot.default",
-      "statusDot.primary",
+      "statusDot.neutral",
+      "statusDot.brand",
       "statusDot.success",
       "statusDot.warning",
-      "statusDot.destructive",
+      "statusDot.danger",
+      "statusDot.info",
     ],
   },
   {
@@ -656,7 +727,7 @@ describe("Grove messages", () => {
       </GroveProvider>,
     );
 
-    expect(screen.getByRole("dialog")).toHaveTextContent("a, b i 3 inne.");
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("a, b i 3 inne.");
     expect(
       screen.getByText("użytkownik", { selector: "b" }).parentElement,
     ).toHaveTextContent("Nie znaleziono: użytkownik");

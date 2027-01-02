@@ -26,7 +26,7 @@ export const Default = () => (
 export const CustomStyleProps = () => (
   <div className="w-96">
     <DashedSeparator
-      dashColor="var(--color-primary)"
+      dashColor="var(--color-brand-solid)"
       dashSize="0.5rem"
       dashGap="10%"
     />

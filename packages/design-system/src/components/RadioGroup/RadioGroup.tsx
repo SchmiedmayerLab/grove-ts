@@ -10,6 +10,7 @@ import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
 import { Radio } from "@/components/Radio";
 import { SideLabel } from "@/components/SideLabel";
+import type { SelectionIntent } from "@/theme/intents";
 import { cn } from "@/utils/className";
 
 /**
@@ -61,6 +62,12 @@ export interface RadioGroupProps<T extends string> extends Omit<
    * @default "column"
    */
   direction?: "row" | "column";
+  /**
+   * Color of the selected option.
+   *
+   * @default The `defaultIntent` of `GroveProvider`
+   */
+  intent?: SelectionIntent;
   className?: string;
 }
 
@@ -127,6 +134,7 @@ export const RadioGroup = <T extends string>({
   options,
   onChange,
   className,
+  intent,
   direction = "column",
   ...props
 }: RadioGroupProps<T>) => (
@@ -142,7 +150,7 @@ export const RadioGroup = <T extends string>({
   >
     {options.map(({ label, ...radioProps }) => (
       <SideLabel key={radioProps.value} label={label}>
-        <Radio {...radioProps} />
+        <Radio intent={intent} {...radioProps} />
       </SideLabel>
     ))}
   </RadioGroupPrimitive.Root>

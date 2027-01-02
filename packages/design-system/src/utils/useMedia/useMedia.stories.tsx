@@ -22,9 +22,11 @@ const Row = ({ label, value }: { label: string; value: boolean }) => (
     <TableCell className="font-medium">{label}</TableCell>
     <TableCell>
       {value ? (
-        <Badge variant="success">True</Badge>
+        <Badge intent="success">True</Badge>
       ) : (
-        <Badge variant="destructiveLight">False</Badge>
+        <Badge variant="subtle" intent="danger">
+          False
+        </Badge>
       )}
     </TableCell>
   </TableRow>
@@ -39,7 +41,7 @@ export const UseIsScreen = () => {
 
   return (
     <>
-      <p className="text-muted-foreground mb-4 text-center text-sm">
+      <p className="text-foreground-muted mb-4 text-center text-sm">
         Adjust your screen size to see breakpoints
       </p>
       <Table>

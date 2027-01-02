@@ -80,8 +80,8 @@ export const MenuItem = ({
       className={cn(
         "focus-ring relative flex items-center gap-3 rounded-lg p-2 font-medium no-underline transition",
         isActive
-          ? "bg-accent/50 text-primary hover:opacity-60"
-          : "text-foreground/60 hover:bg-accent hover:text-foreground",
+          ? "bg-brand-subtle text-brand-text hover:bg-brand-subtle-hover"
+          : "text-foreground/60 hover:bg-neutral-subtle hover:text-foreground",
         shrinkable ? "xl:w-full xl:self-start" : "lg:w-full lg:self-start",
       )}
     >
@@ -94,7 +94,7 @@ export const MenuItem = ({
         <i
           aria-hidden
           className={cn(
-            "bg-destructive size-2.5 rounded-full",
+            "bg-danger-solid size-2.5 rounded-full",
             shrinkable &&
               "lg:absolute lg:top-1 lg:right-1 lg:size-1.5 xl:static xl:size-2.5",
           )}

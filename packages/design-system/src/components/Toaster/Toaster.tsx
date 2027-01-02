@@ -23,9 +23,9 @@ interface ToasterProps extends ToasterPropsBase {}
  * Sonner also sets a system font, which `inherit` replaces with the font of the page.
  */
 const themeStyle = {
-  "--normal-bg": "var(--color-popover)",
-  "--normal-border": "var(--color-border)",
-  "--normal-text": "var(--color-popover-foreground)",
+  "--normal-bg": "var(--color-overlay)",
+  "--normal-border": "var(--color-line)",
+  "--normal-text": "var(--color-foreground)",
   fontFamily: "inherit",
 } as CSSProperties;
 
@@ -37,9 +37,9 @@ const themeClassNames = {
   description:
     "in-data-[styled=true]:text-inherit! in-data-[styled=true]:opacity-80",
   cancelButton:
-    "in-data-[styled=true]:bg-secondary! in-data-[styled=true]:text-secondary-foreground!",
+    "in-data-[styled=true]:bg-neutral-subtle! in-data-[styled=true]:text-neutral-text!",
   closeButton:
-    "in-data-[styled=true]:hover:bg-accent! in-data-[styled=true]:hover:border-border!",
+    "in-data-[styled=true]:hover:bg-neutral-subtle! in-data-[styled=true]:hover:border-line!",
 };
 
 /**

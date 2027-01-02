@@ -40,7 +40,7 @@ export const WithPopover: Story = {
       return (
         <div className="flex size-full items-center justify-center">
           <PopoverRoot>
-            <PopoverTrigger className="hover:bg-muted rounded-md p-2 transition">
+            <PopoverTrigger className="hover:bg-neutral-subtle rounded-md p-2 transition">
               <DynamicIcon name={value} className="size-6" />
             </PopoverTrigger>
             <PopoverContent className="w-96">

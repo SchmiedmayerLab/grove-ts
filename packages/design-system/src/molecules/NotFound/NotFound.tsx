@@ -23,7 +23,7 @@ export const NotFoundIcon = ({
   <div
     data-slot="not-found-icon"
     className={cn(
-      "flex items-center justify-center bg-muted mb-2 size-20 rounded-full",
+      "flex items-center justify-center bg-neutral-subtle mb-2 size-20 rounded-full",
       className,
     )}
     {...props}
@@ -74,7 +74,7 @@ export const NotFoundParagraph = ({
 }: ComponentProps<"p">) => (
   <p
     data-slot="not-found-paragraph"
-    className={cn("text-muted-foreground", className)}
+    className={cn("text-foreground-muted", className)}
     {...props}
   />
 );

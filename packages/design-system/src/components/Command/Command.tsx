@@ -53,7 +53,7 @@ export const Command = ({
   <CommandPrimitive
     data-slot="command"
     className={cn(
-      "bg-popover text-popover-foreground flex h-full w-full flex-col overflow-hidden rounded-md",
+      "bg-overlay text-foreground flex h-full w-full flex-col overflow-hidden rounded-md",
       className,
     )}
     {...props}
@@ -115,7 +115,7 @@ export const CommandDialogContent = ({
       </DialogDescription>
       <Command
         className={cn(
-          "**:[[cmdk-group-heading]]:text-muted-foreground **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:font-medium",
+          "**:[[cmdk-group-heading]]:text-foreground-muted **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:font-medium",
           "**:[[cmdk-group]]:px-2 **:[[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0",
           "**:data-[slot=command-input-wrapper]:h-12 **:[[cmdk-input-wrapper]_svg]:h-5 **:[[cmdk-input-wrapper]_svg]:w-5 **:[[cmdk-input]]:h-12",
           "**:[[cmdk-item]]:px-2 **:[[cmdk-item]]:py-3",
@@ -160,7 +160,7 @@ export const CommandInput = ({
         data-slot="command-input"
         placeholder={placeholder ?? t("command.searchPlaceholder")}
         className={cn(
-          "placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+          "placeholder:text-foreground-muted flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
         {...props}
@@ -222,7 +222,7 @@ export const CommandEmpty = ({
     <CommandPrimitive.Empty
       data-slot="command-empty"
       className={cn(
-        "text-muted-foreground flex items-center justify-center gap-2 py-6 text-center text-sm",
+        "text-foreground-muted flex items-center justify-center gap-2 py-6 text-center text-sm",
         className,
       )}
       {...props}
@@ -252,7 +252,7 @@ export const CommandGroup = ({
   <CommandPrimitive.Group
     data-slot="command-group"
     className={cn(
-      "text-foreground **:[[cmdk-group-heading]]:text-muted-foreground overflow-hidden p-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium",
+      "text-foreground **:[[cmdk-group-heading]]:text-foreground-muted overflow-hidden p-1 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:py-1.5 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:font-medium",
       className,
     )}
     {...props}
@@ -277,7 +277,7 @@ export const CommandSeparator = ({
 }: ComponentProps<typeof CommandPrimitive.Separator>) => (
   <CommandPrimitive.Separator
     data-slot="command-separator"
-    className={cn("bg-border -mx-1 h-px", className)}
+    className={cn("bg-line -mx-1 h-px", className)}
     {...props}
   />
 );
@@ -300,7 +300,7 @@ export const CommandItem = ({
   <CommandPrimitive.Item
     data-slot="command-item"
     className={cn(
-      "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground **:[svg:not([class*='text-'])]:text-muted-foreground relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 **:[svg]:pointer-events-none **:[svg]:shrink-0 **:[svg:not([class*='size-'])]:size-4",
+      "data-[selected=true]:bg-overlay-highlight **:[svg:not([class*='text-'])]:text-foreground-muted relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 **:[svg]:pointer-events-none **:[svg]:shrink-0 **:[svg:not([class*='size-'])]:size-4",
       className,
     )}
     {...props}
@@ -325,7 +325,7 @@ export const CommandShortcut = ({
   <span
     data-slot="command-shortcut"
     className={cn(
-      "text-muted-foreground ml-auto text-xs tracking-widest",
+      "text-foreground-muted ml-auto text-xs tracking-widest",
       className,
     )}
     {...props}

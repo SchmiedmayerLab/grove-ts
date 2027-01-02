@@ -88,7 +88,7 @@ export const AsideBrandLayoutAside = ({
   <aside
     data-slot="aside-brand-layout-aside"
     className={cn(
-      "bg-accent hidden flex-col items-center justify-between gap-20 py-40 lg:flex",
+      "bg-sunken hidden flex-col items-center justify-between gap-20 py-40 lg:flex",
       className,
     )}
     {...props}

@@ -23,21 +23,22 @@ describe("StatusDot", () => {
     expect(screen.getByRole("img")).toHaveClass("custom-class");
   });
 
-  it("renders all status variants without errors", () => {
-    const statuses = [
-      "default",
-      "primary",
+  it("renders all intents without errors", () => {
+    const intents = [
+      "neutral",
+      "brand",
       "success",
       "warning",
-      "destructive",
+      "danger",
+      "info",
     ] as const;
-    statuses.forEach((status) => {
-      render(<StatusDot status={status} />);
+    intents.forEach((intent) => {
+      render(<StatusDot intent={intent} />);
     });
   });
 
   it("applies the correct aria label", () => {
-    render(<StatusDot status="success" />);
+    render(<StatusDot intent="success" />);
 
     const element = screen.getByRole("img");
 
@@ -45,15 +46,15 @@ describe("StatusDot", () => {
   });
 
   it("removes the aria label, if aria-hidden is true", () => {
-    render(<StatusDot status="success" aria-hidden />);
+    render(<StatusDot intent="success" aria-hidden />);
 
     const element = screen.getByRole("img", { hidden: true });
 
     expect(element).not.toHaveAttribute("aria-label");
   });
 
-  it("has a fallback aria label, if a 'null' status is provided", () => {
-    render(<StatusDot status={null} />);
+  it("has a fallback aria label, if a 'null' intent is provided", () => {
+    render(<StatusDot intent={null} />);
 
     const element = screen.getByRole("img");
 

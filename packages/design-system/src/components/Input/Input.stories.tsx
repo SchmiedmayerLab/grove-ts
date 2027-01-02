@@ -28,3 +28,10 @@ export const Value: Story = {
 export const Disabled: Story = {
   args: { disabled: true, value: "Disabled input" },
 };
+
+/**
+ * With `aria-invalid`, which `Field` sets after a failed validation, the control has a danger border and focus ring.
+ */
+export const Invalid: Story = {
+  args: { "aria-invalid": true, value: "not-an-email" },
+};

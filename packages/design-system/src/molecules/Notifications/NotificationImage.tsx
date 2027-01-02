@@ -60,7 +60,7 @@ export const NotificationImage = ({
       ) : (
         <div
           className={cn(
-            "flex items-center justify-center bg-accent size-10 rounded-full",
+            "flex items-center justify-center bg-neutral-subtle size-10 rounded-full",
             className,
           )}
         >

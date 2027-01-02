@@ -113,7 +113,7 @@ export const DashboardLayout = ({
         </header>
         <aside
           className={cn(
-            "bg-surface fixed top-0 left-0 hidden h-screen w-(--asideWidth) flex-col items-center border-y-0 border-r border-l-0 border-solid py-4 lg:flex",
+            "bg-page fixed top-0 left-0 hidden h-screen w-(--asideWidth) flex-col items-center border-y-0 border-r border-l-0 border-solid py-4 lg:flex",
             shrinkable ? "xl:px-3" : "lg:px-3",
           )}
         >
@@ -121,7 +121,7 @@ export const DashboardLayout = ({
         </aside>
         <nav
           className={cn(
-            "bg-surface fixed top-[calc(var(--headerHeight)+1px)] right-0 left-0 flex h-[calc(100vh-var(--headerHeight)-1px)] w-screen flex-col overflow-y-auto transition duration-300 lg:hidden",
+            "bg-page fixed top-[calc(var(--headerHeight)+1px)] right-0 left-0 flex h-[calc(100vh-var(--headerHeight)-1px)] w-screen flex-col overflow-y-auto transition duration-300 lg:hidden",
             menu.isOpen
               ? "z-10 translate-x-0"
               : "pointer-events-none -translate-x-24 opacity-0",
