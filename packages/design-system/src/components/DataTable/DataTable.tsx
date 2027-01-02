@@ -248,11 +248,7 @@ export const DataTable = <Data extends RowData>({
   return (
     <div
       data-slot="data-table"
-      className={cn(
-        "bg-surface-primary rounded-md",
-        bordered && "border",
-        className,
-      )}
+      className={cn("bg-raised rounded-md", bordered && "border", className)}
     >
       {!minimal && (
         <header className="flex items-center gap-2 border-b p-4">

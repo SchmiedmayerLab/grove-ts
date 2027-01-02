@@ -43,12 +43,12 @@ interface RowDropdownMenuProps extends Pick<
  *   header: "",
  *   cell: (props) => (
  *     <RowDropdownMenu itemName={props.row.original.name}>
- *       <DropdownMenuItem asChild>
- *         <Link href="/details">View</Link>
- *       </DropdownMenuItem>
- *       <DropdownMenuItem onClick={() => handleDelete(props.row.original)}>
- *         Delete
- *       </DropdownMenuItem>
+ *       <DropdownMenuEditItem asChild>
+ *         <Link href="/details" />
+ *       </DropdownMenuEditItem>
+ *       <DropdownMenuDeleteItem
+ *         onSelect={() => handleDelete(props.row.original)}
+ *       />
  *     </RowDropdownMenu>
  *   ),
  * });

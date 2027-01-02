@@ -29,11 +29,11 @@ type Story = StoryObj<typeof AsideBrandLayoutRoot>;
 const MockSignInForm = () => (
   <div className="w-full max-w-md space-y-6 p-2">
     <h2 className="text-3xl font-bold">Sign In</h2>
-    <p className="text-muted-foreground">Sign in to your account to continue</p>
+    <p className="text-foreground-muted">Sign in to your account to continue</p>
     <div className="space-y-4">
-      <div className="bg-muted h-10 w-full rounded-md" />
-      <div className="bg-muted h-10 w-full rounded-md" />
-      <div className="bg-primary h-10 w-full rounded-md" />
+      <div className="bg-neutral-subtle h-10 w-full rounded-md" />
+      <div className="bg-neutral-subtle h-10 w-full rounded-md" />
+      <div className="bg-neutral-solid h-10 w-full rounded-md" />
     </div>
   </div>
 );

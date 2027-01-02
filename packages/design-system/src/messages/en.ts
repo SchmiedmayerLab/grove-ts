@@ -13,16 +13,19 @@
  * Messages use the [ICU message syntax](https://next-intl.dev/docs/usage/translations#icu-messages).
  */
 export const enMessages = {
+  alertDialog: {
+    cancel: "Cancel",
+  },
   async: {
     entityName: "data",
   },
   breadcrumb: {
     label: "breadcrumb",
     more: "More",
-    toggleMenu: "Toggle menu",
+    toggleMenu: "Show hidden breadcrumbs",
   },
-  button: {
-    loading: "Loading",
+  calendar: {
+    time: "Time",
   },
   command: {
     dialogTitle: "Command Palette",
@@ -38,6 +41,7 @@ export const enMessages = {
     items: "{items} will be deleted forever.",
     itemsTruncated: "{items} and {count} more will be deleted forever.",
     confirm: "Delete {entityName}",
+    cancel: "Cancel",
   },
   consentDialog: {
     submitTooltip: "Please check the consent to proceed",
@@ -64,9 +68,16 @@ export const enMessages = {
   },
   datePicker: {
     placeholder: "Pick a date",
+    dates: "{count, plural, one {# date} other {# dates}}",
   },
   dialog: {
     close: "Close",
+  },
+  dropdownMenu: {
+    open: "Open",
+    edit: "Edit",
+    rename: "Rename",
+    delete: "Delete",
   },
   emptyState: {
     entityName: "results",
@@ -99,6 +110,7 @@ export const enMessages = {
   multiSelect: {
     searchPlaceholder: "Search...",
     empty: "No results found.",
+    create: 'Create "{value}"',
   },
   navigationBlocker: {
     title: "Leave this page?",
@@ -163,11 +175,12 @@ export const enMessages = {
   },
   statusDot: {
     none: "Status indicator",
-    default: "Neutral status",
-    primary: "Active status",
+    neutral: "Neutral status",
+    brand: "Active status",
     success: "Success status",
     warning: "Warning status",
-    destructive: "Error status",
+    danger: "Error status",
+    info: "Information status",
   },
   timeSelect: {
     placeholder: "Select time",

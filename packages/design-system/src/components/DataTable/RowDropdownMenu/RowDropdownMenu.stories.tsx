@@ -7,7 +7,10 @@
 //
 
 import type { Meta, StoryObj } from "@storybook/react";
-import { DropdownMenuItem } from "../../DropdownMenu";
+import {
+  DropdownMenuDeleteItem,
+  DropdownMenuEditItem,
+} from "../../DropdownMenu";
 import { RowDropdownMenu } from "./RowDropdownMenu";
 
 const meta: Meta<typeof RowDropdownMenu> = {
@@ -21,6 +24,12 @@ type Story = StoryObj<typeof RowDropdownMenu>;
 
 export const Default: Story = {
   args: {
-    children: <DropdownMenuItem>Edit</DropdownMenuItem>,
+    itemName: "Sleep study",
+    children: (
+      <>
+        <DropdownMenuEditItem />
+        <DropdownMenuDeleteItem />
+      </>
+    ),
   },
 };

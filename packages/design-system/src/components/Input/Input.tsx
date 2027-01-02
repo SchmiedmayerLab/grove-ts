@@ -38,7 +38,7 @@ export const Input = ({ className, type = "text", ...props }: InputProps) => (
     data-slot="input"
     type={type}
     className={cn(
-      "focus-ring border-input bg-surface-primary placeholder:text-muted-foreground flex h-10 w-full rounded-md border px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:cursor-not-allowed disabled:opacity-50",
+      "focus-ring invalid-state border-neutral-border bg-raised placeholder:text-foreground-muted flex h-10 w-full rounded-md border px-3 py-2 text-sm file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:cursor-not-allowed disabled:opacity-50",
       className,
     )}
     {...props}

@@ -8,47 +8,48 @@
 
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
-import type { ComponentProps } from "react";
-import { useGroveTranslations } from "@/messages/messages";
+import type { ComponentProps, MouseEvent, ReactNode } from "react";
+import { intents } from "@/theme/intents";
+import { useSelectionIntent } from "@/theme/selectionIntent";
 import { cn } from "@/utils/className";
 import type { AsChildProp } from "@/utils/misc";
 import { ButtonPending } from "./ButtonPending";
 
 export const buttonVariants = {
   /**
-   * Controls the visual variant of the button.
-   * - `default`: filled with primary color.
-   *   Should be used for indicating primary action.
-   * - `secondary`: filled with secondary color.
+   * Controls the visual style of the button, in the colors of its `intent`.
+   * - `solid`: filled.
+   *   Should be used for indicating the main action.
+   * - `subtle`: quiet fill.
    *   Should be used for indicating secondary action.
    * - `outline`: bordered, transparent fill.
    *    Can be used for additional controls, icon buttons.
-   * - `outlineBg`: bordered, filled with default surface background.
-   * - `ghost`: no styled applied, unless hovered.
+   * - `ghost`: no styles applied, unless hovered.
    *   Can be used for additional controls, icon buttons.
-   * - `ghostPrimary`: primary color, with `ghost` styles on hover.
-   *   Can be used for additional controls, icon buttons.
-   * - `success`: filled with success color.
-   *    Should be used for indicating positive actions.
-   * - `destructive`: filled with destructive color.
-   *    Should be used for indicating negative and destructive actions.
    * - `link`: just a regular text with underline on hover.
    *
-   * @default "default"
+   * @default "solid"
    */
   variant: {
-    default: "bg-primary text-primary-foreground hover:bg-primary/80",
-    secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/70",
-    outline: "border border-input hover:bg-accent hover:text-accent-foreground",
-    outlineBg:
-      "border border-input bg-surface-primary hover:bg-accent hover:text-accent-foreground",
-    ghost: "hover:bg-accent hover:text-accent-foreground",
-    ghostPrimary: "text-primary hover:bg-primary/10",
-    success: "bg-success text-success-foreground hover:bg-success/80",
-    destructive:
-      "bg-destructive text-destructive-foreground hover:bg-destructive/80",
-    link: "text-primary underline-offset-4 hover:underline",
+    solid: "bg-intent-solid text-intent-on-solid hover:bg-intent-solid-hover",
+    subtle: "bg-intent-subtle text-intent-text hover:bg-intent-subtle-hover",
+    outline:
+      "border border-intent-border text-intent-text hover:bg-intent-subtle",
+    ghost: "text-intent-text hover:bg-intent-subtle",
+    link: "text-intent-text underline-offset-4 hover:underline",
   },
+  /**
+   * Controls the meaning of the button, and with it the color.
+   * - `neutral`: every action without a special meaning.
+   * - `brand`: actions that promote the application.
+   * - `success`: positive actions.
+   * - `warning`: actions that need the user's attention.
+   * - `danger`: negative and destructive actions.
+   * - `info`: links and information.
+   *
+   * @default The `defaultIntent` of `GroveProvider` for the `solid` variant, "info" for `link`, "neutral" otherwise
+   */
+  intent: intents,
   /**
    * Affects height, font size, padding, radius and gap.
    * - `xs`
@@ -70,11 +71,19 @@ export const buttonVariants = {
 };
 
 export const buttonVariance = cva(
-  "inline-flex items-center justify-center whitespace-nowrap transition focus-ring disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center whitespace-nowrap transition focus-ring focus-visible:ring-intent-focus disabled:pointer-events-none disabled:opacity-50",
   {
     variants: buttonVariants,
+    compoundVariants: [
+      {
+        variant: ["solid", "subtle", "outline", "ghost"],
+        intent: undefined,
+        className: intents.neutral,
+      },
+      { variant: "link", intent: undefined, className: intents.info },
+    ],
     defaultVariants: {
-      variant: "default",
+      variant: "solid",
       size: "default",
     },
   },
@@ -87,10 +96,24 @@ export interface ButtonProps
    * Shows loader over button, maintaining its width.
    * Use for visualizing mutation or form submission loading states.
    *
+   * While pending, the button keeps its accessible name and its focus,
+   * reports `aria-busy` and `aria-disabled`, and ignores activation:
+   * click handlers do not run, a submit button does not submit its form, and a link does not navigate.
+   * A `DropdownMenuTrigger` around it still opens its menu, unless the trigger is `disabled`.
+   *
    * @default undefined
    */
   isPending?: boolean;
 }
+
+/**
+ * Ignores the activation of a pending button, by mouse or keyboard.
+ * Runs in the capture phase, so neither the click handlers of the button and its content nor the default action run.
+ */
+const preventPendingActivation = (event: MouseEvent<HTMLElement>) => {
+  event.preventDefault();
+  event.stopPropagation();
+};
 
 /**
  * Button component for user interactions with multiple style variants and sizes.
@@ -100,14 +123,20 @@ export interface ButtonProps
  *
  * @example
  * ```tsx
- * // Default primary button
+ * // Main action
  * <Button>Click me</Button>
  * ```
  *
  * @example
  * ```tsx
+ * // Style and meaning combined
+ * <Button variant="outline" intent="danger">Remove</Button>
+ * ```
+ *
+ * @example
+ * ```tsx
  * // Secondary loading button
- * <Button variant="secondary" isPending>Something</Button>
+ * <Button variant="subtle" isPending>Something</Button>
  * ```
  *
  * @example
@@ -120,33 +149,47 @@ export interface ButtonProps
  */
 export const Button = ({
   className,
-  variant = "default",
+  variant = "solid",
+  intent: intentProp,
   size = "default",
   asChild,
-  type = "button",
+  type,
   isPending,
   children,
+  onClickCapture,
   ...props
 }: ButtonProps) => {
-  const t = useGroveTranslations();
+  const solidIntent = useSelectionIntent();
+  const getDefaultIntent = () => {
+    if (variant === "solid") return solidIntent;
+    return variant === "link" ? "info" : "neutral";
+  };
+  const intent = intentProp ?? getDefaultIntent();
   const Comp = asChild ? Slot.Root : "button";
+  const renderContent = (content: ReactNode) =>
+    isPending === undefined ? (
+      content
+    ) : (
+      <ButtonPending size={size} isPending={isPending}>
+        {content}
+      </ButtonPending>
+    );
   return (
     <Comp
       data-slot="button"
       data-variant={variant}
+      data-intent={intent}
       data-size={size}
-      className={cn(buttonVariance({ variant, size }), className)}
-      type={type}
-      aria-label={isPending ? t("button.loading") : undefined}
+      className={cn(buttonVariance({ variant, intent, size }), className)}
+      type={asChild ? type : (type ?? "button")}
+      // Unlike `disabled`, keeps the button focusable, so keyboard focus is not lost while it is pending.
+      aria-busy={isPending ? true : undefined}
+      aria-disabled={isPending ? true : undefined}
       {...props}
+      onClickCapture={isPending ? preventPendingActivation : onClickCapture}
     >
-      {isPending !== undefined ? (
-        <ButtonPending size={size} isPending={isPending}>
-          {children}
-        </ButtonPending>
-      ) : (
-        children
-      )}
+      {/* With `asChild`, the spinner and the content are rendered inside the child element. */}
+      <Slot.Slottable child={children}>{renderContent}</Slot.Slottable>
     </Comp>
   );
 };

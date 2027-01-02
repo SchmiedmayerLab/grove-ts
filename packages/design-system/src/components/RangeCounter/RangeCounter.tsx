@@ -40,7 +40,7 @@ export const RangeCounter = ({
   return (
     <p
       data-slot="range-counter"
-      className={cn("text-muted-foreground text-sm font-medium", className)}
+      className={cn("text-foreground-muted text-sm font-medium", className)}
       {...props}
     >
       {t("rangeCounter.range", {

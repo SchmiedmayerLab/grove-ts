@@ -31,7 +31,7 @@ export const Skeleton = ({ className, round, ...props }: SkeletonProps) => (
   <div
     data-slot="skeleton"
     className={cn(
-      "bg-accent animate-pulse",
+      "bg-neutral-subtle animate-pulse",
       round ? "rounded-full" : "rounded-md",
       className,
     )}

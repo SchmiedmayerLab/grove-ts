@@ -122,7 +122,7 @@ export const EmptyState = ({
       data-slot="empty-state"
       role="status"
       aria-live="polite"
-      className={cn("text-muted-foreground flex gap-3", className)}
+      className={cn("text-foreground-muted flex gap-3", className)}
       {...props}
     >
       {textFilter ? <SearchX /> : <ListX />}

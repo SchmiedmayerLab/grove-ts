@@ -17,7 +17,11 @@ import {
   DialogPortal,
 } from "@/components/Dialog";
 import { SideLabel, type SideLabelProps } from "@/components/SideLabel";
-import { Tooltip, type TooltipProps } from "@/components/Tooltip";
+import {
+  Tooltip,
+  type TooltipProps,
+  TooltipProvider,
+} from "@/components/Tooltip";
 import { useGroveTranslations } from "@/messages/messages";
 import { cn } from "@/utils/className";
 import { ConsentDialogContext, useConsentDialog } from "./ConsentDialogContext";
@@ -153,18 +157,21 @@ export const ConsentDialogSubmit = ({
 
   return (
     <DialogFooter>
-      <Tooltip
-        tooltip={
-          tooltip === undefined ? t("consentDialog.submitTooltip") : tooltip
-        }
-        open={isChecked ? false : undefined}
-      >
-        <Button
-          disabled={!isChecked}
-          className={cn("disabled:pointer-events-auto", className)}
-          {...props}
-        />
-      </Tooltip>
+      {/* The tooltip is kept closed after consent, which would turn off the delay of a shared provider. */}
+      <TooltipProvider>
+        <Tooltip
+          tooltip={
+            tooltip === undefined ? t("consentDialog.submitTooltip") : tooltip
+          }
+          open={isChecked ? false : undefined}
+        >
+          <Button
+            disabled={!isChecked}
+            className={cn("disabled:pointer-events-auto", className)}
+            {...props}
+          />
+        </Tooltip>
+      </TooltipProvider>
     </DialogFooter>
   );
 };

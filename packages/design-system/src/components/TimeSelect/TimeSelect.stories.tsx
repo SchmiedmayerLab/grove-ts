@@ -30,7 +30,7 @@ export const Default = () => {
     <>
       <TimeSelect value={time} onChange={setTime} />
       {time && (
-        <p className="text-muted-foreground mt-2 text-sm">
+        <p className="text-foreground-muted mt-2 text-sm">
           Selected: {time.hours}:{time.minutes.toString().padStart(2, "0")}
         </p>
       )}

@@ -51,3 +51,25 @@ export const Read: Story = {
     isRead: true,
   },
 };
+
+export const List: Story = {
+  render: () => (
+    <div>
+      <Notification
+        title="New message"
+        message="You have a new message from Dr. Smith"
+        isRead={false}
+      />
+      <Notification
+        title="Appointment reminder"
+        message="Your appointment with Dr. Smith is tomorrow at 2:00 PM"
+        isRead={false}
+      />
+      <Notification
+        title="Results available"
+        message="Your lab results are ready"
+        isRead
+      />
+    </div>
+  ),
+};

@@ -20,7 +20,7 @@ export default meta;
  * Background is just for presentation purposes.
  */
 export const Default = () => (
-  <StateContainer className="bg-accent">...</StateContainer>
+  <StateContainer className="bg-neutral-subtle">...</StateContainer>
 );
 
 /**
@@ -28,7 +28,7 @@ export const Default = () => (
  */
 export const Grow = () => (
   <div className="size-80">
-    <StateContainer className="bg-accent" grow>
+    <StateContainer className="bg-neutral-subtle" grow>
       ...
     </StateContainer>
   </div>

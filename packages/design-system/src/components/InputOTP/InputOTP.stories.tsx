@@ -39,3 +39,8 @@ export const Custom = () => (
     </InputOTPGroup>
   </InputOTPRoot>
 );
+
+/**
+ * With `aria-invalid`, which lands on the hidden input, every slot has a danger border and the active slot a danger ring.
+ */
+export const Invalid: Story = { args: { maxLength: 6, "aria-invalid": true } };

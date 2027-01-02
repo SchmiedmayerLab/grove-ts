@@ -18,6 +18,7 @@ export interface ButtonPendingProps
  * Utility to compose button with pending state.
  * It's separated from Button to prevent redundant markup when unnecessary.
  * Loader is displayed over regular button's content, which maintains button's size.
+ * The content is transparent rather than hidden, so it still names the button for assistive technology.
  */
 export const ButtonPending = ({
   children,
@@ -43,7 +44,7 @@ export const ButtonPending = ({
       className={cn(
         "inline-flex items-center justify-center",
         size === "lg" ? "gap-2.5" : "gap-2",
-        isPending && "invisible",
+        isPending && "opacity-0",
       )}
     >
       {children}

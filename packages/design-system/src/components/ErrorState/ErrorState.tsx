@@ -34,7 +34,8 @@ export const ErrorState = ({
     <Badge
       data-slot="error-state"
       size="lg"
-      variant="destructiveLight"
+      variant="subtle"
+      intent="danger"
       role="alert"
       {...props}
     >

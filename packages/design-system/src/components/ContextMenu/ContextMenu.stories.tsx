@@ -57,7 +57,7 @@ export const Default = () => (
       </ContextMenuSub>
       <ContextMenuItem disabled>Move up</ContextMenuItem>
       <ContextMenuSeparator />
-      <ContextMenuItem variant="destructive">
+      <ContextMenuItem intent="danger">
         <Trash2 />
         Delete
       </ContextMenuItem>
