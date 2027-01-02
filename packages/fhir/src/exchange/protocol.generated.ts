@@ -33,6 +33,12 @@ export const protocol = {
     "https://grovealliance.org/fhir/providers/StructureDefinition/provider",
   sourceTypeExtension:
     "https://grovealliance.org/fhir/providers/StructureDefinition/provider-source-type",
+  applicationVersionCoding: {
+    system: "urn:iso:std:iso:11073:10101",
+    version: "2024-12-05",
+    code: "531975",
+    display: "MDC_ID_PROD_SPEC_SW",
+  },
   manualEntry: {
     url: "https://grovealliance.org/fhir/mobile/StructureDefinition/grove-recording-method",
     valueCoding: {

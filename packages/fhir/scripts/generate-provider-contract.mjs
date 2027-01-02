@@ -27,6 +27,9 @@ const PACKAGE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const adapter = await unreleased("catalog/providers-adapter.json");
 const catalog = await unreleased("catalog/measurement-catalog.json");
 const exchange = await unreleased("catalog/exchange-protocol.json");
+const mdc = await unreleased(
+  "catalog/terminology/iso-11073-10101-concepts.json",
+);
 for (const { schemaVersion, version } of [adapter, catalog, exchange]) {
   if (schemaVersion !== 0) {
     throw new Error(
@@ -237,6 +240,42 @@ const measurements = Object.fromEntries(
   [...used].toSorted().map((id) => [id, measurement(rows.get(id))]),
 );
 
+/** The application version coding, with the MDC edition a producer sets before it keys the Device. */
+const applicationVersionCoding = (() => {
+  const { deviceVersion, concepts, system, schemaVersion } = mdc;
+  if (schemaVersion !== 0) {
+    throw new Error(
+      `The MDC catalog has the unknown schema version ${schemaVersion}.`,
+    );
+  }
+  const profile = profileUrl({
+    profile: "grove-application-device",
+  });
+  const code = deviceVersion.profiles[profile]?.slices.applicationVersion;
+  if (code === undefined || concepts[code] === undefined) {
+    throw new Error(
+      `The MDC catalog names no application version code for ${profile}.`,
+    );
+  }
+  if (deviceVersion.producerRequiresVersion !== true) {
+    throw new Error(
+      "The MDC catalog no longer requires the edition of a producer.",
+    );
+  }
+  const coding = {
+    system,
+    version: deviceVersion.edition,
+    code,
+    display: concepts[code].display,
+  };
+  for (const [name, value] of Object.entries(coding)) {
+    if (typeof value !== "string" || value === "") {
+      throw new Error(`The MDC catalog states no ${name} for ${code}.`);
+    }
+  }
+  return coding;
+})();
+
 const { identityKinds, domain } = exchange.opaqueIdentity;
 const minted = [
   "provider-record",
@@ -261,6 +300,7 @@ const protocol = {
   recordVersionExtension: exchange.extensions.recordVersion,
   providerExtension: adapter.providerExtension.url,
   sourceTypeExtension: adapter.sourceTypeExtension.url,
+  applicationVersionCoding,
   manualEntry: {
     url: profileUrl({ profile: "grove-recording-method" }),
     valueCoding: JSON.parse(manualEntry),
