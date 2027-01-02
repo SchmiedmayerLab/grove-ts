@@ -164,6 +164,40 @@ test("keeps the offset of each end of an interval", async () => {
   });
 });
 
+test.each([
+  ["2026-11-01T09:30:00.000000003Z", true],
+  ["2026-11-01T09:30:00.000000002Z", false],
+  ["2026-11-01T09:30:00.000000001Z", false],
+])(
+  "compares the ends of an interval at every fraction digit, end %s",
+  async (endTime, admitted) => {
+    const steps = {
+      name: nameOf("steps"),
+      steps: {
+        count: "10",
+        interval: {
+          startTime: "2026-11-01T09:30:00.000000002Z",
+          startUtcOffset: "-25200s",
+          endTime,
+          endUtcOffset: "-28800s",
+        },
+      },
+    };
+    const conversion = convertDataPoint(steps, await context());
+    if (admitted) {
+      expect(observations(await conversion)[0]?.effectivePeriod).toEqual({
+        start: "2026-11-01T02:30:00.000000002-07:00",
+        end: "2026-11-01T01:30:00.000000003-08:00",
+      });
+    } else {
+      await expect(conversion).rejects.toMatchObject({
+        code: "invalid-payload",
+        path: "steps.interval",
+      });
+    }
+  },
+);
+
 test("gives a mean per day its method and both variabilities one record", async () => {
   const daily = await convertDataPoint(
     {
