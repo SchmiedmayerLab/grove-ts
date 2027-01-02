@@ -7,6 +7,7 @@
 //
 
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { vitest } from "vitest";
 import { ConfirmDeleteDialog } from ".";
 
@@ -64,7 +65,8 @@ describe("ConfirmDeleteDialog", () => {
     ).toBeInTheDocument();
   });
 
-  it("disables delete button and shows loader while pending", () => {
+  it("ignores the delete button and shows a loader while pending", async () => {
+    const user = userEvent.setup();
     const onDelete = vitest.fn();
     render(
       <ConfirmDeleteDialog
@@ -76,11 +78,14 @@ describe("ConfirmDeleteDialog", () => {
       />,
     );
 
-    const deleteButton = screen.getByRole("button", { name: "Loading" });
-    expect(deleteButton).toBeDisabled();
+    const deleteButton = screen.getByRole("button", { name: "Delete user" });
+    // It stays enabled, because a disabled button loses its focus.
+    expect(deleteButton).toBeEnabled();
     expect(screen.getByTestId("buttonPendingLoader")).toBeInTheDocument();
 
-    fireEvent.click(deleteButton);
+    await user.click(deleteButton);
+    expect(deleteButton).toHaveFocus();
+    await user.keyboard("{Enter} ");
     expect(onDelete).not.toHaveBeenCalled();
   });
 
@@ -106,5 +111,109 @@ describe("ConfirmDeleteDialog", () => {
     expect(screen.getByText("bob@example.com")).toBeInTheDocument();
     expect(screen.queryByText("carol@example.com")).not.toBeInTheDocument();
     expect(screen.getByText(/and 4 more/)).toBeInTheDocument();
+  });
+
+  it("closes without deleting when Enter is pressed right after opening", async () => {
+    const user = userEvent.setup();
+    const onDelete = vitest.fn();
+    const onOpenChange = vitest.fn();
+    render(
+      <ConfirmDeleteDialog
+        open
+        onOpenChange={onOpenChange}
+        onDelete={onDelete}
+        entityName="user"
+      />,
+    );
+
+    await user.keyboard("{Enter}");
+
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it("reaches the delete button with the Tab key and deletes with Enter", async () => {
+    const user = userEvent.setup();
+    const onDelete = vitest.fn();
+    const onOpenChange = vitest.fn();
+    render(
+      <ConfirmDeleteDialog
+        open
+        onOpenChange={onOpenChange}
+        onDelete={onDelete}
+        entityName="user"
+      />,
+    );
+
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Delete user" })).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    expect(onDelete).toHaveBeenCalledOnce();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps the cancel button enabled and focused while pending", async () => {
+    const user = userEvent.setup();
+    const onDelete = vitest.fn();
+    const onOpenChange = vitest.fn();
+    render(
+      <ConfirmDeleteDialog
+        open
+        onOpenChange={onOpenChange}
+        onDelete={onDelete}
+        entityName="user"
+        isPending
+      />,
+    );
+
+    const cancelButton = screen.getByRole("button", { name: "Cancel" });
+    expect(cancelButton).toBeEnabled();
+    expect(cancelButton).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    expect(onDelete).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it("renders a custom cancel label", () => {
+    render(
+      <ConfirmDeleteDialog
+        open
+        onDelete={vitest.fn()}
+        entityName="user"
+        cancelLabel="Keep user"
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Keep user" })).toHaveFocus();
+    expect(
+      screen.queryByRole("button", { name: "Cancel" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("stays open when the overlay is clicked and cancels on Escape", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vitest.fn();
+    render(
+      <ConfirmDeleteDialog
+        open
+        onOpenChange={onOpenChange}
+        onDelete={vitest.fn()}
+        entityName="user"
+      />,
+    );
+
+    expect(
+      screen.getByRole("alertdialog", { name: "Deleting user" }),
+    ).toBeInTheDocument();
+
+    const overlay = document.querySelector("[data-slot=alert-dialog-overlay]");
+    if (!overlay) throw new Error("The overlay is not rendered");
+    await user.click(overlay);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await user.keyboard("{Escape}");
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
   });
 });

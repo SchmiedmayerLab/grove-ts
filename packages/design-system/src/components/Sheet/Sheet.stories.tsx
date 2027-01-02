@@ -65,7 +65,7 @@ const FullSheet = ({ side, size }: FullSheetProps) => {
           </p>
         </div>
         <SheetFooter>
-          <Button variant="secondary">Cancel</Button>
+          <Button variant="subtle">Cancel</Button>
           <Button>Submit</Button>
         </SheetFooter>
       </SheetContent>

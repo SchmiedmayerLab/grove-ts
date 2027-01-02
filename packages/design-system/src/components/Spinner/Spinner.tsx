@@ -21,7 +21,7 @@ export const Spinner = ({ className, ...props }: SpinnerProps) => {
   return (
     <Loader2
       data-slot="spinner"
-      className={cn("text-muted-foreground animate-spin", className)}
+      className={cn("text-foreground-muted animate-spin", className)}
       aria-label={t("spinner.label")}
       aria-live="polite"
       role="status"

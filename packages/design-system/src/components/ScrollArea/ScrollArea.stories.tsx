@@ -53,7 +53,7 @@ export const HorizontalScrolling: Story = {
         {times(10, (i) => (
           <div
             key={i}
-            className="bg-muted flex h-28 w-32 items-center justify-center rounded text-sm"
+            className="bg-neutral-subtle flex h-28 w-32 items-center justify-center rounded text-sm"
           >
             Card {i + 1}
           </div>

@@ -14,13 +14,16 @@ import {
   useMemo,
   useSyncExternalStore,
 } from "react";
+import { DefaultTooltipProvider } from "@/components/Tooltip/TooltipProvider";
 import {
   createGroveTranslator,
   GroveTranslatorContext,
   type PartialGroveMessages,
 } from "@/messages/messages";
 import { darkTheme } from "@/theme/dark";
+import type { SelectionIntent } from "@/theme/intents";
 import { lightTheme } from "@/theme/light";
+import { DefaultIntentContext } from "@/theme/selectionIntent";
 import {
   type ColorScheme,
   type GroveThemes,
@@ -99,9 +102,18 @@ export interface GroveProviderProps extends GroveContextType {
    */
   colorScheme?: ColorScheme;
   /**
-   * Overrides either of Grove's default theme token sets.
+   * Changes tokens of the default themes. Tokens that are left out keep their default.
+   * Define the object outside of the component or memoize it, because every change applies the theme again.
    */
   themes?: Partial<GroveThemes>;
+  /**
+   * Color of main actions and selections: solid buttons, checked controls and the selected day of a calendar.
+   * The `intent` of a component takes precedence.
+   * Use `brand` when the brand is not red, because a red button means a destructive action.
+   *
+   * @default The `defaultIntent` of the parent provider, or "neutral"
+   */
+  defaultIntent?: SelectionIntent;
   /**
    * Element that receives the theme and that portaled content, such as dialogs and menus, renders into.
    * Set it to embed Grove in a part of a page.
@@ -134,7 +146,12 @@ const resolveColorScheme = (
 const getTheme = (
   colorScheme: ResolvedColorScheme,
   themes: Partial<GroveThemes> | undefined,
-) => themes?.[colorScheme] ?? (colorScheme === "dark" ? darkTheme : lightTheme);
+): Theme =>
+  Object.assign(
+    {},
+    colorScheme === "dark" ? darkTheme : lightTheme,
+    themes?.[colorScheme],
+  );
 
 const getThemeDeclarations = (theme: Theme, colorScheme: ResolvedColorScheme) =>
   Object.entries({
@@ -179,6 +196,8 @@ const useIsServerMarkup = () =>
  * - CSS variables for theme, set on `<html>` or `root` when `colorScheme` or `themes` is provided
  * - container for portaled content, when `root` is provided
  * - messages displayed by Grove components
+ * - default color of main actions and selections
+ * - open delay shared by all tooltips
  *
  * @example
  * // Follow the browser or operating-system color scheme
@@ -227,6 +246,7 @@ const useIsServerMarkup = () =>
 export const GroveProvider = ({
   children,
   colorScheme,
+  defaultIntent,
   locale,
   messages,
   root,
@@ -240,9 +260,13 @@ export const GroveProvider = ({
     colorSchemePreference,
     prefersDarkMode,
   );
-  const selectedTheme = getTheme(resolvedColorScheme, themes);
+  const selectedTheme = useMemo(
+    () => getTheme(resolvedColorScheme, themes),
+    [resolvedColorScheme, themes],
+  );
   const isThemed = colorScheme !== undefined || themes !== undefined;
 
+  const parentDefaultIntent = use(DefaultIntentContext);
   const parentPortalContainer = use(PortalContainerContext);
   const groveContextValue = useMemo(() => ({ router }), [router]);
   const translator = useMemo(
@@ -285,7 +309,9 @@ export const GroveProvider = ({
           {isThemed && isServerMarkup && root === undefined && (
             <style>{getThemeStylesheet(colorSchemePreference, themes)}</style>
           )}
-          {children}
+          <DefaultIntentContext value={defaultIntent ?? parentDefaultIntent}>
+            <DefaultTooltipProvider>{children}</DefaultTooltipProvider>
+          </DefaultIntentContext>
         </PortalContainerContext>
       </GroveTranslatorContext>
     </GroveContext>

@@ -79,11 +79,11 @@ export const SaveButton = ({
   const t = useGroveTranslations();
   const localIsSuccess = useTimedFlag(isSuccess, successTimeout);
   const localIsError = useTimedFlag(isError, errorTimeout);
-  let variant: "default" | "destructive" | "success" = "default";
+  let intent: "success" | "danger" | undefined;
   let content: ReactNode = t("saveButton.save");
 
   if (localIsSuccess) {
-    variant = "success";
+    intent = "success";
     content = (
       <div className="flex items-center gap-2">
         <span>{t("saveButton.saved")}</span>
@@ -91,7 +91,7 @@ export const SaveButton = ({
       </div>
     );
   } else if (localIsError) {
-    variant = "destructive";
+    intent = "danger";
     content = (
       <div className="flex w-full items-center gap-2">
         <CircleAlert className="size-4" />
@@ -105,7 +105,7 @@ export const SaveButton = ({
       data-slot="save-button"
       disabled={disabled ?? isPending}
       isPending={isPending}
-      variant={variant}
+      intent={intent}
       className={cn(
         "border-2 border-transparent transition-all",
         localIsSuccess || localIsError ? "w-28" : "w-20",

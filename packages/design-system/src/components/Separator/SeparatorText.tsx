@@ -25,6 +25,6 @@ export const SeparatorText = ({
     )}
     {...props}
   >
-    <div className="bg-surface text-border px-4">{children}</div>
+    <div className="bg-page text-foreground-muted px-4">{children}</div>
   </div>
 );

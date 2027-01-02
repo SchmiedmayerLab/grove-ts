@@ -11,14 +11,17 @@ import { extendTailwindMerge } from "tailwind-merge";
 
 type CustomClassGroup =
   | "focus-ring"
+  | "invalid-state"
   | "no-scrollbar"
   | "interactive-opacity"
   | "native-select-chevron"
-  | "hide-all-hidden";
+  | "hide-all-hidden"
+  | "intent"
+  | "reduced-motion-fade";
 
 /**
  * tailwind-merge that knows the custom utilities defined in tailwind.css.
- * Theme colors such as `bg-surface-primary` need no configuration, because tailwind-merge accepts any color name.
+ * Theme colors such as `bg-raised` need no configuration, because tailwind-merge accepts any color name.
  */
 const twMerge = extendTailwindMerge<CustomClassGroup>({
   extend: {
@@ -33,10 +36,17 @@ const twMerge = extendTailwindMerge<CustomClassGroup>({
         },
       ],
       "focus-ring": ["focus-ring"],
+      "invalid-state": ["invalid-state"],
       "no-scrollbar": ["no-scrollbar"],
       "interactive-opacity": ["interactive-opacity"],
       "native-select-chevron": ["native-select-chevron"],
       "hide-all-hidden": ["hide-all-hidden"],
+      intent: [
+        {
+          intent: ["neutral", "brand", "danger", "success", "warning", "info"],
+        },
+      ],
+      "reduced-motion-fade": ["reduced-motion-fade"],
     },
   },
 });
@@ -49,8 +59,8 @@ const twMerge = extendTailwindMerge<CustomClassGroup>({
  *
  * @example
  * ```ts
- * cn("w-full bg-muted", isActive && "bg-primary", "w-55");
- * // "bg-primary w-55" when isActive is true
+ * cn("w-full bg-neutral-subtle", isActive && "bg-neutral-solid", "w-55");
+ * // "bg-neutral-solid w-55" when isActive is true
  * ```
  */
 export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));

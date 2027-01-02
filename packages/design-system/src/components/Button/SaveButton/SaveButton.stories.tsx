@@ -47,7 +47,7 @@ export const Default: Story = {
                 onCheckedChange={(checked) =>
                   setResponseType(checked ? "error" : "success")
                 }
-                className="data-[state=checked]:!bg-destructive data-[state=unchecked]:!bg-success"
+                className="data-[state=checked]:!bg-danger-solid data-[state=unchecked]:!bg-success-solid"
               />
             </SideLabel>
           </SideLabel>

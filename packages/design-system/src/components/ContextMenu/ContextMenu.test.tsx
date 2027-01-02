@@ -48,7 +48,7 @@ const Menu = ({ onDelete }: { onDelete: () => void }) => (
         </ContextMenuSubContent>
       </ContextMenuSub>
       <ContextMenuSeparator />
-      <ContextMenuItem variant="destructive" onSelect={onDelete}>
+      <ContextMenuItem intent="danger" onSelect={onDelete}>
         Delete
       </ContextMenuItem>
     </ContextMenuContent>
@@ -68,7 +68,7 @@ describe("ContextMenu", () => {
     expect(screen.getByText("⌘D")).toBeInTheDocument();
     expect(screen.getByRole("separator")).toBeInTheDocument();
     const remove = screen.getByRole("menuitem", { name: "Delete" });
-    expect(remove).toHaveAttribute("data-variant", "destructive");
+    expect(remove).toHaveAttribute("data-intent", "danger");
 
     fireEvent.click(remove);
 
