@@ -37,7 +37,19 @@ interface AuditReport {
 export const auditTargets = {
   root: {
     arguments: [],
-    exceptions: new Map(),
+    // html-minifier-terser has no patched release. Docusaurus and html-webpack-plugin use it only to
+    // minify the documentation site built from this repository. Remove these entries once a patched
+    // release or a replacement is installable.
+    exceptions: new Map([
+      ["GHSA-rhj3-8v7v-9x9v", "html-minifier-terser, documentation build only"],
+      ["GHSA-8hjf-fpv2-qp3w", "html-minifier-terser, documentation build only"],
+      ["GHSA-64vc-xmc6-68xc", "html-minifier-terser, documentation build only"],
+      ["GHSA-w94h-pxwq-2r67", "html-minifier-terser, documentation build only"],
+      ["GHSA-8qm5-hj8f-2jcg", "html-minifier-terser, documentation build only"],
+      ["GHSA-fqqw-8w82-9whr", "html-minifier-terser, documentation build only"],
+      ["GHSA-xj2w-hgmw-33h3", "html-minifier-terser, documentation build only"],
+      ["GHSA-xwg2-h89f-j6f4", "html-minifier-terser, documentation build only"],
+    ]),
   },
   production: {
     arguments: ["--prod"],
